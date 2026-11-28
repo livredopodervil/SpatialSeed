@@ -1,0 +1,75 @@
+{
+  "start": "entrada",
+  "rooms": {
+    "entrada": {
+      "label": "Entrada",
+      "links": [
+        "recepcao"
+      ]
+    },
+    "recepcao": {
+      "label": "Recepção",
+      "links": [
+        "entrada",
+        "triagem",
+        "consultorio",
+        "farmacia"
+      ]
+    },
+    "triagem": {
+      "label": "Triagem",
+      "links": [
+        "recepcao",
+        "consultorio"
+      ]
+    },
+    "consultorio": {
+      "label": "Consultório",
+      "links": [
+        "recepcao",
+        "triagem",
+        "procedimentos"
+      ]
+    },
+    "farmacia": {
+      "label": "Farmácia",
+      "links": [
+        "recepcao"
+      ]
+    },
+    "procedimentos": {
+      "label": "Procedimentos",
+      "links": [
+        "consultorio"
+      ]
+    }
+  },
+  "resources": {
+    "glicosimetro": {
+      "label": "Glicosímetro",
+      "room": "triagem"
+    },
+    "caneta_insulina": {
+      "label": "Caneta de insulina",
+      "room": "farmacia"
+    },
+    "lanche_saudavel": {
+      "label": "Carboidrato de ação rápida",
+      "room": "farmacia"
+    },
+    "garrafa_agua": {
+      "label": "Garrafa de água",
+      "room": "recepcao"
+    }
+  },
+  "patients": {
+    "Dona Rosa": "consultorio",
+    "Paulo": "consultorio",
+    "Marina": "consultorio",
+    "Joana": "consultorio",
+    "Augusto": "consultorio",
+    "Celina": "consultorio",
+    "Beatriz": "consultorio",
+    "Davi": "consultorio"
+  }
+}

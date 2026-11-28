@@ -473,6 +473,7 @@ export class GameRuntime {
       right[0] * this.#input.strafe;
     const worldZ = forward[2] * this.#input.forward +
       right[2] * this.#input.strafe;
+    const beforeMotion = [...this.#physics.position];
     stepCharacterPhysics(
       this.#physics,
       {
@@ -487,7 +488,7 @@ export class GameRuntime {
     );
     this.characterAnimation?.observeMotion?.(
       this.characterId,
-      characterMotionSnapshot(this.#physics, this.#input)
+      characterMotionSnapshot(this.#physics, this.#input, beforeMotion, deltaSeconds)
     );
     this.characterAnimation?.advance?.(deltaSeconds);
     this.#jumpQueued = false;
@@ -687,7 +688,7 @@ export class GameRuntime {
       (value, axis) => value - pivot[axis] +
         (axis === 1 ? bob + this.#visualSurfaceOffsetY : 0)
     );
-    const yawDelta = (this.#physics.facingYaw ?? this.#physics.yaw) -
+    const yawDelta = this.#physics.yaw -
       (this.#physics.baseYaw ?? 0);
     const visualPivot = this.#visualFootPivot ?? pivot;
     const rotation = aroundPivot(
@@ -1157,13 +1158,13 @@ function rotationZMatrix(angle) {
   ];
 }
 
-function characterMotionSnapshot(physics, input) {
+function characterMotionSnapshot(physics, input, before, dt) {
   return Object.freeze({
     grounded: Boolean(physics?.grounded),
     horizontalSpeed: Math.hypot(
-      Number(physics?.velocity?.[0]) || 0,
-      Number(physics?.velocity?.[2]) || 0
-    ),
+      physics.position[0] - before[0],
+      physics.position[2] - before[2]
+    ) / Math.max(dt, 1e-9),
     verticalSpeed: Number(physics?.velocity?.[1]) || 0,
     sprint: Boolean(input?.sprint)
   });

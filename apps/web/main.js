@@ -15,11 +15,13 @@ export async function startApplication(
 ) {
   const buildKey=encodeURIComponent(buildInfo.build);
   const revisionKey=encodeURIComponent(buildInfo.revision ?? buildInfo.build);
+  bootStage("Importação do runtime e interface", 60);
   const [runtimeModule,interfaceModule]=await Promise.all([
     import(`./bootstrap/createWebRuntime.js?build=${buildKey}&revision=${revisionKey}`),
     import(`./bootstrap/bindWebInterface.js?build=${buildKey}&revision=${revisionKey}`)
   ]);
 
+  bootStage("Construção do runtime e WebGL", 70);
   const application = await runtimeModule.createWebRuntime({
     canvas: $("world"),
     outlineRoot: $("outline-content"),
@@ -37,12 +39,14 @@ export async function startApplication(
     runtimeExtensions
   });
 
+  bootStage("Interface e recuperação de sessão", 80);
   const interfaceBinding = interfaceModule.bindWebInterface({
     ...application,
     uiConfiguration,
     pwaInstallController
   });
   const recoveryStatus = await interfaceBinding.ready;
+  bootStage("Sessão recuperada", 85);
 
   try {
     await application.runtime.execute("interaction.event.emit", {
@@ -85,6 +89,7 @@ export async function startApplication(
     interfaceBinding.dispose()
   );
 
+  bootStage("API disponível", 90);
   window.__SPATIAL_SEED__ = Object.freeze({
     build: buildInfo.build,
     version: buildInfo.version,
@@ -106,4 +111,10 @@ export async function startApplication(
       application.runtime.dispose()
   });
   return application;
+}
+
+function bootStage(stage, percent) {
+  const detail = {stage, percent, ms: Math.round(performance.now()), url: location.href, controller: navigator.serviceWorker?.controller?.scriptURL ?? null};
+  window.__SS_BOOT_PROGRESS__ = detail;
+  if (parent !== window) parent.postMessage({type:"spatialseed.boot", ...detail}, location.origin);
 }

@@ -14,6 +14,7 @@ import {
 const $ = id => document.getElementById(id);
 const pwaInstallController = new PwaInstallController({ windowRef: window });
 
+bootStage("Manifesto da versão", 10);
 try {
   const buildInfo = await loadPublishedBuildInfo();
   exposeBuildInfo(buildInfo);
@@ -27,7 +28,12 @@ try {
   });
   bindPwaActions(buildInfo, pwaRegistration);
   bindPwaUpdateChecks(pwaRegistration);
-  const pwaState = await pwaRegistration.checkForUpdate();
+  bootStage("Verificação de cache e atualização", 20);
+  const checking = pwaRegistration.checkForUpdate();
+  const initial = pwaRegistration.snapshot();
+  const pwaState = initial.controllerBuild === buildInfo.build
+    ? initial : await checking;
+  if (initial.controllerBuild === buildInfo.build) void checking.catch(console.warn);
 
   if (requiresPwaHandoff(buildInfo, pwaState)) {
     showPwaUpdateRequired(buildInfo, pwaState);
@@ -53,6 +59,7 @@ async function loadPublishedBuildInfo() {
 }
 
 async function startRuntime(buildInfo, pwaInstallController) {
+  bootStage("Configuração", 30);
   const [uiConfiguration, applicationDefinition] = await Promise.all([
     loadUiConfiguration(),
     loadWebApplicationDefinition({
@@ -60,16 +67,19 @@ async function startRuntime(buildInfo, pwaInstallController) {
       applicationRootUrl: import.meta.url
     })
   ]);
+  bootStage("Extensões", 40);
   const runtimeExtensions = await loadWebRuntimeExtensions(
     applicationDefinition
   );
   exposeApplicationDefinition(applicationDefinition);
+  bootStage("Estilos", 45);
   await loadStylesheet(buildInfo);
 
   const buildKey = encodeURIComponent(buildInfo.build);
   const revisionKey = encodeURIComponent(buildInfo.revision ?? buildInfo.build);
   const cacheKey = `${buildKey}&revision=${revisionKey}`;
-  const { startApplication } = await import(`./main.js?build=${cacheKey}`);
+  bootStage("Módulos principais", 50);
+  const { startApplication } = await import(`./main.js?build=${cacheKey}&instrument=s19`);
   await startApplication(buildInfo, uiConfiguration, {
     applicationDefinition,
     runtimeExtensions,
@@ -149,6 +159,7 @@ function requiresPwaHandoff(buildInfo, state) {
 }
 
 function showPwaUpdateRequired(buildInfo, state) {
+  bootStage("Atualização PWA necessária", 20);
   const status = $("status");
   if (status) {
     status.textContent =
@@ -214,6 +225,7 @@ function loadStylesheet(buildInfo) {
 }
 
 function showFatalError(error) {
+  bootStage("Erro: " + String(error?.message ?? error), 0);
   const box = $("error-box");
   if (box) {
     box.hidden = false;
@@ -222,4 +234,10 @@ function showFatalError(error) {
   const status = $("status");
   if (status) status.textContent = "Falha na inicialização";
   console.error(error);
+}
+
+function bootStage(stage, percent) {
+  const detail = {stage, percent, ms: Math.round(performance.now()), url: location.href, controller: navigator.serviceWorker?.controller?.scriptURL ?? null};
+  window.__SS_BOOT_PROGRESS__ = detail;
+  if (parent !== window) parent.postMessage({type:"spatialseed.boot", ...detail}, location.origin);
 }

@@ -42,6 +42,7 @@ export class ThreeCharacterAnimationBackend {
         object.receiveShadow = true;
       }
     });
+    root.updateMatrixWorld(true);
     const clips = normalizeRootMotionClips(
       originalClips,
       root,
@@ -97,7 +98,8 @@ export class ThreeCharacterAnimationBackend {
       clips: Object.freeze(clips.map((clip, index) => Object.freeze({
         id: String(clip.uuid ?? clip.name ?? `clip-${index}`),
         name: String(clip.name ?? `clip-${index}`),
-        duration: Number(clip.duration) || 0
+        duration: Number(clip.duration) || 0,
+        strideSpeed: (clip.rdStrideSpeed ?? 0) * (alignment.fitScale ?? 1)
       })))
     });
   }
@@ -181,6 +183,11 @@ export class ThreeCharacterAnimationBackend {
       fadeSeconds: Math.max(0, Number(fadeSeconds) || 0),
       speed: Number(speed) || 1
     });
+  }
+
+  setPlaybackSpeed(characterId, speed) {
+    const entry = this.#entries.get(String(characterId));
+    entry?.activeAction?.setEffectiveTimeScale(speed);
   }
 
   advance(deltaSeconds) {
@@ -556,6 +563,33 @@ function normalizeRootMotionClips(clips, root, mode) {
   if (!roots.size) return clips;
   return clips.map(clip => {
     const cloned = clip.clone();
+    // Remove net locomotion drift in world-horizontal coordinates, not bone-local X/Z.
+    if (/walk|run|sprint|jog/i.test(clip.name)) {
+      for (const track of cloned.tracks) {
+        if (!track.name.endsWith(".position")) continue;
+        const bone = root.getObjectByName(trackTargetName(track.name));
+        if (!bone?.isBone || (bone.parent?.isBone && bone.parent.parent?.isBone)) continue;
+        const v = track.values, last = v.length - 3;
+        if (last < 3 || track.getValueSize() !== 3) continue;
+        const parent = bone.parent.matrixWorld;
+        const origin = new Vector3().applyMatrix4(parent);
+        const drift = new Vector3(v[last]-v[0],v[last+1]-v[1],v[last+2]-v[2]).applyMatrix4(parent).sub(origin);
+        drift.y = 0;
+        const distance = drift.length();
+        if (distance < 0.1 || clip.duration <= 0) continue;
+        const inverse = parent.clone().invert();
+        const local = drift.add(origin).applyMatrix4(inverse).sub(origin.clone().applyMatrix4(inverse));
+        const times = track.times, span = times[times.length-1]-times[0];
+        if (span <= 0) continue;
+        for (let i=0;i<times.length;i++) {
+          const u=(times[i]-times[0])/span;
+          v[i*3]-=local.x*u; v[i*3+1]-=local.y*u; v[i*3+2]-=local.z*u;
+        }
+        cloned.rdStrideSpeed = distance/clip.duration;
+        break;
+      }
+    }
+    if (cloned.rdStrideSpeed > 0) return cloned;
     for (const track of cloned.tracks ?? []) {
       if (!String(track.name).endsWith(".position")) continue;
       const target = trackTargetName(track.name);

@@ -46,6 +46,7 @@ export function bindWebInterface({
     userAgent: navigator.userAgent
   };
   const browserWindow = documentRoot.defaultView ?? window;
+  const runtimeProfile = new URL(browserWindow.location.href).searchParams.get("profile") === "runtime";
   const projectFiles = new BrowserProjectFileGateway({
     windowRef: browserWindow,
     documentRef: documentRoot
@@ -1072,7 +1073,7 @@ export function bindWebInterface({
         latestViewerRole === "replica" &&
         snapshot.role === "authority"
       ) {
-        sandboxRecovery.adoptCurrentSession(snapshot.sandboxId);
+        if (!runtimeProfile) sandboxRecovery.adoptCurrentSession(snapshot.sandboxId);
         showNotice(
           "Este viewer assumiu a autoridade do projeto ativo."
         );
@@ -1779,6 +1780,12 @@ export function bindWebInterface({
   });
 
   const recoveryReady = (async () => {
+    if (runtimeProfile) {
+      const status = Object.freeze({ mode: "runtime-disabled", pending: null });
+      resolveRecoveryReady?.(status);
+      resolveRecoveryReady = null;
+      return status;
+    }
     if (!viewerCoordinator.isAuthority) {
       const status = runtime.query("recovery.status");
       resolveRecoveryReady?.(status);
@@ -1816,7 +1823,7 @@ export function bindWebInterface({
     return status;
   })();
   const flushRecovery = () => {
-    if (viewerCoordinator.isAuthority) {
+    if (!runtimeProfile && viewerCoordinator.isAuthority) {
       void sandboxRecovery.flush();
     }
   };

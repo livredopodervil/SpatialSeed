@@ -6,6 +6,7 @@ const EPSILON = 1e-9;
 const MIN_BROAD_HALF_THICKNESS = 1e-6;
 const TRIANGLE_BLOCK_SIZE = 32;
 const normalizedWorlds = new WeakSet();
+const localBoxFrames = new WeakMap();
 
 /**
  * CollisionWorld v3
@@ -637,7 +638,8 @@ function intersectsObbSphere(body, sphere, padding) {
   return distanceSquared <= radius * radius + EPSILON;
 }
 
-function intersectsObbLocalBox(body, localBox, padding) {
+function localBoxFrame(localBox) {
+  if (localBoxFrames.has(localBox)) return localBoxFrames.get(localBox);
   const localCenter = [0, 1, 2].map(axis =>
     (localBox.localBounds.min[axis] + localBox.localBounds.max[axis]) * 0.5
   );
@@ -654,15 +656,22 @@ function intersectsObbLocalBox(body, localBox, padding) {
   const halfExtents = [];
   for (let axis = 0; axis < 3; axis += 1) {
     const scale = Math.hypot(...columns[axis]);
-    if (scale <= EPSILON) return false;
+    if (scale <= EPSILON) return null;
     axes.push(columns[axis].map(value => value / scale));
     halfExtents.push(localHalf[axis] * scale);
   }
-  return intersectsObbs(body, {
+  const frame = {
     center: transformPoint(matrix, localCenter),
     halfExtents,
     axes
-  }, padding);
+  };
+  localBoxFrames.set(localBox, frame);
+  return frame;
+}
+
+function intersectsObbLocalBox(body, localBox, padding) {
+  const frame = localBoxFrame(localBox);
+  return frame !== null && intersectsObbs(body, frame, padding);
 }
 
 function intersectsObbs(left, right, padding) {
@@ -789,10 +798,11 @@ function expandedBounds(bounds, padding) {
 }
 
 function aabbOverlap(left, right, padding = 0) {
-  return [0, 1, 2].every(axis =>
-    left.max[axis] + padding > right.min[axis] + EPSILON &&
-    left.min[axis] - padding < right.max[axis] - EPSILON
-  );
+  for (let axis = 0; axis < 3; axis++) {
+    if (!(left.max[axis] + padding > right.min[axis] + EPSILON &&
+          left.min[axis] - padding < right.max[axis] - EPSILON)) return false;
+  }
+  return true;
 }
 
 function transformPoint(matrix, point) {

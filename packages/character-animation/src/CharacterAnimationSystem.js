@@ -226,8 +226,15 @@ export class CharacterAnimationSystem {
           ? "run"
           : "walk";
     if (!instance.bindings[desired]) return false;
-    if (instance.activeState === desired) return false;
-    return this.#playState(instance, desired);
+    const changed = instance.activeState !== desired;
+    const result = changed ? this.#playState(instance, desired) : false;
+    const binding = instance.bindings[desired];
+    const stride = findClip(instance.clips, binding.clip)?.strideSpeed;
+    if (["walk", "run"].includes(desired) && stride > 0) {
+      this.backend.setPlaybackSpeed?.(instance.characterId,
+        Math.max(0.1, Math.min(4, motion.horizontalSpeed / stride)));
+    }
+    return result;
   }
 
   #playState(instance, state, overrides = {}) {
@@ -306,7 +313,8 @@ function normalizeClips(clips) {
   return Object.freeze(clips.map((clip, index) => Object.freeze({
     id: String(clip?.id ?? clip?.name ?? `clip-${index}`),
     name: String(clip?.name ?? `clip-${index}`),
-    duration: Math.max(0, Number(clip?.duration) || 0)
+    duration: Math.max(0, Number(clip?.duration) || 0),
+    strideSpeed: Math.max(0, Number(clip?.strideSpeed) || 0)
   })));
 }
 
