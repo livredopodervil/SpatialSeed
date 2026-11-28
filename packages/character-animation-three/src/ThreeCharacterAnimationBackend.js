@@ -1,3 +1,4 @@
+import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import {
   AnimationMixer,
   Box3,
@@ -16,6 +17,7 @@ export const THREE_CHARACTER_ANIMATION_BACKEND_VERSION =
 
 export class ThreeCharacterAnimationBackend {
   #entries = new Map();
+  #sharedAssets = new Map();
 
   constructor({ surface, loaderFactory = () => new GLTFLoader() } = {}) {
     validateSurface(surface);
@@ -30,7 +32,16 @@ export class ThreeCharacterAnimationBackend {
     const id = requiredId(characterId);
     await this.unload(id);
     const loader = this.loaderFactory();
-    const gltf = await loadGltf(loader, source);
+    const key = source?.data == null ? String(source?.src ?? "") : "";
+    let gltf;
+    if (key) {
+      if (!this.#sharedAssets.has(key)) {
+        const pending = loadGltf(loader, source).catch(error => { this.#sharedAssets.delete(key); throw error; });
+        this.#sharedAssets.set(key, pending);
+      }
+      const template = await this.#sharedAssets.get(key);
+      gltf = { ...template, scene: cloneSkeleton(template.scene) };
+    } else gltf = await loadGltf(loader, source);
     const root = gltf?.scene;
     if (!root?.isObject3D) throw new Error("GLB/glTF não possui cena visual.");
     const originalClips = Array.isArray(gltf.animations) ? gltf.animations : [];

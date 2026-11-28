@@ -1,3 +1,4 @@
+import {attachStaticVisual} from "./static-visual-s118.js";
 import { Region } from "../../../packages/core/src/Region.js?build=20260808-0053f";
 import { Sandbox } from "../../../packages/core/src/Sandbox.js?build=20260819-0054na";
 import {
@@ -1316,6 +1317,7 @@ export async function createWebRuntime({
       sandbox.getObject(objectId)?.game?.collisionMode ?? "solid"
   });
   commands
+    .register("asset.visual.attach", args => attachStaticVisual(renderer,args), {category:"scene",mutates:false,asynchronous:true,label:"Visual GLB estático"})
     .register(
       "character.animation.asset.load",
       async ({
