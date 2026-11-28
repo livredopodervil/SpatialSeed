@@ -2375,7 +2375,7 @@ export function bindWebInterface({
     if (event.code === "Escape") {
       event.preventDefault();
       event.stopImmediatePropagation();
-      execute("game.stop", { reason: "escape" });
+      if (!runtimeProfile) execute("game.stop", { reason: "escape" });
       return;
     }
     const control = gameControlForCode(event.code);

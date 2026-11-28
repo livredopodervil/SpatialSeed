@@ -18,6 +18,11 @@ bootStage("Manifesto da versão", 10);
 try {
   const buildInfo = await loadPublishedBuildInfo();
   exposeBuildInfo(buildInfo);
+  const runtimeProfile = new URL(location.href).searchParams.get("profile") === "runtime";
+  if (runtimeProfile) {
+    bootStage("Runtime: atualização PWA não bloqueante", 20);
+    await startRuntime(buildInfo, pwaInstallController);
+  } else {
   const pwaRegistration = registerPwa(buildInfo, {
     applicationUrl: import.meta.url,
     onStateChange: state => exposePwaState(
@@ -39,6 +44,7 @@ try {
     showPwaUpdateRequired(buildInfo, pwaState);
   } else {
     await startRuntime(buildInfo, pwaInstallController);
+  }
   }
 } catch (error) {
   showFatalError(error);
