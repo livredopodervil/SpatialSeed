@@ -1364,11 +1364,16 @@ export async function createWebRuntime({
         } finally {
           sourceReconcileSuppressed.delete(id);
         }
+        // A visual loaded during gameplay must join the running session.
+        const game = gameRuntime.status();
+        const effectiveStatus = game.state === "running" && game.characterId === id
+          ? characterAnimation.activate(id)
+          : status;
         const sourceStatus = emitCharacterAnimationChanged(id, "asset-load", {
           changed
         });
         return Object.freeze({
-          ...status,
+          ...effectiveStatus,
           sourceStatus,
           changed,
           portableAssetId: portableAsset?.id ?? null,
