@@ -13,7 +13,7 @@ let activeCacheName = REQUESTED_BUILD
   : null;
 
 self.addEventListener("install", event => {
-  event.waitUntil(installApplication());
+  event.waitUntil(installApplication().then(() => { if (["localhost","127.0.0.1","[::1]"].includes(self.location.hostname)) return self.skipWaiting(); }));
 });
 
 self.addEventListener("activate", event => {
@@ -36,6 +36,10 @@ self.addEventListener("fetch", event => {
       request.cache === "no-store" ||
       isControlPlaneRequest(url)) {
     event.respondWith(networkFirst(request));
+    return;
+  }
+  if (["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
+    event.respondWith(fetch(request, {cache:"no-store"}));
     return;
   }
   event.respondWith(cacheFirst(request));

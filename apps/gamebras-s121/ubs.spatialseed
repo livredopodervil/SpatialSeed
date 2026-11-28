@@ -1,0 +1,3182 @@
+{
+  "format": "spatial-seed",
+  "schemaVersion": 4,
+  "metadata": {
+    "name": "UBS Gamebras S1",
+    "createdAt": "2026-08-12T18:38:37.574Z",
+    "savedAt": "2026-08-20T04:20:00.000Z"
+  },
+  "region": {
+    "descriptor": {
+      "id": "region-main",
+      "name": "Região principal",
+      "type": "box-region"
+    },
+    "version": 0
+  },
+  "assets": {
+    "schemaVersion": 1,
+    "assets": {
+      "material:fnv1a64:d857d9094a243931": {
+        "kind": "material",
+        "value": {
+          "model": "standard",
+          "color": "#6699cc",
+          "opacity": 1,
+          "transparent": false,
+          "textureId": null,
+          "textureTransform": {
+            "repeat": [
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0
+            ],
+            "rotationDeg": 0,
+            "wrap": "repeat"
+          },
+          "parameters": {
+            "roughness": 0.55,
+            "metalness": 0,
+            "transmission": 0,
+            "ior": 1.5,
+            "thickness": 0.5,
+            "dispersion": 0,
+            "clearcoat": 0,
+            "envMapIntensity": 1
+          }
+        },
+        "metadata": {},
+        "references": 20
+      },
+      "appearance:fnv1a64:5d1e2f476e5a87c4": {
+        "kind": "appearance",
+        "value": {
+          "materialId": "material:fnv1a64:d857d9094a243931",
+          "shaderId": null,
+          "renderState": {},
+          "metadata": {}
+        },
+        "metadata": {},
+        "references": 20
+      },
+      "material:fnv1a64:f634f5dbb57e4fe7": {
+        "kind": "material",
+        "value": {
+          "model": "standard",
+          "color": "#f5c211",
+          "opacity": 1,
+          "transparent": false,
+          "textureId": null,
+          "textureTransform": {
+            "repeat": [
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0
+            ],
+            "rotationDeg": 0,
+            "wrap": "repeat"
+          },
+          "parameters": {}
+        },
+        "metadata": {},
+        "references": 3
+      },
+      "appearance:fnv1a64:b1e2f9b93a4af62a": {
+        "kind": "appearance",
+        "value": {
+          "materialId": "material:fnv1a64:f634f5dbb57e4fe7",
+          "shaderId": null,
+          "renderState": {},
+          "metadata": {}
+        },
+        "metadata": {},
+        "references": 3
+      },
+      "material:fnv1a64:837a068f7b331429": {
+        "kind": "material",
+        "value": {
+          "model": "standard",
+          "color": "#1c71d8",
+          "opacity": 1,
+          "transparent": false,
+          "textureId": null,
+          "textureTransform": {
+            "repeat": [
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0
+            ],
+            "rotationDeg": 0,
+            "wrap": "repeat"
+          },
+          "parameters": {}
+        },
+        "metadata": {},
+        "references": 11
+      },
+      "appearance:fnv1a64:d245c3dcd97bc7e5": {
+        "kind": "appearance",
+        "value": {
+          "materialId": "material:fnv1a64:837a068f7b331429",
+          "shaderId": null,
+          "renderState": {},
+          "metadata": {}
+        },
+        "metadata": {},
+        "references": 11
+      },
+      "material:fnv1a64:3a7207e125192aa9": {
+        "kind": "material",
+        "value": {
+          "model": "standard",
+          "color": "#6699cc",
+          "opacity": 1,
+          "transparent": false,
+          "textureId": null,
+          "textureTransform": {
+            "repeat": [
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0
+            ],
+            "rotationDeg": 0,
+            "wrap": "repeat"
+          },
+          "parameters": {}
+        },
+        "metadata": {},
+        "references": 3
+      },
+      "appearance:fnv1a64:0805c98f9629a319": {
+        "kind": "appearance",
+        "value": {
+          "materialId": "material:fnv1a64:3a7207e125192aa9",
+          "shaderId": null,
+          "renderState": {},
+          "metadata": {}
+        },
+        "metadata": {},
+        "references": 3
+      },
+      "material:fnv1a64:7f325a44049ad025": {
+        "kind": "material",
+        "value": {
+          "model": "standard",
+          "color": "#e01b24",
+          "opacity": 1,
+          "transparent": false,
+          "textureId": null,
+          "textureTransform": {
+            "repeat": [
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0
+            ],
+            "rotationDeg": 0,
+            "wrap": "repeat"
+          },
+          "parameters": {}
+        },
+        "metadata": {},
+        "references": 16
+      },
+      "appearance:fnv1a64:2723a706783bc414": {
+        "kind": "appearance",
+        "value": {
+          "materialId": "material:fnv1a64:7f325a44049ad025",
+          "shaderId": null,
+          "renderState": {},
+          "metadata": {}
+        },
+        "metadata": {},
+        "references": 16
+      }
+    }
+  },
+  "scene": {
+    "schemaVersion": 1,
+    "instanceGraph": {
+      "version": "instance-graph-v1",
+      "definitions": {}
+    },
+    "objects": [
+      {
+        "id": "floor-entrada",
+        "name": "Entrada",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#d8e0df",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          0,
+          -0.12,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          6,
+          0.24,
+          4
+        ]
+      },
+      {
+        "id": "zone-entrada",
+        "name": "Entrada",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#d8e0df",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "sensor",
+          "worldText": "Entrada"
+        },
+        "parentId": null,
+        "position": [
+          0,
+          0.025,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          5.75,
+          0.05,
+          3.75
+        ]
+      },
+      {
+        "id": "floor-recepcao",
+        "name": "Recepção",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#d8e0df",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          0,
+          -0.12,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          12,
+          0.24,
+          8
+        ]
+      },
+      {
+        "id": "zone-recepcao",
+        "name": "Recepção",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#c5d8d1",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "sensor",
+          "worldText": "Recepção"
+        },
+        "parentId": null,
+        "position": [
+          0,
+          0.025,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          11.75,
+          0.05,
+          7.75
+        ]
+      },
+      {
+        "id": "floor-triagem",
+        "name": "Triagem",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#d8e0df",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -3,
+          -0.12,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          6,
+          0.24,
+          6
+        ]
+      },
+      {
+        "id": "zone-triagem",
+        "name": "Triagem",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e7ddc5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "sensor",
+          "worldText": "Triagem"
+        },
+        "parentId": null,
+        "position": [
+          -3,
+          0.025,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          5.75,
+          0.05,
+          5.75
+        ]
+      },
+      {
+        "id": "floor-consultorio",
+        "name": "Consultório",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#d8e0df",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          3,
+          -0.12,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          6,
+          0.24,
+          6
+        ]
+      },
+      {
+        "id": "zone-consultorio",
+        "name": "Consultório",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#d5e1ed",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "sensor",
+          "worldText": "Consultório"
+        },
+        "parentId": null,
+        "position": [
+          3,
+          0.025,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          5.75,
+          0.05,
+          5.75
+        ]
+      },
+      {
+        "id": "floor-farmacia",
+        "name": "Farmácia",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#d8e0df",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -9,
+          -0.12,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          6,
+          0.24,
+          8
+        ]
+      },
+      {
+        "id": "zone-farmacia",
+        "name": "Farmácia",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#d9e4c7",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "sensor",
+          "worldText": "Farmácia"
+        },
+        "parentId": null,
+        "position": [
+          -9,
+          0.025,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          5.75,
+          0.05,
+          7.75
+        ]
+      },
+      {
+        "id": "floor-procedimentos",
+        "name": "Procedimentos",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#d8e0df",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          9,
+          -0.12,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          6,
+          0.24,
+          6
+        ]
+      },
+      {
+        "id": "zone-procedimentos",
+        "name": "Procedimentos",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#c7dce5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "sensor",
+          "worldText": "Procedimentos"
+        },
+        "parentId": null,
+        "position": [
+          9,
+          0.025,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          5.75,
+          0.05,
+          5.75
+        ]
+      },
+      {
+        "id": "wall-0",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          3,
+          1.1,
+          -8
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          18,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "wall-1",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -12,
+          1.1,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          8
+        ]
+      },
+      {
+        "id": "wall-2",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -9,
+          1.1,
+          6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          6,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "wall-3",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -9,
+          1.1,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          6,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "wall-4",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -6,
+          1.1,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          6
+        ]
+      },
+      {
+        "id": "wall-5",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          12,
+          1.1,
+          -5
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          6
+        ]
+      },
+      {
+        "id": "wall-6",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          9,
+          1.1,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          6,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "wall-7",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          6,
+          1.1,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          8
+        ]
+      },
+      {
+        "id": "wall-8",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -4.5,
+          1.1,
+          6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          3,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "wall-9",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          4.5,
+          1.1,
+          6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          3,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "wall-10",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -3,
+          1.1,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          4
+        ]
+      },
+      {
+        "id": "wall-11",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          3,
+          1.1,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          4
+        ]
+      },
+      {
+        "id": "wall-12",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          0,
+          1.1,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          6,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "wall-13",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -6,
+          1.1,
+          -0.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          2.8
+        ]
+      },
+      {
+        "id": "wall-14",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -6,
+          1.1,
+          4.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          2.8
+        ]
+      },
+      {
+        "id": "wall-15",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -4.8,
+          1.1,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          2.4,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "wall-16",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -0.6,
+          1.1,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1.2,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "wall-17",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          0.6,
+          1.1,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1.2,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "wall-18",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          4.8,
+          1.1,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          2.4,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "wall-19",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          0,
+          1.1,
+          -7
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          2
+        ]
+      },
+      {
+        "id": "wall-20",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          0,
+          1.1,
+          -3
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          2
+        ]
+      },
+      {
+        "id": "wall-21",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          6,
+          1.1,
+          -7
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          2
+        ]
+      },
+      {
+        "id": "wall-22",
+        "name": "Parede",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e8e3d5",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          6,
+          1.1,
+          -3
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.2,
+          2.2,
+          2
+        ]
+      },
+      {
+        "id": "medico",
+        "name": "Médico",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#ffffff",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          0,
+          0.9,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.55,
+          1.8,
+          0.45
+        ],
+        "characterAnimation": {
+          "sourceMode": "original"
+        }
+      },
+      {
+        "id": "resource-glicosimetro",
+        "name": "Glicosímetro",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e6b55b",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Glicosímetro"
+        },
+        "parentId": null,
+        "position": [
+          -4.8,
+          0.55,
+          -6.7
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.65,
+          1.1,
+          0.65
+        ]
+      },
+      {
+        "id": "resource-caneta_insulina",
+        "name": "Caneta de insulina",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e6b55b",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Caneta de insulina"
+        },
+        "parentId": null,
+        "position": [
+          -9.5,
+          0.55,
+          0.30000000000000004
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.65,
+          1.1,
+          0.65
+        ]
+      },
+      {
+        "id": "resource-lanche_saudavel",
+        "name": "Carboidrato de ação rápida",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e6b55b",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Carboidrato de ação rápida"
+        },
+        "parentId": null,
+        "position": [
+          -10.8,
+          0.55,
+          0.30000000000000004
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.65,
+          1.1,
+          0.65
+        ]
+      },
+      {
+        "id": "resource-garrafa_agua",
+        "name": "Garrafa de água",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#e6b55b",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Garrafa de água"
+        },
+        "parentId": null,
+        "position": [
+          -0.5,
+          0.55,
+          0.30000000000000004
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.65,
+          1.1,
+          0.65
+        ]
+      },
+      {
+        "id": "patient-0",
+        "name": "Dona Rosa",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#7794bd",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Dona Rosa"
+        },
+        "parentId": null,
+        "position": [
+          1.0,
+          1.0,
+          -7.0
+        ],
+        "rotation": [
+          0,
+          0.7071067811865475,
+          0,
+          0.7071067811865476
+        ],
+        "scale": [
+          0.45,
+          1.3,
+          0.45
+        ],
+        "characterAnimation": {
+          "sourceMode": "original"
+        }
+      },
+      {
+        "id": "patient-1",
+        "name": "Paulo",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#7794bd",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Paulo"
+        },
+        "parentId": null,
+        "position": [
+          2.4,
+          1.0,
+          -7.0
+        ],
+        "rotation": [
+          0,
+          0.7071067811865475,
+          0,
+          0.7071067811865476
+        ],
+        "scale": [
+          0.45,
+          1.3,
+          0.45
+        ],
+        "characterAnimation": {
+          "sourceMode": "original"
+        }
+      },
+      {
+        "id": "patient-2",
+        "name": "Marina",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#7794bd",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Marina"
+        },
+        "parentId": null,
+        "position": [
+          4.7,
+          0.91,
+          -7.0
+        ],
+        "rotation": [
+          0,
+          -0.7071067811865475,
+          0,
+          0.7071067811865476
+        ],
+        "scale": [
+          0.45,
+          1.72,
+          0.45
+        ],
+        "characterAnimation": {
+          "sourceMode": "original"
+        }
+      },
+      {
+        "id": "patient-3",
+        "name": "Joana",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#7794bd",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Joana"
+        },
+        "parentId": null,
+        "position": [
+          4.7,
+          1.0,
+          -5.6
+        ],
+        "rotation": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "scale": [
+          0.45,
+          1.3,
+          0.45
+        ],
+        "characterAnimation": {
+          "sourceMode": "original"
+        }
+      },
+      {
+        "id": "patient-4",
+        "name": "Augusto",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#7794bd",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Augusto"
+        },
+        "parentId": null,
+        "position": [
+          1.0,
+          1.0,
+          -5.2
+        ],
+        "rotation": [
+          0,
+          1.0,
+          0,
+          6.123233995736766e-17
+        ],
+        "scale": [
+          0.45,
+          1.3,
+          0.45
+        ],
+        "characterAnimation": {
+          "sourceMode": "original"
+        }
+      },
+      {
+        "id": "patient-5",
+        "name": "Celina",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#7794bd",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Celina"
+        },
+        "parentId": null,
+        "position": [
+          1.0,
+          0.91,
+          -3.8
+        ],
+        "rotation": [
+          0,
+          0.7071067811865475,
+          0,
+          0.7071067811865476
+        ],
+        "scale": [
+          0.45,
+          1.72,
+          0.45
+        ],
+        "characterAnimation": {
+          "sourceMode": "original"
+        }
+      },
+      {
+        "id": "patient-6",
+        "name": "Beatriz",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#7794bd",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Beatriz"
+        },
+        "parentId": null,
+        "position": [
+          3.0,
+          1.0,
+          -5.0
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          -0.7071067811865475
+        ],
+        "scale": [
+          0.45,
+          1.3,
+          0.45
+        ],
+        "characterAnimation": {
+          "sourceMode": "original"
+        }
+      },
+      {
+        "id": "patient-7",
+        "name": "Davi",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#7794bd",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid",
+          "worldText": "Davi"
+        },
+        "parentId": null,
+        "position": [
+          4.4,
+          1.0,
+          -4.9
+        ],
+        "rotation": [
+          0,
+          0.7071067811865476,
+          0,
+          -0.7071067811865475
+        ],
+        "scale": [
+          0.45,
+          1.3,
+          0.45
+        ],
+        "characterAnimation": {
+          "sourceMode": "original"
+        }
+      },
+      {
+        "id": "desk-recepcao",
+        "name": "Bancada",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#b1a18d",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          3.7,
+          0.425,
+          3.7
+        ],
+        "rotation": [
+          0,
+          0.7071067811865475,
+          0,
+          0.7071067811865476
+        ],
+        "scale": [
+          1.6,
+          0.75,
+          0.65
+        ]
+      },
+      {
+        "id": "desk-triagem",
+        "name": "Bancada",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#b1a18d",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          -4,
+          0.425,
+          -6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1.6,
+          0.75,
+          0.65
+        ]
+      },
+      {
+        "id": "desk-consultorio",
+        "name": "Bancada",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#b1a18d",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          4.9,
+          0.425,
+          -3.0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1.6,
+          0.75,
+          0.65
+        ]
+      },
+      {
+        "id": "desk-procedimentos",
+        "name": "Bancada",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#b1a18d",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          9,
+          0.425,
+          -3.0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1.6,
+          0.75,
+          0.65
+        ]
+      },
+      {
+        "id": "seat-patient-0",
+        "name": "Assento Dona Rosa",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#53616c",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          1.0,
+          0.51,
+          -7.12
+        ],
+        "rotation": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "scale": [
+          0.6,
+          0.92,
+          0.6
+        ]
+      },
+      {
+        "id": "seat-patient-1",
+        "name": "Assento Paulo",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#53616c",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          2.4,
+          0.51,
+          -7.12
+        ],
+        "rotation": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "scale": [
+          0.6,
+          0.92,
+          0.6
+        ]
+      },
+      {
+        "id": "seat-patient-3",
+        "name": "Assento Joana",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#53616c",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          4.82,
+          0.51,
+          -5.6
+        ],
+        "rotation": [
+          0,
+          -0.7071067811865475,
+          0,
+          0.7071067811865476
+        ],
+        "scale": [
+          0.6,
+          0.92,
+          0.6
+        ]
+      },
+      {
+        "id": "seat-patient-4",
+        "name": "Assento Augusto",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#53616c",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          0.88,
+          0.51,
+          -5.2
+        ],
+        "rotation": [
+          0,
+          0.7071067811865475,
+          0,
+          0.7071067811865476
+        ],
+        "scale": [
+          0.6,
+          0.92,
+          0.6
+        ]
+      },
+      {
+        "id": "seat-patient-6",
+        "name": "Assento Beatriz",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#53616c",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          3.0,
+          0.51,
+          -4.88
+        ],
+        "rotation": [
+          0,
+          1.0,
+          0,
+          6.123233995736766e-17
+        ],
+        "scale": [
+          0.6,
+          0.92,
+          0.6
+        ]
+      },
+      {
+        "id": "seat-patient-7",
+        "name": "Assento Davi",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#53616c",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          4.4,
+          0.51,
+          -4.78
+        ],
+        "rotation": [
+          0,
+          1.0,
+          0,
+          6.123233995736766e-17
+        ],
+        "scale": [
+          0.6,
+          0.92,
+          0.6
+        ]
+      },
+      {
+        "id": "ward-bed-0",
+        "name": "Leito 1",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#b1a18d",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          7.1,
+          0.475,
+          -6.6
+        ],
+        "rotation": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "scale": [
+          0.95,
+          0.85,
+          2.0
+        ]
+      },
+      {
+        "id": "ward-bed-1",
+        "name": "Leito 2",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#b1a18d",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          9,
+          0.475,
+          -6.6
+        ],
+        "rotation": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "scale": [
+          0.95,
+          0.85,
+          2.0
+        ]
+      },
+      {
+        "id": "ward-bed-2",
+        "name": "Leito 3",
+        "kind": "box",
+        "geometry": {
+          "type": "box",
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "segments": [
+            1,
+            1,
+            1
+          ]
+        },
+        "appearanceId": "appearance:fnv1a64:5d1e2f476e5a87c4",
+        "appearanceBinding": {
+          "version": "appearance-binding-v1",
+          "colorMode": "uniform",
+          "uniformColor": "#b1a18d",
+          "tint": "#ffffff",
+          "opacityMultiplier": 1,
+          "materialMode": "inherit"
+        },
+        "game": {
+          "collisionMode": "solid"
+        },
+        "parentId": null,
+        "position": [
+          10.9,
+          0.475,
+          -6.6
+        ],
+        "rotation": [
+          0,
+          0.0,
+          0,
+          1.0
+        ],
+        "scale": [
+          0.95,
+          0.85,
+          2.0
+        ]
+      }
+    ],
+    "dataObjects": {
+      "version": "spatialseed-data-objects-v1",
+      "items": []
+    },
+    "interactions": {
+      "version": "spatialseed-interactions-v1",
+      "bindings": []
+    }
+  },
+  "editor": {
+    "tool": {
+      "type": "interaction",
+      "mode": "select",
+      "transformMode": "scale"
+    },
+    "selectionOperation": "replace",
+    "areaSelection": false,
+    "selectionGestureMode": "rectangle",
+    "selectionBrushRadius": 24,
+    "multiSelect": false,
+    "pivot": {
+      "policy": "bounds",
+      "editing": false,
+      "reference": "absolute",
+      "customPosition": [
+        0,
+        0,
+        0
+      ],
+      "relativeOffset": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "renderer": {
+    "transformConfig": {
+      "size": 0.8,
+      "translationSnap": null,
+      "rotationSnapDeg": null,
+      "scaleSnap": null,
+      "scaleFromCenter": false,
+      "gridLock": false,
+      "showX": true,
+      "showY": true,
+      "showZ": true,
+      "showVertices": false,
+      "vertexSize": 5
+    }
+  }
+}
