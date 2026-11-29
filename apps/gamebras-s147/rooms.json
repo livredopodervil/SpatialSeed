@@ -1,0 +1,190 @@
+{
+  "entrada": {
+    "id": "entrada",
+    "title": "Átrio",
+    "width": 10,
+    "depth": 8,
+    "floor": "entrada",
+    "desks": 2,
+    "source": "Arquivo JSON",
+    "links": [
+      {
+        "label": "Biblioteca",
+        "to": "biblioteca"
+      },
+      {
+        "label": "Ateliê",
+        "to": "atelier"
+      },
+      {
+        "label": "Galeria",
+        "to": "galeria"
+      }
+    ]
+  },
+  "biblioteca": {
+    "id": "biblioteca",
+    "title": "Biblioteca",
+    "width": 12,
+    "depth": 9,
+    "floor": "consultorio",
+    "desks": 4,
+    "source": "Arquivo JSON",
+    "links": [
+      {
+        "label": "Átrio",
+        "to": "entrada"
+      },
+      {
+        "label": "Arquivo",
+        "to": "arquivo"
+      }
+    ]
+  },
+  "atelier": {
+    "id": "atelier",
+    "title": "Ateliê",
+    "width": 9,
+    "depth": 9,
+    "floor": "triagem",
+    "desks": 3,
+    "source": "Arquivo JSON",
+    "links": [
+      {
+        "label": "Átrio",
+        "to": "entrada"
+      },
+      {
+        "label": "Oficina",
+        "to": "oficina"
+      },
+      {
+        "label": "Laboratório",
+        "to": "laboratorio"
+      },
+      {
+        "label": "Ateliê armazenado",
+        "to": "db:atelier"
+      }
+    ]
+  },
+  "galeria": {
+    "id": "galeria",
+    "title": "Galeria",
+    "width": 14,
+    "depth": 6,
+    "floor": "recepcao",
+    "desks": 2,
+    "source": "Arquivo JSON",
+    "links": [
+      {
+        "label": "Átrio",
+        "to": "entrada"
+      },
+      {
+        "label": "Auditório",
+        "to": "auditorio"
+      },
+      {
+        "label": "Pátio",
+        "to": "jardim"
+      },
+      {
+        "label": "Galeria infinita",
+        "to": "proc:0"
+      }
+    ]
+  },
+  "auditorio": {
+    "id": "auditorio",
+    "title": "Auditório",
+    "width": 14,
+    "depth": 10,
+    "floor": "recepcao",
+    "desks": 0,
+    "source": "Arquivo JSON",
+    "links": [
+      {
+        "label": "Galeria",
+        "to": "galeria"
+      }
+    ]
+  },
+  "oficina": {
+    "id": "oficina",
+    "title": "Oficina",
+    "width": 10,
+    "depth": 7,
+    "floor": "procedimentos",
+    "desks": 4,
+    "source": "Arquivo JSON",
+    "links": [
+      {
+        "label": "Ateliê",
+        "to": "atelier"
+      },
+      {
+        "label": "Laboratório",
+        "to": "laboratorio"
+      }
+    ]
+  },
+  "arquivo": {
+    "id": "arquivo",
+    "title": "Arquivo",
+    "width": 6,
+    "depth": 6,
+    "floor": "farmacia",
+    "desks": 3,
+    "source": "Arquivo JSON",
+    "links": []
+  },
+  "jardim": {
+    "id": "jardim",
+    "title": "Pátio",
+    "width": 12,
+    "depth": 12,
+    "floor": "entrada",
+    "desks": 0,
+    "source": "Arquivo JSON",
+    "links": [
+      {
+        "label": "Galeria",
+        "to": "galeria"
+      },
+      {
+        "label": "Mirante",
+        "to": "mirante"
+      }
+    ]
+  },
+  "laboratorio": {
+    "id": "laboratorio",
+    "title": "Laboratório",
+    "width": 10,
+    "depth": 8,
+    "floor": "triagem",
+    "desks": 4,
+    "source": "Arquivo JSON",
+    "links": [
+      {
+        "label": "Ateliê",
+        "to": "atelier"
+      },
+      {
+        "label": "Oficina",
+        "to": "oficina"
+      }
+    ]
+  },
+  "mirante": {
+    "id": "mirante",
+    "title": "Mirante",
+    "width": 7,
+    "depth": 7,
+    "floor": "entrada",
+    "desks": 1,
+    "source": "Arquivo JSON",
+    "links": []
+  }
+}

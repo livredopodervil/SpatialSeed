@@ -1,13 +1,28 @@
+// S151 aspect contain
+function pictureFit151(size,w,h){
+ const [mw,mh]=size;
+ if(![mw,mh,w,h].every(v=>Number.isFinite(v)&&v>0))throw Error('Dimensões de imagem inválidas');
+ const k=Math.min(mw/w,mh/h);return [w*k,h*k];
+}
 import * as T from 'three';
 const cache=new Map(), loader=new T.TextureLoader();
 async function texture(src){const u=new URL(src,location.href);if(u.origin!==location.origin)throw Error('Origem externa');if(!cache.has(u.href))cache.set(u.href,loader.loadAsync(u.href).then(t=>{t.colorSpace=T.SRGBColorSpace;return t}).catch(e=>{cache.delete(u.href);throw e}));return cache.get(u.href)}
 export async function attachShared(renderer,{objectId,src,size,kind='surface',frames=1,rows=1,row=0,fps=4}){
  // S139 picture
  if(kind==='picture'){
-  if(!/^data:image\/(png|jpeg|webp|svg\+xml);base64,/.test(src)||src.length>2800000)throw Error('Imagem inválida');
-  const img=new Image();img.src=src;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mesh=new T.Mesh(new T.PlaneGeometry(size[0],size[1]),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));
-  if(src.startsWith('data:image/webp')&&typeof ImageDecoder!=='undefined'){try{const bytes=await fetch(src).then(r=>r.arrayBuffer());const dec=new ImageDecoder({data:bytes,type:'image/webp'});await dec.tracks.ready;const count=dec.tracks.selectedTrack.frameCount;if(count>1){let i=0,busy=false,next=0;mesh.onBeforeRender=()=>{if(busy||performance.now()<next)return;busy=true;dec.decode({frameIndex:i}).then(({image})=>{ctx.drawImage(image,0,0);tex.needsUpdate=true;next=performance.now()+Math.max(20,(image.duration||100000)/1000);image.close();i=(i+1)%count}).catch(()=>{mesh.onBeforeRender=()=>{};dec.close()}).finally(()=>busy=false)};mesh.geometry.addEventListener('dispose',()=>dec.close())}else dec.close()}catch(e){console.warn('WebP estático',e)}}
+  // S142 local pictures
+  const u=new URL(src,location.href);const local=u.origin===location.origin&&u.pathname==='/api/files/content';
+  if(!local&&(!/^data:image\/(png|jpeg|webp|svg\+xml);base64,/.test(src)||src.length>2800000))throw Error('Imagem inválida');
+  const img=new Image();img.src=src;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const mesh=new T.Mesh(new T.PlaneGeometry(...pictureFit151(size,canvas.width,canvas.height)),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));
+  if((src.startsWith('data:image/webp')||local&&/\.webp$/i.test(u.searchParams.get('path')||''))&&typeof ImageDecoder!=='undefined'){try{const bytes=await fetch(src).then(r=>r.arrayBuffer());const dec=new ImageDecoder({data:bytes,type:'image/webp'});await dec.tracks.ready;const count=dec.tracks.selectedTrack.frameCount;if(count>1){let i=0,busy=false,next=0;mesh.onBeforeRender=()=>{if(busy||performance.now()<next)return;busy=true;dec.decode({frameIndex:i}).then(({image})=>{ctx.drawImage(image,0,0);tex.needsUpdate=true;next=performance.now()+Math.max(20,(image.duration||100000)/1000);image.close();i=(i+1)%count}).catch(()=>{mesh.onBeforeRender=()=>{};dec.close()}).finally(()=>busy=false)};mesh.geometry.addEventListener('dispose',()=>dec.close())}else dec.close()}catch(e){console.warn('WebP estático',e)}}
   renderer.attachRuntimeVisual(objectId,mesh,{layerId:'shared-appearance',replaceBase:true,active:true});return {objectId,kind,width:canvas.width,height:canvas.height,material:'picture'};
+ }
+ // S150: bounded motion of existing image assets; no executable SVG or script.
+ if(kind==='exhibition-motion'){
+  const base=await texture(src),tex=base.clone();tex.needsUpdate=true;
+  const mesh=new T.Mesh(new T.PlaneGeometry(...pictureFit151(size,base.image.width,base.image.height)),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,alphaTest:.05}));
+  const group=new T.Group();group.add(mesh);mesh.onBeforeRender=()=>{const t=performance.now()/1000;mesh.position.y=.12*Math.sin(t*2);mesh.rotation.z=.12*Math.sin(t*1.4)};
+  renderer.attachRuntimeVisual(objectId,group,{layerId:'shared-appearance',replaceBase:true,active:true});return {objectId,kind};
  }
  if(kind==='hidden-zone'){const handle=renderer.attachRuntimeVisual(objectId,new T.Group(),{layerId:'shared-appearance',replaceBase:true,active:true});return {objectId,kind,handle};}
  if(!Array.isArray(size)||size.length!==3||size.some(v=>!Number.isFinite(v)||v<=0))throw Error('Dimensões inválidas');

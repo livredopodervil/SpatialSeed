@@ -1,0 +1,29 @@
+# Gamebras / SpatialSeed S1.60 — janela de escalas residentes (piloto opt-in)
+
+Requer S1.59. Não substitui a versão normal. Ativar com `?room=ms:0:0&scaleWindow=1`. O URL sem `scaleWindow=1` mantém a implementação anterior. Não há commit nem push. Este piloto é deliberadamente restrito a uma ramificação de salas procedurais estruturalmente iguais; não é o carregamento geral de ambientes arbitrários nem a integração final do grafo de instâncias do SpatialSeed.
+
+## Motivação
+
+O cache S1.59 é de descrições/planos: `gbStageScale158` executa `game.spatial.delta.s145` com todos os objetos do destino e `gbCommitScale158` remove o banco anterior. `spatialDelta145` cria objetos individuais via `sandbox.dispatch` e chama `refreshCollisionWorld`. Mesmo em cache hit, isso não elimina trabalho de projeção, GPU ou colisão. Não reproduzimos a falha específica no segundo salto no aparelho.
+
+## Modelo
+
+`packages/spatial-frames/src/scale-window.mjs`: composição de referenciais de escala uniforme, transformação de ponto, vetor e objeto, inversa e janela limitada. `p_A = t + s p_B`, `d_A = s d_B`. A rotação e o protótipo geométrico são preservados. Nível absoluto e índice continuam sendo BigInt no modelo Gamebras; somente diferenças locais de nível tornam-se fatores reais. Cada sala da ramificação é um nó com transformação própria. O root da janela aplica a inversa da transformação da sala ativa. Na troca de nível o conjunto de nós não muda.
+
+`window-native-s160.mjs`: usa a camada `attachRuntimeVisual` do renderizador já existente, com uma única raiz presa ao piso canônico, sem segundo canvas, contexto WebGL ou GLB. Nove lotes `InstancedMesh` com seis caixas cada (piso, quatro paredes, saída); um BoxGeometry e um material compartilhados, cores por instância. Nove lotes não significam nove draw calls para o jogo inteiro; iluminação/sombras/personagem/renderer podem adicionar chamadas. Geometria visual procedural simples e colorida. Todos os níveis são materializados inicialmente; o clipping da câmera pode impedir ver os extremos. O piso e as paredes canônicas da sala ativa ficam no mesmo referencial físico; os demais níveis não são sólidos. Não usamos o sandbox para mudar os objetos durante os saltos quentes. A técnica de colisores fixos só vale para salas com a mesma estrutura local. Texturas e mobiliário específicos e corredores laterais estão fora deste piloto.
+
+## Transição
+
+Comando `game.scale.window.jump.s160`: valida fonte/destino residente e usa `armScaleJump157`. A fase inicial e a direção/câmera permanecem nativas, a descida usa o controlador S1.59. O handoff autoriza a transferência imediatamente, normaliza a escala visual e aciona a transformação da raiz de modo síncrono no mesmo passo de simulação; os pés e a velocidade passam ao novo referencial local. Não chama `gbStageScale158`, `gbCommitScale158`, `game.spatial.delta.s145`, `location.assign` ou `game.start` no salto experimental. A equivalência visual ainda depende de como o renderer real aplica a camada visual e atualiza a câmera. O piloto usa o mesmo humanoide e as mesmas cinco formas de colisão, não recria a sala física.
+
+A janela é centrada no início (quatro níveis acima e quatro abaixo). Após três mudanças líquidas em uma direção, a manutenção fora do salto recentraliza a janela lógica e recicla três slots distantes. Nenhuma nova caixa, geometria ou material é alocada por essa manutenção; ela atualiza os transforms/cores dos lotes já criados. A ramificação dentro da janela preserva o filho efetivamente residente, inclusive ao sair e voltar; após expulsar um ramo não central, a geração de novos descendentes segue o slot 5. Não é garantia de memória de toda a trajetória histórica.
+
+## Instalação e teste
+
+`python instalar.py` faz preflight, `python instalar.py --apply` aplica. O script exige âncoras S1.59, verifica sintaxe e executa os testes contra os módulos reais do checkout. Não sobrescreve arquivos novos existentes. `python instalar.py --rollback` reverte apenas se os arquivos instalados não tiverem sido alterados. Backup no diretório Git. Nenhuma publicação remota.
+
+Servidor: `python apps/gamebras-s147/server.py --repo "$PWD" --root "$HOME/gamebras-exposicao-rd" --port 8861`. Abrir http://127.0.0.1:8861/apps/gamebras-s147/?room=ms:0:0&scaleWindow=1 . Aproximar-se do objeto central, saltar quatro vezes para dentro, quatro para fora; aproximar-se do marcador de saída se necessário. Depois atravessar mais de três níveis de uma vez. Usar o painel Streaming para verificar `poolSize=9`, `boxes=54`, `windowPoolAllocations=9`, `transfers`, `windowRootUpdates`, `refills`, `anchorAttached`, `lastRebaseMs` e `lastRefillMs`. Medidas são tempos JS locais, não FPS/GPU. O antigo menu Escala informa que o piloto usa ações contextuais, sem botões de recarga. Em caso de falha, exportar JSON e enviar o diagnóstico descrito abaixo. Para retornar à versão anterior, remover `scaleWindow=1` da URL.
+
+## Validação
+
+Testes matemáticos e do controlador de salto: 12.000 trocas de referencial (inclusive níveis negativos), 10 saltos simulados usando o módulo real S1.59 de descida/aterrissagem, preservação dos registros na troca quente e continuidade dos pontos dos níveis retidos após manutenção. Sintaxe e ciclo de instalação/reversão verificados em fixture de âncoras antes da adição do gate Three.js. O preflight no Termux inclui um teste adicional com o Three.js real do repositório, sem contexto WebGL, para verificar a matriz da âncora, a identidade dos nove lotes e dez transferências. Esse gate adicional não foi executado com Three.js real aqui. O checkout real do Termux, a integração com o renderer, o piso físico e a fluidez não foram executados neste ambiente. Nenhuma alegação de FPS ou memória GPU medida. Se a camada visual ou o controle real divergir, use o modo normal; o novo modo não deve substituir a versão existente até validarmos no aparelho.
