@@ -237,6 +237,7 @@ export class ThreeRegionRenderer {
   #gameCollisionPoseRevisions = new Map();
   #animationBatchCulling = new Map();
   #runtimeVisuals = new Map();
+  #characterScales187 = new Map();
   #animationSurfaceDiagnostics = {
     captures: 0,
     frames: 0,
@@ -2333,12 +2334,45 @@ export class ThreeRegionRenderer {
     return handle;
   }
 
+  // Only the character animation layer receives the runtime physical factor.
+  // Never inherit the authoring proxy's width/height/depth as visual scale.
+  setCharacterVisualScale187(objectId, factor = 1) {
+    const id = String(objectId ?? "").trim();
+    if (!id || !Number.isFinite(factor) || factor <= 0) throw new RangeError("Escala visual física inválida");
+    const old = this.#characterScales187.get(id) ?? 1;
+    if (factor === 1) this.#characterScales187.delete(id);
+    else this.#characterScales187.set(id, factor);
+    const entry = this.#runtimeVisuals.get(`character-animation:${id}`);
+    if (entry) this.#syncRuntimeVisualPose(entry);
+    if (old !== factor) this.invalidateRender(`character-scale187:${id}`);
+    return this.readCharacterVisualScale187(id);
+  }
+
+  readCharacterVisualScale187(objectId) {
+    const id = String(objectId ?? "").trim();
+    const entry = this.#runtimeVisuals.get(`character-animation:${id}`);
+    return { requested: this.#characterScales187.get(id) ?? 1,
+      applied: entry ? entry.poseRoot.scale.x : null, attached: Boolean(entry), active: Boolean(entry?.active) };
+  }
+
+  setCharacterFirstPerson190(objectId, enabled=false){
+    const entry=this.#runtimeVisuals.get(`character-animation:${String(objectId)}`);
+    if(entry&&entry.firstPerson190!==Boolean(enabled)){entry.firstPerson190=Boolean(enabled);entry.poseRoot.visible=entry.active&&!entry.firstPerson190;this.invalidateRender('camera-first-person190');}
+  }
+  // The same viewer camera is used for both domains; update its local vertical.
+  orientGameCamera187(up) {
+    this.camera.up.fromArray(up).normalize();
+    this.camera.lookAt(this.orbit.target);
+    this.camera.updateMatrixWorld(true);
+    this.invalidateRender("game-camera-up187");
+  }
+
   setRuntimeVisualActive(handle, active) {
     const entry = this.#runtimeVisualEntry(handle);
     if (!entry) return false;
     const next = Boolean(active);
     entry.active = next;
-    entry.poseRoot.visible = next;
+    entry.poseRoot.visible = next&&!entry.firstPerson190;
     if (entry.replaceBase) {
       const proxy = this.#meshes.get(entry.objectId);
       if (proxy) {
@@ -4782,6 +4816,9 @@ export class ThreeRegionRenderer {
     const id = String(objectId);
     const resources = [];
     const matrix = new THREE.Matrix4();
+    const proxy = this.#meshes.get(id);
+    const physicsMatrix = () => matrix.determinant() === 0 && proxy
+      ? this.#batchMatrixForProxy(proxy) : matrix;
     const family = this.#familyVisuals.get(id);
     if (family?.resourceIds?.length) {
       for (const resourceId of family.resourceIds) {
@@ -4808,7 +4845,7 @@ export class ThreeRegionRenderer {
         if (!batch?.mesh || !geometry ||
             !Number.isInteger(location?.instanceId)) continue;
         batch.mesh.getMatrixAt(location.instanceId, matrix);
-        resources.push({ geometry, worldMatrix: matrix.clone() });
+        resources.push({ geometry, worldMatrix: physicsMatrix().clone() });
       }
       return resources;
     }
@@ -4819,7 +4856,7 @@ export class ThreeRegionRenderer {
       : null;
     if (batch?.geometry && Number.isInteger(location?.instanceIndex)) {
       batch.mesh.getMatrixAt(location.instanceIndex, matrix);
-      resources.push({ geometry: batch.geometry, worldMatrix: matrix.clone() });
+      resources.push({ geometry: batch.geometry, worldMatrix: physicsMatrix().clone() });
     }
     return resources;
   }
@@ -4927,7 +4964,9 @@ export class ThreeRegionRenderer {
     proxy.matrixWorld.decompose(position, quaternion, ignoredScale);
     entry.poseRoot.position.copy(position);
     entry.poseRoot.quaternion.copy(quaternion);
-    entry.poseRoot.scale.set(1, 1, 1);
+    const physicalFactor = entry.layerId === "character-animation"
+      ? this.#characterScales187.get(entry.objectId) ?? 1 : 1;
+    entry.poseRoot.scale.setScalar(physicalFactor);
     entry.poseRoot.updateMatrixWorld(true);
     return true;
   }

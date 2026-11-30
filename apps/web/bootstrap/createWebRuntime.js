@@ -1,3 +1,15 @@
+import {installDomains182} from "./native-s186.mjs?v=190";
+import {createRegionalPilot179} from "./regional-pilot-s179.mjs";
+import {createNativeAuthoring169} from "./native-authoring-s169.mjs?v=173";
+import {createGameCameraNavigation168} from "./camera-navigation-s168.mjs?v=190";
+import {openFaceTube167} from "./face-tube-native-s167.mjs?v=172";
+import {installConsole165} from "./console-bridge-s165.mjs";
+import {createWindowNative} from "./window-native-s160.mjs?v=191";
+import {captureVisual157} from "./native-visual-s157.mjs";
+import {spatialDelta145} from "./spatial-delta-s145.mjs";
+import {spatialDelta} from "./spatial-delta-s143.mjs";
+import {streamFiles} from "./file-stream-s140.mjs";
+import {streamRooms} from "./procedural-stream-s133.mjs";
 import {attachShared} from "./shared-appearance-s124.mjs";
 import {attachStaticVisual} from "./static-visual-s118.js";
 import { Region } from "../../../packages/core/src/Region.js?build=20260808-0053f";
@@ -130,7 +142,7 @@ import {
   GamePresentationRuntime,
   GameRuntime,
   GameSessionState
-} from "../../../packages/game-runtime/src/index.js?build=20260819-0054na&revision=20260820-0054nd2";
+} from "../../../packages/game-runtime/src/index.js?build=20260819-0054na&revision=20260820-0054nd2&gb191=1";
 import {
   SelectionInteractionService
 } from "../../../packages/interaction-runtime/src/index.js?build=20260818-0054mx&revision=20260819-0054nb";
@@ -1317,7 +1329,45 @@ export async function createWebRuntime({
     collisionModeForObject: objectId =>
       sandbox.getObject(objectId)?.game?.collisionMode ?? "solid"
   });
+  const captureScaleVisual157=typeof renderer.attachRuntimeVisual==='function'?captureVisual157(renderer):()=>{throw Error('Interface visual nativa indisponível');};
+  const scaleWindow160=createWindowNative({renderer,sandbox,gameRuntime,visualFactory:captureScaleVisual157,pathTools,geometryRegistry});
+  const regionalPilot179=createRegionalPilot179({sandbox,reader:baseSandbox,readWindow:()=>scaleWindow160.status(),readFrame:id=>scaleWindow160.frame179(id),canMutate:()=>{viewerCoordinator.requireAuthority("alterar amostra regional");if(gameRuntime.state!=="running"||!["inativo","transferido","cancelado"].includes(gameRuntime.scaleJumpStatus157().phase))throw Error("Aguarde o fim da transição de escala");}});
+  const domains182=installDomains182({renderer,sandbox,reader:baseSandbox,gameRuntime,readWindow:()=>scaleWindow160.status(),readFrame:id=>scaleWindow160.frame179(id),authority:()=>viewerCoordinator.requireAuthority("simular ambientes S182")});
+  const cameraNavigation168=createGameCameraNavigation168({renderer,gameRuntime,cameraController});
+  const nativeAuthoring169=createNativeAuthoring169({renderer,gameRuntime,commands,cameraNavigation:cameraNavigation168,meshEditor,pathSketch,planarSketch,objectPlacement,measurement,drawingTarget,toolLifecycle,readSelection:()=>editor.selection.snapshot(),pathTools,scaleWindow:scaleWindow160});
   commands
+    .register("game.domains.s182",args=>domains182.run(args),{category:"game",mutates:true})
+    .register("game.spatial.pilot.s179",args=>regionalPilot179.run(args),{category:"game",mutates:true})
+    .register("game.input.reset.s172",()=>gameRuntime.resetInput172(),{category:"game",mutates:false})
+    .register("game.authoring.s169",args=>nativeAuthoring169.run(args),{category:"game",mutates:false,asynchronous:true})
+    .register("game.camera.mode.s168",args=>cameraNavigation168.set(args),{category:"game",mutates:false})
+    .register("game.scale.window.init.s160",args=>scaleWindow160.init(args),{category:"game",mutates:false})
+    .register("game.scale.window.jump.s160",args=>scaleWindow160.jump(args),{category:"game",mutates:false})
+    .register("game.face.tube.s167",()=>openFaceTube167({renderer,gameRuntime,pathTools,geometryRegistry,resident:scaleWindow160.faceAdapter167(),createNative:args=>commands.execute("path.stroke.create",args)}),{category:"game",mutates:false})
+    .register("game.scale.scene.s163",args=>scaleWindow160.sceneCommand(args),{category:"game",mutates:true})
+    .register("game.scale.window.status.s160",()=>scaleWindow160.status(),{category:"game",mutates:false})
+    .register("game.scale.window.maintain.s160",()=>scaleWindow160.maintain(),{category:"game",mutates:false})
+    .register("game.scale.transfer.s158", ({targetId,groundId}={})=>{
+      if(!/^adj-\d+-floor-(?!ms-preview)[\w-]+$/.test(groundId)||!/^ms:-?\d+:-?\d+$/.test(targetId))throw Error('Piso/destino inválido');
+      const f=sandbox.getObject(groundId);if(!f||f.game?.collisionMode==='sensor'||!f.position||!f.scale)throw Error('Piso sólido não residente');
+      const y=f.position[1]+f.scale[1]*(f.geometry?.size?.[1]??1)/2;
+      return gameRuntime.requestScaleTransfer158(targetId,[f.position[0],y,f.position[2]]);
+    },{category:"game",mutates:false})
+    .register("game.scale.cancel.s158",()=>gameRuntime.cancelScaleTransfer158(),{category:"game",mutates:false})
+    .register("game.scale.jump.s157", ({floorId,groundId,targetId,sourceId,direction='in'}={})=>{
+      const id=/^ms:(-?\d+):(-?\d+)$/, src=id.exec(sourceId),dst=id.exec(targetId);
+      if(!src||!dst||!['in','out'].includes(direction))throw Error('Identidade de escala inválida');
+      const lev=BigInt(src[1]),idx=BigInt(src[2]),slot=(idx%10n+10n)%10n;
+      const expected=direction==='in'?`ms:${lev+1n}:${idx*10n+5n}`:`ms:${lev-1n}:${(idx-slot)/10n}`;
+      if(targetId!==expected||!/^adj-\d+-floor-ms-preview(?:-exit)?$/.test(floorId)||!/^adj-\d+-floor-(?!ms-preview)[\w-]+$/.test(groundId)||floorId.split('-')[1]!==groundId.split('-')[1]||floorId.endsWith('-exit')!==(direction==='out'))throw Error('Destino multiescala inválido');
+      const f=sandbox.getObject(floorId),g=sandbox.getObject(groundId);
+      if(!f||!g||f.game?.collisionMode!=='sensor'||!f.position||!f.scale||!g.position||!g.scale)throw Error('Objeto de escala não residente');
+      const top=o=>o.position[1]+o.scale[1]*(o.geometry?.size?.[1]??1)/2;
+      const marker=[f.position[0],top(f),f.position[2]],out=direction==='out',groundY=top(g);
+      const target=out?[g.position[0],groundY-8.5,g.position[2]+16]:marker;
+      const destinationOffset=out?[-6+(Number(slot)+.5)*1.2,0,1.6]:[0,0,0];
+      return gameRuntime.armScaleJump157({target,marker,ratio:out?10:.1,destinationOffset,groundY,targetId,visualFactory:captureScaleVisual157});
+    },{category:"game",mutates:false})
     .register("asset.shared.attach", args => attachShared(renderer,args), {category:"scene",mutates:false,asynchronous:true,label:"Aparência compartilhada"})
     .register("asset.visual.attach", args => attachStaticVisual(renderer,args), {category:"scene",mutates:false,asynchronous:true,label:"Visual GLB estático"})
     .register(
@@ -1869,6 +1919,12 @@ export async function createWebRuntime({
       args => gameRuntime.setCollisionDebug(args),
       { category: "game", mutates: false, label: "Mostrar colisores" }
     )
+    .register("game.files.stream", args => streamFiles(sandbox,args), {category:"game",mutates:true})
+    .register("game.file.pick.s144", args => renderer.resolvePointerPlacement(args), {category:"game",mutates:false})
+    .register("game.stream.guard.s147", args => gameRuntime.setStreamingGuard147(args), {category:"game",mutates:false})
+    .register("game.spatial.delta.s145", args => spatialDelta145(sandbox,gameRuntime,args), {category:"game",mutates:true})
+    .register("game.spatial.delta.s143", args => spatialDelta(sandbox,gameRuntime,args), {category:"game",mutates:true})
+    .register("game.rooms.stream", args => streamRooms(sandbox,gameRuntime,args), {category:"game",mutates:true})
     .register(
       "game.status",
       () => gameRuntime.status(),
@@ -2819,6 +2875,9 @@ export async function createWebRuntime({
 
   const queries = new RuntimeQueryRegistry();
   queries
+    .register("game.domains.status.s182",()=>domains182.status())
+    .register("game.spatial.pilot.status.s179",()=>regionalPilot179.status())
+    .register("game.scale.jump.status.s157", () => gameRuntime.scaleJumpStatus157())
     .register("game.status", () => gameRuntime.status())
     .register("game.state.status", () => gameSessionState.snapshot())
     .register("game.presentation.status", () => gamePresentation.snapshot())
@@ -2909,7 +2968,7 @@ export async function createWebRuntime({
     .onDispose(unsubscribeGamePresentation)
     .onDispose(() => stopGameSessionAnimation("runtime-disposed"))
     .onDispose(() => gamePresentation.stop())
-    .onDispose(() => gameRuntime.dispose());
+    .onDispose(() => {domains182.dispose();cameraNavigation168.dispose();gameRuntime.dispose();});
   temporalExecution = new TemporalExecutionController({
     runtime: temporalRuntime,
     surface: renderer,
@@ -3495,6 +3554,11 @@ export async function createWebRuntime({
     experiments: experimentService
   });
 
+  installConsole165(devConsole,args=>scaleWindow160.sceneCommand(args),onConsoleOutput,{sandbox,gameRuntime});
+  commands.register("game.console.read.s163",({source}={})=>{
+    if(typeof source!=="string"||!/^(help|commands|list objects|inspect(?: [\w:-]+)?|runtime query [\w.:-]+)$/i.test(source))throw Error("Use o console original para edição");
+    return devConsole.execute(source);
+  },{category:"game",mutates:false,asynchronous:true});
   queries
     .register("world.snapshot", () =>
       sandbox.getState()

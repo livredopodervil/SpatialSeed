@@ -1,0 +1,19 @@
+# Gamebras S1.54 — streaming antecipado e cache (experimental)
+
+Base exigida: S1.53 em `apps/gamebras-s147`, instalada sobre S1.50/S1.51. Mantém o renderer, `game.spatial.delta.s145`, física e guard S1.47, formato de projeto e acervo. Sem commit/push. O instalador verifica as âncoras reais, testa em diretório temporário e guarda cópias em `.git/gamebras-s154-local`. `--rollback` restaura somente arquivos não modificados depois da aplicação. Não editar simultaneamente durante a instalação.
+
+## Alterações
+- Índice de células por coordenadas, sem busca linear na lista de salas a cada consulta de vizinhança.
+- Descrição e geometria local em cache LRU: até 32/64 registros, respectivamente, com limites estimados de 4/8 MiB de representação serializada. Não são medições de heap/VRAM e não incluem referências residentes, planos ou assets gráficos. Uma leitura de `ubs.spatialseed` por página; cópia antes de mutação. Catálogo `visuals.json` carregado uma vez por página.
+- Até dois planos antecipados, um produtor especulativo por vez. Os planos têm mapas próprios de arquivos e topologia copiada. Só passam a ser ativos após confirmação do delta nativo. O cache de definições e de geometria pertence à sessão, não é atualização ao vivo do acervo. Recarregue após editar arquivos.
+- Reutiliza os registros colocados quando a célula e a definição permanecem iguais. Delta por referência, comparando conteúdo somente quando houve reconstrução. Apenas diferenças são enviadas à API. Mantém os pisos de suporte e a proteção existentes.
+- Fila visual única no modo de streaming, com descarte de jobs obsoletos ainda não iniciados. Uma operação visual já em andamento não é cancelável pelo contrato atual. Não é cache de GLB, texturas decodificadas nem recursos GPU. O contador visual registra chamadas concluídas, não sucesso individual de cada material (o loader existente pode tratar seus erros internamente).
+- Caso o delta falhe, streaming é interrompido para não prosseguir a partir de estado possivelmente divergente; recarregue a página. O comando nativo não é transacional e pode ter executado parte do delta.
+
+## Medir
+Abra `?room=ms:0:0&resident=4&prefetch=2`, aguarde as duas pré-cargas, percorra salas e consulte **Streaming**. Salve JSON. Compare repetindo `prefetch=0` na mesma origem/dispositivo com o mesmo percurso, qualidade e número de salas (ablação da pré-carga, não benchmark S1.53 vs S1.54). `buildMs` mede preparação após a detecção, `nativeMs` inclui o guard quente e a chamada nativa, `totalMs` inclui atualização da sala; não inclui latência da sondagem de 150 ms nem conclusão visual. P50/P95 das últimas 128 transições na página. Nenhuma medida de FPS/GPU é inferida. `configuredLimit` é alvo de retenção, a vizinhança necessária tem prioridade caso seja maior; modo multiescala tem alvo de 4. Metadados do grafo continuam acumulando até a recentralização existente; nas salas não multiescala não há limite global para o índice topológico. O laboratório mantém a recentralização por recarga da página da S1.53; métricas reiniciam nessa recarga. O botão de salvar JSON exporta as métricas antes dela.
+
+## Próximos gates
+1. Comparar P95, travamentos e fluidez real; separar tempo do delta, da física, da decodificação e do upload GPU. Não declarar ganho de FPS sem medidas.
+2. Auditar cache nativo de recursos, política de referência/descarte, orçamento de VRAM e atualização em lote de sandbox/colisão. Implementar origem flutuante in-place, sem recarga, mantendo câmera/velocidade/tempo, após confirmar API do renderer e runtime reais.
+3. Visualização multinível e zoom contínuo: projeção recursiva com LOD por tamanho em pixels, substituição gradual dos proxies, recursão limitada por orçamento e culling. Física apenas no referencial ativo; preservar relação espacial entre pai/filho; troca de referencial com transformação afim local quando necessário, não escalas globais. Ainda não implementado.

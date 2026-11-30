@@ -2362,7 +2362,7 @@ export function bindWebInterface({
   }
 
   const onGameKeyDown = event => {
-    if (latestGame.state !== "running") return;
+    if (latestGame.state !== "running" || documentRoot.body.dataset.gbCamera168 === "nativo" || (event.code === "Escape" && documentRoot.getElementById("gb-menu169")?.hidden === false)) return;
     unlockGameAudioFromGesture();
     if (gameDialogOpen()) {
       if (["Escape", "Enter", "Space"].includes(event.code)) {
@@ -2390,6 +2390,7 @@ export function bindWebInterface({
   };
   const onGameKeyUp = event => {
     if (latestGame.state !== "running") return;
+    if (documentRoot.body.dataset.gbCamera168 === "nativo") { clearGameControls(); publishGameInput(); return; }
     const control = gameControlForCode(event.code);
     if (!control) return;
     event.preventDefault();
@@ -2398,6 +2399,19 @@ export function bindWebInterface({
     refreshGameControlButton(control);
     publishGameInput();
   };
+  const onGameContextReset172 = () => {
+    if (latestGame.state !== "running") return;
+    const directionId = gameDirectionalPointerId;
+    const controlIds = [...gamePointerControls.keys()];
+    const lookId = gameLookPointer?.id;
+    clearGameControls();
+    const release = (element, id) => { if (id != null && element?.hasPointerCapture?.(id)) { try { element.releasePointerCapture(id); } catch {} } };
+    release(gameDirectionalControl, directionId);
+    release($("world"), lookId);
+    for (const element of documentRoot.querySelectorAll("[data-game-control]")) for (const id of controlIds) release(element,id);
+    execute("game.input.reset.s172", {});
+  };
+  documentRoot.addEventListener("gb-reset-input172", onGameContextReset172);
   const onGameBlur = () => {
     if (latestGame.state !== "running") return;
     clearGameControls();
@@ -2507,7 +2521,7 @@ export function bindWebInterface({
   };
   gameCanvas.addEventListener("contextmenu", suppressViewportContextMenu, true);
   const onGameLookStart = event => {
-    if (latestGame.state !== "running" ||
+    if (documentRoot.body.dataset.gbCamera168 === "nativo" || latestGame.state !== "running" ||
         (event.pointerType === "mouse" && event.button !== 0)) return;
     unlockGameAudioFromGesture();
     event.preventDefault();
@@ -2519,7 +2533,7 @@ export function bindWebInterface({
     gameCanvas.setPointerCapture?.(event.pointerId);
   };
   const onGameLookMove = event => {
-    if (latestGame.state !== "running" ||
+    if (documentRoot.body.dataset.gbCamera168 === "nativo" || latestGame.state !== "running" ||
         gameLookPointer?.id !== event.pointerId) return;
     event.preventDefault();
     const dx = event.clientX - gameLookPointer.x;
@@ -2753,6 +2767,7 @@ export function bindWebInterface({
       browserWindow.removeEventListener("keydown", onGameKeyDown, true);
       browserWindow.removeEventListener("keyup", onGameKeyUp, true);
       browserWindow.removeEventListener("blur", onGameBlur);
+      documentRoot.removeEventListener("gb-reset-input172", onGameContextReset172);
       gameCanvas.removeEventListener("pointerdown", onGameLookStart);
       gameCanvas.removeEventListener("pointermove", onGameLookMove);
       gameCanvas.removeEventListener("pointerup", onGameLookEnd);

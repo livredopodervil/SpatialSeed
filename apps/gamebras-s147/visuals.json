@@ -1,0 +1,147 @@
+{
+  "objects": [
+    {
+      "id": "desk-recepcao",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/desk.glb",
+      "size": [
+        1.6,
+        0.75,
+        0.65
+      ],
+      "base": -0.375,
+      "fit": "height"
+    },
+    {
+      "id": "desk-triagem",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/desk.glb",
+      "size": [
+        1.6,
+        0.75,
+        0.65
+      ],
+      "base": -0.375,
+      "fit": "height"
+    },
+    {
+      "id": "desk-consultorio",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/desk.glb",
+      "size": [
+        1.6,
+        0.75,
+        0.65
+      ],
+      "base": -0.375,
+      "fit": "height"
+    },
+    {
+      "id": "desk-procedimentos",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/desk.glb",
+      "size": [
+        1.6,
+        0.75,
+        0.65
+      ],
+      "base": -0.375,
+      "fit": "height"
+    },
+    {
+      "id": "seat-patient-0",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/chair.glb",
+      "size": [
+        0.6,
+        0.92,
+        0.6
+      ],
+      "base": -0.46,
+      "fit": "height"
+    },
+    {
+      "id": "seat-patient-1",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/chairCushion.glb",
+      "size": [
+        0.6,
+        0.92,
+        0.6
+      ],
+      "base": -0.46,
+      "fit": "height"
+    },
+    {
+      "id": "seat-patient-3",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/chairCushion.glb",
+      "size": [
+        0.6,
+        0.92,
+        0.6
+      ],
+      "base": -0.46,
+      "fit": "height"
+    },
+    {
+      "id": "seat-patient-4",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/chair.glb",
+      "size": [
+        0.6,
+        0.92,
+        0.6
+      ],
+      "base": -0.46,
+      "fit": "height"
+    },
+    {
+      "id": "seat-patient-6",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/chair.glb",
+      "size": [
+        0.6,
+        0.92,
+        0.6
+      ],
+      "base": -0.46,
+      "fit": "height"
+    },
+    {
+      "id": "seat-patient-7",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/chairCushion.glb",
+      "size": [
+        0.6,
+        0.92,
+        0.6
+      ],
+      "base": -0.46,
+      "fit": "height"
+    },
+    {
+      "id": "ward-bed-0",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/bedSingle.glb",
+      "size": [
+        0.95,
+        0.85,
+        2.0
+      ],
+      "base": -0.425,
+      "fit": "height"
+    },
+    {
+      "id": "ward-bed-1",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/bedSingle.glb",
+      "size": [
+        0.95,
+        0.85,
+        2.0
+      ],
+      "base": -0.425,
+      "fit": "height"
+    },
+    {
+      "id": "ward-bed-2",
+      "path": "../asset-lab-s116/models/4/Models/GLTF format/bedSingle.glb",
+      "size": [
+        0.95,
+        0.85,
+        2.0
+      ],
+      "base": -0.425,
+      "fit": "height"
+    }
+  ]
+}
