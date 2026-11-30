@@ -1,3 +1,7 @@
+import {scaleDuration175,scaleSample175} from "./scale-curve-s175.mjs";
+import {localPose174,pointIn174,grownBody174,stepLocal174} from "./local-scale-s174.mjs";
+import {cameraPose162,scaleAround162,rebaseCamera162,followCamera162,scaledCameraConfig162} from "./camera-continuity-s162.mjs";
+import {createJump,advanceJump,cancelJump,jumpStatus} from "./scale-jump-s157.mjs";
 import {
   SimulationClock
 } from "../../runtime-layers/src/index.js?build=20260810-0054f";
@@ -73,6 +77,8 @@ export class GameRuntime {
   #physics = null;
   #baseColliders = Object.freeze([]);
   #colliders = Object.freeze([]);
+  #scaleExtra161 = Object.freeze([]);
+  #scaleOwners172 = new Set();
   #baseSensors = Object.freeze([]);
   #sensors = Object.freeze([]);
   #activeSensorIds = new Set();
@@ -83,6 +89,8 @@ export class GameRuntime {
   #initialCamera = null;
   #cameraPosition = null;
   #cameraFreePosition = null;
+  #cameraPose162 = null;
+  #freeCamera168 = false;
   #cameraYaw = 0;
   #cameraPitch = DEFAULT_CAMERA.pitch;
   #visualSurfacePitch = 0;
@@ -132,6 +140,8 @@ export class GameRuntime {
   }
 
   start({ characterId, config = {}, camera = {}, controls = {} } = {}) {
+    this.clearScaleJump157();
+    this.streamingGuard147=null;this.streamingSafe147=null;
     this.#assertActive();
     const id = String(characterId ?? "").trim();
     if (!id) throw new TypeError("Game mode requires a character object.");
@@ -228,6 +238,7 @@ export class GameRuntime {
   }
 
   stop(reason = "stopped", { restoreCamera = true } = {}) {
+    this.clearScaleJump157();
     if (this.state === "idle") return this.status();
     const targets = this.#targets;
     const initialCamera = this.#initialCamera;
@@ -303,6 +314,8 @@ export class GameRuntime {
   }
 
   respawn() {
+    this.clearScaleJump157();
+    this.streamingSafe147=null;
     if (!this.#physics) return this.status();
     this.#physics.position = [...this.#physics.spawnPosition];
     this.#physics.velocity = [0, 0, 0];
@@ -314,6 +327,135 @@ export class GameRuntime {
     this.#applyFrame();
     this.#emitEvent("character.respawn", { objectId: this.characterId });
     this.#notify("respawned");
+    return this.status();
+  }
+
+  armScaleJump157({target,targetId,groundY,visualFactory,marker=target,ratio=.1,destinationOffset=[0,0,0]}) {
+    if(this.state!=='running'||!this.#physics?.grounded)throw Error('Personagem não está no chão');
+    if(this.scaleJump157&&!['cancelado','transferido'].includes(this.scaleJump157.phase))throw Error('Salto já ativo');
+    this.scaleJump157=null;this.streamingSafe147=null;
+    const loaded=this.characterAnimation?.status?.(this.characterId);
+    if(!loaded?.loaded)throw Error('Aguarde o humanoide GLB');
+    const j=createJump({physics:this.#physics,target,groundY,marker,ratio,destinationOffset,camera:this.cameraConfig,visual:visualFactory(this.characterId,this.#physics.position)});
+    j.targetId=targetId;this.scaleJump157=j;this.#jumpQueued=true;
+    return jumpStatus(j);
+  }
+  requestScaleTransfer158(targetId,destination){
+    const j=this.scaleJump157;if(!j||!['impulso','subida','descida','aterrissagem','pronto'].includes(j.phase)||j.targetId!==targetId||!Array.isArray(destination)||destination.length!==3||!destination.every(Number.isFinite))throw Error('Transferência não autorizada');
+    j.transfer158=[...destination];return jumpStatus(j);
+  }
+  cancelScaleTransfer158(){
+    const j=this.scaleJump157;if(j&&this.#physics&&!['transferido','cancelado'].includes(j.phase)){
+      if(j.local174){cancelJump(j,this.#physics,c=>{this.cameraConfig=c;},"Mudança de tamanho cancelada");this.#jumpQueued=false;}
+      else cancelJump(j,this.#physics,c=>{this.cameraConfig=c;},'Transferência cancelada',{recover:['descida','aterrissagem','pronto'].includes(j.phase)});this.streamingSafe147=null;
+    }return jumpStatus(j);
+  }
+  resetInput172() {
+    if (this.state !== "running") return this.status();
+    this.#input = initialInput();
+    // Never cancel an already armed scale jump.
+    if (["inativo","transferido","cancelado"].includes(this.scaleJumpStatus157().phase)) this.#jumpQueued = false;
+    return this.status();
+  }
+  setFreeCamera168(enabled) {
+    if(this.state!=="running")throw Error("Jogo não iniciado");
+    const next=Boolean(enabled);
+    if(next===this.#freeCamera168)return;
+    if(!["inativo","transferido","cancelado"].includes(this.scaleJumpStatus157().phase))throw Error("Aguarde o fim do salto");
+    const view=this.cameraController.snapshot();
+    if(!Array.isArray(view.position)||!Array.isArray(view.target))throw Error("Pose da câmera indisponível");
+    this.resetInput172();
+    this.#cameraPose162=null;
+    if(!next){
+      this.#cameraPosition=[...view.position];this.#cameraFreePosition=[...view.position];
+      this.#cameraYaw=yawFromCamera(view.position,view.target);
+    }
+    this.#freeCamera168=next;
+  }
+  armScaleWindow160(options,rebase){
+    if(this.#freeCamera168)throw Error("Selecione Câmera: Personagem antes do salto de escala");
+    // Seed from the last native camera frame; subsequent ascent frames refresh it.
+    this.#cameraPose162=null;
+    if(typeof rebase!=='function')throw Error('Transferência local inválida');
+    this.armScaleJump157(options);this.scaleJump157.rebase160=rebase;this.scaleJump157.transfer158=[0,0,0];this.scaleJump157.lockSteer173=Boolean(options.lockSteer173);
+    return jumpStatus(this.scaleJump157);
+  }
+  armLocalScale174({direction,frame,targetId,visualFactory,acceleration175}, rebase) {
+    if(this.#freeCamera168||this.state!=="running"||!this.#physics?.grounded)throw Error("Aguarde o apoio e retorne à câmera do personagem");
+    if(!["inativo","transferido","cancelado"].includes(this.scaleJumpStatus157().phase))throw Error("Mudança de escala em curso");
+    if(!["in","out"].includes(direction)||Math.abs(frame?.scale-(direction==="in"?.1:10))>1e-8||typeof rebase!=="function")throw Error("Referencial local inválido");
+    pointIn174(frame,this.#physics.position);
+    const p=this.#physics,b=characterWorldBounds(p),height=b.max[1]-b.min[1];
+    // Conservative expansion check in the OLD coordinates; the supporting surface
+    // below the feet is not an obstruction. No horizontal relocation on failure.
+    if(direction==="out"){
+      const body=grownBody174(characterBodyWorldObb(p),p.position,b.min[1],frame.scale);
+      const hits=queryCharacterBodyOverlaps(body,this.#colliders.filter(c=>c.broadBounds.max[1]>b.min[1]+.005),0);
+      if(hits.length)throw Error("Sem espaço para crescer aqui: "+hits[0].id);
+    }
+    const duration175=scaleDuration175(acceleration175);
+    if(typeof visualFactory!=="function")throw Error("Visual do personagem indisponível");
+    const visual=visualFactory(this.characterId,[p.position[0],b.min[1],p.position[2]]);
+    if(typeof visual?.setScale!=="function")throw Error("Visual de escala indisponível");
+    this.#cameraPose162=null;this.streamingSafe147=null;this.resetInput172();
+    const j={local174:true,direction,frame,targetId,ratio:frame.scale,camera:this.cameraConfig,
+      rebase160:rebase,visual,duration175,phase:"impulso",elapsed:0,scale:1,start:[...p.position],height};
+    this.scaleJump157=j;
+    if(direction==="out"){
+      this.#beginScale175(j,[...p.position]);
+    }else{p.velocity[0]=0;p.velocity[2]=0;this.#jumpQueued=true;}
+    return jumpStatus(j);
+  }
+  #beginScale175(j,apex){
+    const p=this.#physics;
+    p.position=[...apex];p.velocity=[0,0,0];
+    j.phase="escala";j.elapsed=0;j.scale=1;
+    this.#cameraPose162=null;this.#jumpQueued=false;
+  }
+  #advanceScale175(j,dt){
+    const p=this.#physics;
+    j.elapsed+=dt;
+    const sample=scaleSample175(j.ratio,j.elapsed,j.duration175);
+    j.scale=sample.scale;
+    j.visual.setScale(j.scale);
+    if(!sample.done)return;
+    if(j.direction==="out"){
+      const foot=characterWorldBounds(p).min[1];
+      const hits=queryCharacterBodyOverlaps(grownBody174(characterBodyWorldObb(p),p.position,foot,j.ratio),this.#colliders.filter(c=>c.broadBounds.max[1]>foot+.005),0);
+      if(hits.length)throw Error("Sem espaço para crescer aqui: "+hits[0].id);
+    }
+    // Reset the visual only when the coordinate change commits. No second avatar.
+    j.visual.setScale(1);
+    this.#commitLocal174(j,[...p.position]);
+  }
+  #commitLocal174(j,apex){
+    const p=this.#physics,oldPosition=[...p.position],oldVelocity=[...p.velocity],oldGrounded=p.grounded,oldSupport=p.supportColliderId;
+    const foot=characterWorldBounds(p).min[1]+apex[1]-p.position[1];
+    const next=localPose174(j.frame,apex,foot);
+    const view=this.cameraController.snapshot(),map=v=>pointIn174(j.frame,v);
+    // Transport the actual view before easing toward the new character rig.
+    const cam=cameraPose162({eye:map(this.#cameraPosition??view.position),free:map(this.#cameraFreePosition??view.position),target:map(view.target),pivot:next});
+    p.grounded=false;p.supportColliderId=null;
+    try{j.rebase160();}catch(e){p.position=oldPosition;p.velocity=oldVelocity;p.grounded=oldGrounded;p.supportColliderId=oldSupport;throw e;}
+    // The room root and native objects are now in new units. Avatar retains the
+    // canonical body dimensions in those units, i.e. changed physical size.
+    p.position=next;p.velocity=[0,0,0];p.grounded=false;p.supportColliderId=null;p.contacts=[];p.coyoteRemaining=0;
+    if(Array.isArray(p.spawnPosition))p.spawnPosition=localPose174(j.frame,p.spawnPosition,p.spawnPosition[1]-(apex[1]-foot));
+    j.phase="transferido";j.scale=1;j.elapsed=0;j.reason=null;
+    this.#cameraPose162={...cam,pending:true,recovery:0};this.#cameraPosition=cam.eye;this.#cameraFreePosition=cam.free;
+    this.#jumpQueued=false;this.streamingSafe147=null;
+    // Rebuild native colliders in the new coordinates before another physics step.
+    this.refreshCollisionWorld();
+  }
+  scaleJumpStatus157(){const j=this.scaleJump157;return {...jumpStatus(j),local174:!!j?.local174,direction:j?.direction??null};}
+  clearScaleJump157(){
+    this.#cameraPose162=null;
+    if(this.scaleJump157&&this.#physics&&this.scaleJump157.phase!=='transferido')cancelJump(this.scaleJump157,this.#physics,c=>{this.cameraConfig=c;},'Sessão reiniciada');
+    this.scaleJump157=null;
+  }
+  setStreamingGuard147({enabled=true,loading=false}={}) {
+    this.streamingGuard147 = {enabled:Boolean(enabled),loading:Boolean(loading)};
+    if (!enabled) this.streamingSafe147=null;
     return this.status();
   }
 
@@ -462,6 +604,13 @@ export class GameRuntime {
   }
 
   #step({ deltaSeconds }) {
+    const guard147=['descida','aterrissagem','pronto'].includes(this.scaleJump157?.phase)?null:this.streamingGuard147;
+    if (guard147?.enabled && this.#physics.grounded) this.streamingSafe147=[...this.#physics.position];
+    if (guard147?.enabled && this.streamingSafe147 && this.#physics.position[1]<this.streamingSafe147[1]-.35 && this.#physics.velocity[1]<0) {
+      this.#physics.position=[...this.streamingSafe147];
+      this.#physics.velocity=[0,0,0];
+    }
+    if (guard147?.enabled && guard147.loading) deltaSeconds *= .2;
     const wasGrounded = Boolean(this.#physics?.grounded);
     const previousAnimationState = this.#physics?.animationState ?? null;
     const jumpRequested = this.#jumpQueued;
@@ -473,19 +622,39 @@ export class GameRuntime {
       right[0] * this.#input.strafe;
     const worldZ = forward[2] * this.#input.forward +
       right[2] * this.#input.strafe;
-    const beforeMotion = [...this.#physics.position];
-    stepCharacterPhysics(
+    let beforeMotion = [...this.#physics.position];
+    const local174=this.scaleJump157?.local174&&["impulso","subida","escala"].includes(this.scaleJump157.phase);
+    const resizing175=local174&&this.scaleJump157.phase==="escala";
+    if(local174){this.#physics.velocity[0]=0;this.#physics.velocity[2]=0;}
+    if(!resizing175)stepCharacterPhysics(
       this.#physics,
       {
-        worldX,
-        worldZ,
-        sprint: this.#input.sprint,
+        worldX:local174?0:worldX,
+        worldZ:local174?0:worldZ,
+        sprint: local174?false:this.#input.sprint,
         jump: this.#jumpQueued
       },
       this.#colliders,
       this.config,
       deltaSeconds
     );
+    if(local174){
+      const j=this.scaleJump157;
+      try{if(resizing175){this.#advanceScale175(j,deltaSeconds);if(j.phase==="transferido")beforeMotion=[...this.#physics.position];}else{const apex=stepLocal174(j,this.#physics,deltaSeconds,this.config.gravity);if(apex)this.#beginScale175(j,apex);}}
+      catch(e){if(j.phase!=="transferido"){cancelJump(j,this.#physics,c=>{this.cameraConfig=c;},String(e.message||e));}else{j.reason="Colisões: "+String(e.message||e);beforeMotion=[...this.#physics.position];}console.error("Escala local S1.74",e);}
+    }else if (this.scaleJump157&&!this.scaleJump157.local174) {
+      const phase157=this.scaleJump157.phase;
+      advanceJump(this.scaleJump157,this.#physics,deltaSeconds,c=>{this.cameraConfig=c;},this.scaleJump157.lockSteer173?{x:0,z:0}:{x:worldX,z:worldZ});
+      if(phase157!=='transferido'&&this.scaleJump157.phase==='transferido'){
+        this.streamingSafe147=null;
+        if(this.scaleJump157.rebase160&&this.#cameraPose162){
+          this.#cameraPose162=rebaseCamera162(this.#cameraPose162,this.scaleJump157);
+          this.#cameraPosition=this.#cameraPose162.eye;
+          this.#cameraFreePosition=this.#cameraPose162.free;
+        }
+      }
+      if (phase157!=='cancelado'&&this.scaleJump157.phase==='cancelado') this.streamingSafe147=null;
+    }
     this.characterAnimation?.observeMotion?.(
       this.characterId,
       characterMotionSnapshot(this.#physics, this.#input, beforeMotion, deltaSeconds)
@@ -564,8 +733,24 @@ export class GameRuntime {
     return true;
   }
 
+  setScaleWindowColliders161(extra, {rebase=false, replaceOwners=[]}={}) {
+    if(this.state!=="running"||!this.#physics)throw Error("Jogo não iniciado");
+    if(!Array.isArray(extra)||extra.length>768||extra.some(c=>!String(c?.id).startsWith("scale161|")))throw Error("Colisores de escala inválidos");
+    const normalized=normalizeCollisionWorld(extra);
+    if(!Array.isArray(replaceOwners)||replaceOwners.some(id=>typeof id!=="string"||!/^adj-0-[\w-]+-s160$/.test(id)))throw Error("Âncoras de escala inválidas");
+    const owners=new Set(replaceOwners);
+    const base=this.#colliders.filter(c=>!String(c.id).startsWith("scale161|")&&!owners.has(String(c.ownerId??c.id)));
+    const next=normalizeCollisionWorld([...base,...normalized]);
+    this.#scaleOwners172=owners;
+    this.#scaleExtra161=normalized;
+    this.#colliders=next;
+    // Rebase is a coordinate change, not kinematic support motion.
+    if(rebase){this.#physics.supportColliderId=null;this.#physics.contacts=[];this.#physics.coyoteRemaining=0;this.#visualSupport=null;this.#visualSurfaceOffsetY=0;this.#visualSurfacePitch=0;}
+    return this.status();
+  }
   #replaceCollisionWorld(nextColliders) {
-    const next = normalizeCollisionWorld(nextColliders);
+    const next = normalizeCollisionWorld(this.#scaleExtra161.length ?
+      [...nextColliders.filter(c=>!String(c.id).startsWith("scale161|")&&!this.#scaleOwners172.has(String(c.ownerId??c.id))),...this.#scaleExtra161] : nextColliders);
     const carried = applyKinematicSupportMotion(
       this.#physics,
       this.#colliders,
@@ -576,7 +761,7 @@ export class GameRuntime {
   }
 
   #partitionCollisionWorld(colliders) {
-    const normalized = normalizeCollisionWorld(colliders ?? []);
+    const normalized = normalizeCollisionWorld((colliders ?? []).filter(c=>!this.#scaleOwners172.has(String(c.ownerId??c.id))));
     const solids = [];
     const sensors = [];
     for (const collider of normalized) {
@@ -729,7 +914,43 @@ export class GameRuntime {
     }));
   }
 
+  // Opt-in to the resident scale window only. Ordinary jumps use the old rig.
+  #updateScaleCamera162() {
+    const j=this.scaleJump157;
+    if(!j?.rebase160 || j.phase==='cancelado') {this.#cameraPose162=null;return false;}
+    let s=this.#cameraPose162;
+    if(s?.pending) {
+      // The scene root, humanoid and camera are now in the same new units.
+      // Publish the exact transported view once, without lag or collision snap.
+      s.pending=false;this.#cameraPosition=s.eye;this.#cameraFreePosition=s.free;
+      this.cameraController.execute("viewer.camera.look-at",{position:s.eye,target:s.target});
+      return true;
+    }
+    const resizing175=j.local174&&j.phase==="escala";
+    const guided=resizing175||['descida','aterrissagem','pronto'].includes(j.phase);
+    const recover=j.phase==='transferido' && s!==null;
+    if(!guided&&!recover)return false;
+    const scale=guided?j.scale:1,pivot=resizing175?[this.#physics.position[0],characterWorldBounds(this.#physics).min[1],this.#physics.position[2]]:this.#physics.position;
+    const base=guided?j.camera:this.cameraConfig;
+    const nativeTarget=characterCameraTarget(this.#physics,base);
+    // Compute the nominal full-size rig first (including the body's clearance),
+    // then scale ALL of its length offsets about the physical pivot.
+    const nominal=desiredCameraPosition(nativeTarget,this.#cameraYaw,this.#cameraPitch,base,this.#physics);
+    const target=scaleAround162(nativeTarget,pivot,scale),desired=scaleAround162(nominal,pivot,scale);
+    if(!s)s=cameraPose162({eye:this.#cameraPosition??desired,free:this.#cameraFreePosition??desired,target:resizing175?this.cameraController.snapshot().target:target,pivot,scale:resizing175?1:scale});
+    const dt=this.clock.stepSeconds,alpha=1-Math.exp(-base.lag*dt);
+    const camera=guided?scaledCameraConfig162(base,scale):base;
+    s=followCamera162(s,{pivot,scale,target,desired,alpha,dt,recover,
+      resolve:(look,free)=>camera.collisionEnabled?cameraCollisionPosition(look,free,this.#colliders,camera,guided?null:this.#physics):free});
+    this.#cameraPosition=s.eye;this.#cameraFreePosition=s.free;
+    this.cameraController.execute("viewer.camera.look-at",{position:s.eye,target:s.target});
+    this.#cameraPose162=s.finished?null:s;
+    return true;
+  }
+
   #updateCamera() {
+    if(this.#freeCamera168)return;
+    if(this.#updateScaleCamera162())return;
     const target = characterCameraTarget(this.#physics, this.cameraConfig);
     const desired = desiredCameraPosition(
       target,
@@ -761,6 +982,9 @@ export class GameRuntime {
       position: this.#cameraPosition,
       target
     });
+    if(this.scaleJump157?.rebase160&&['impulso','subida'].includes(this.scaleJump157.phase)){
+      this.#cameraPose162=cameraPose162({eye:this.#cameraPosition,free:this.#cameraFreePosition,target,pivot:this.#physics.position});
+    }
   }
 
   #notify(type) {
@@ -780,6 +1004,10 @@ export class GameRuntime {
   }
 
   #resetSession() {
+    this.#freeCamera168=false;
+    this.#cameraPose162=null;
+    this.#scaleExtra161 = Object.freeze([]);
+    this.#scaleOwners172.clear();
     this.state = "idle";
     this.characterId = null;
     this.#targets = null;

@@ -1,0 +1,9 @@
+// The HUD is in the parent document; the camera controller is in the iframe.
+const modes=['personagem','orbita','pan','zoom'];
+const labels={personagem:'Personagem',orbita:'Órbita',pan:'Pan',zoom:'Zoom'};
+let button,select,busy=false,docRef=null;
+export function installCameraButton168({frame,api,notice}){
+ const doc=frame?.contentDocument,header=document.querySelector('header');if(!doc?.body||!header)return;
+ if(!button){button=document.createElement('button');button.type='button';button.textContent='Câmera';button.setAttribute('aria-label','Modos de câmera');button.style.cssText='flex-shrink:0;min-height:32px;';select=document.createElement('select');select.setAttribute('aria-label','Modo de câmera');select.hidden=true;for(const m of modes){const o=document.createElement('option');o.value=m;o.textContent=labels[m];select.append(o);}const anchor=header.querySelector('#action');if(anchor){header.insertBefore(button,anchor);header.insertBefore(select,anchor);}else header.append(button,select);button.onclick=()=>{select.hidden=!select.hidden;if(!select.hidden)select.focus();};select.onchange=async()=>{if(busy)return;busy=true;select.disabled=true;const old=button.dataset.mode??'personagem';try{const r=await api().execute('game.camera.mode.s168',{mode:select.value});if(r?.mode!==select.value)throw Error(r?.reason??r?.message??'Câmera não confirmada');button.dataset.mode=r.mode;button.textContent='Câmera: '+labels[r.mode];select.hidden=true;notice(r.mode==='personagem'?'Câmera do personagem':`Câmera ${labels[r.mode]} · arraste na cena`,3500);frame.focus();}catch(e){select.value=old;notice('Falha câmera: '+String(e?.message??e),0);}finally{busy=false;select.disabled=false;}};}
+ if(docRef!==doc){docRef=doc;select.value='personagem';button.dataset.mode='personagem';button.textContent='Câmera: Personagem';}
+}

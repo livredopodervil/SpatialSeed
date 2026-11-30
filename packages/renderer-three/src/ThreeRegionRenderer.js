@@ -4782,6 +4782,9 @@ export class ThreeRegionRenderer {
     const id = String(objectId);
     const resources = [];
     const matrix = new THREE.Matrix4();
+    const proxy = this.#meshes.get(id);
+    const physicsMatrix = () => matrix.determinant() === 0 && proxy
+      ? this.#batchMatrixForProxy(proxy) : matrix;
     const family = this.#familyVisuals.get(id);
     if (family?.resourceIds?.length) {
       for (const resourceId of family.resourceIds) {
@@ -4808,7 +4811,7 @@ export class ThreeRegionRenderer {
         if (!batch?.mesh || !geometry ||
             !Number.isInteger(location?.instanceId)) continue;
         batch.mesh.getMatrixAt(location.instanceId, matrix);
-        resources.push({ geometry, worldMatrix: matrix.clone() });
+        resources.push({ geometry, worldMatrix: physicsMatrix().clone() });
       }
       return resources;
     }
@@ -4819,7 +4822,7 @@ export class ThreeRegionRenderer {
       : null;
     if (batch?.geometry && Number.isInteger(location?.instanceIndex)) {
       batch.mesh.getMatrixAt(location.instanceIndex, matrix);
-      resources.push({ geometry: batch.geometry, worldMatrix: matrix.clone() });
+      resources.push({ geometry: batch.geometry, worldMatrix: physicsMatrix().clone() });
     }
     return resources;
   }

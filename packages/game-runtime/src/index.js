@@ -42,7 +42,7 @@ export {
 export {
   GAME_RUNTIME_VERSION,
   GameRuntime
-} from "./GameRuntime.js?build=20260818-0054my&revision=20260819-0054nb";
+} from "./GameRuntime.js?build=20260818-0054my&revision=20260819-0054nb&gb168=1&gb172=1&gb175=1";
 export {
   GAME_DIRECTIONAL_INPUT_VERSION,
   normalizeGameDirectionalInput
