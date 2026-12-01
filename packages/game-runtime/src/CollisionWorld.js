@@ -6,7 +6,46 @@ const EPSILON = 1e-9;
 const MIN_BROAD_HALF_THICKNESS = 1e-6;
 const TRIANGLE_BLOCK_SIZE = 32;
 const normalizedWorlds = new WeakSet();
+const worldBroadPhaseJ14a = new WeakMap();
+// Shared key across build-query aliases of this module. Arrays and groups stay immutable.
+const partitionKeyJ30 = Symbol.for("gamebras.collision.partition.j30");
+let indexBuildsJ30=0;
+export function collisionIndexBuildsJ30(){return indexBuildsJ30;}
+export function composeCollisionWorldJ30(base, dynamic){
+  const fixed=normalizeCollisionWorld(base), moving=normalizeCollisionWorld(dynamic);
+  if(!moving.length)return fixed;
+  const result=[...fixed,...moving];
+  Object.defineProperty(result,partitionKeyJ30,{value:Object.freeze([fixed,moving])});
+  Object.freeze(result);normalizedWorlds.add(result);return result;
+}
+// Index immutable collider records lazily. No culling by level or size.
+// A world shared across ES module build aliases is already normalized.
+function worldCandidatesJ14a(world, bounds, padding=0) {
+  const groups=world[partitionKeyJ30];
+  if(groups){
+    // Static BVH survives pose changes. Dynamic records are few and are filtered
+    // directly, preserving order and exact narrow phase / first-contact semantics.
+    const [fixed,moving]=groups;
+    const overlap=b=>[0,1,2].every(i=>bounds.max[i]+padding>=b.min[i]&&bounds.min[i]-padding<=b.max[i]);
+    return [...worldCandidatesJ14a(fixed,bounds,padding),...moving.filter(c=>overlap(c.broadBounds))];
+  }
+  if (world.length < 48) return world;
+  let cache = worldBroadPhaseJ14a.get(world);
+  if (!cache) {cache={queries:0,tree:null};worldBroadPhaseJ14a.set(world,cache);}
+  if (!cache.tree && ++cache.queries < 3) return world;
+  if (!cache.tree) {cache.tree=buildBlockHierarchy(world.map(c=>({bounds:c.broadBounds})));indexBuildsJ30++;}
+  const intersects=b=>[0,1,2].every(i=>bounds.max[i]+padding>=b.min[i]&&bounds.min[i]-padding<=b.max[i]);
+  const stack=[cache.tree],indices=[];
+  while(stack.length){const node=stack.pop();if(!intersects(node.bounds))continue;
+    if(node.indices){for(const i of node.indices)if(intersects(world[i].broadBounds))indices.push(i);}
+    else stack.push(node.left,node.right);
+  }
+  // Preserve the exact old ordering and first-contact/tie semantics.
+  indices.sort((a,b)=>a-b);return indices.map(i=>world[i]);
+}
+function segmentBoundsJ14a(a,b){return {min:a.map((v,i)=>Math.min(v,b[i])),max:a.map((v,i)=>Math.max(v,b[i]))};}
 const localBoxFrames = new WeakMap();
+const boxRayFramesJ13d = new WeakMap();
 
 /**
  * CollisionWorld v3
@@ -30,6 +69,9 @@ export function normalizeCollisionWorld(colliders = []) {
     throw new TypeError("Collision world must be a list.");
   }
   if (normalizedWorlds.has(colliders)) return colliders;
+  if(Object.isFrozen(colliders)&&colliders.every(c=>c?.__normalizedGameCollider===true&&Object.isFrozen(c))){
+    normalizedWorlds.add(colliders);return colliders;
+  }
   const normalized = Object.freeze(colliders.map((entry, index) =>
     normalizeCollider(entry, index)
   ));
@@ -56,7 +98,7 @@ export function intersectsCharacterBounds(bounds, collider, skin = 0) {
 
 export function worldIntersectsCharacterBounds(bounds, colliders, skin = 0) {
   const world = normalizeCollisionWorld(colliders);
-  for (const collider of world) {
+  for (const collider of worldCandidatesJ14a(world, normalizeBounds(bounds,"character.bounds"), nonNegative(skin,"skin"))) {
     if (intersectsCharacterBounds(bounds, collider, skin)) return true;
   }
   return false;
@@ -73,6 +115,7 @@ function intersectsNormalizedCharacterBody(oriented, normalized, padding) {
   if (!aabbOverlap(oriented.broadBounds, normalized.broadBounds, padding)) {
     return false;
   }
+  if (oriented.shape === "capsule") return intersectsCapsule(oriented, normalized.collider, padding);
   switch (normalized.collider.type) {
     case "local-box":
       return intersectsObbLocalBox(oriented, normalized.collider, padding);
@@ -89,7 +132,7 @@ export function worldIntersectsCharacterBody(body, colliders, skin = 0) {
   const world = normalizeCollisionWorld(colliders);
   const oriented = normalizeCharacterBody(body);
   const padding = nonNegative(skin, "skin");
-  for (const collider of world) {
+  for (const collider of worldCandidatesJ14a(world, oriented.broadBounds, padding)) {
     if (intersectsNormalizedCharacterBody(oriented, collider, padding)) return true;
   }
   return false;
@@ -100,7 +143,7 @@ export function queryCharacterBodyOverlaps(body, colliders, skin = 0) {
   const oriented = normalizeCharacterBody(body);
   const padding = nonNegative(skin, "skin");
   const hits = [];
-  for (const collider of world) {
+  for (const collider of worldCandidatesJ14a(world, oriented.broadBounds, padding)) {
     if (intersectsNormalizedCharacterBody(oriented, collider, padding)) {
       hits.push(collider);
     }
@@ -118,7 +161,7 @@ export function castCollisionSegment(start, end, colliders, { margin = 0 } = {})
   if (length <= EPSILON) return null;
   const world = normalizeCollisionWorld(colliders);
   let nearest = null;
-  for (const entry of world) {
+  for (const entry of worldCandidatesJ14a(world, segmentBoundsJ14a(from,to), padding+EPSILON)) {
     const broad = expandedBounds(entry.broadBounds, padding);
     if (segmentAabbFraction(from, to, broad) === null) continue;
     const hit = segmentColliderHit(from, to, entry.collider);
@@ -149,12 +192,29 @@ function segmentColliderHit(start, end, collider) {
   }
 }
 
+// Invert the dimensionless basis, not the dimensional determinant (length³).
+// Preserve anisotropy and shear; singular bases still fail the native inverse.
+function boxRayFrameJ13d(box) {
+  if (boxRayFramesJ13d.has(box)) return boxRayFramesJ13d.get(box);
+  const m = box.worldMatrix;
+  const lengths = [0,4,8].map(i=>Math.hypot(m[i],m[i+1],m[i+2]));
+  let frame = null;
+  if (lengths.every(x=>Number.isFinite(x)&&x>0)) {
+    const basis = [...m];
+    for (let c=0;c<3;c++) for (let r=0;r<3;r++) basis[c*4+r]/=lengths[c];
+    basis[12]=basis[13]=basis[14]=0;
+    try { frame={inverse:invertAffineMatrix(basis),lengths,origin:m.slice(12,15)}; }
+    catch { /* Truly singular or ill-conditioned basis. */ }
+  }
+  boxRayFramesJ13d.set(box,frame);
+  return frame;
+}
 function segmentLocalBoxHit(start, end, box) {
-  let inverse;
-  try { inverse = invertAffineMatrix(box.worldMatrix); }
-  catch { return null; }
-  const localStart = transformPoint(inverse, start);
-  const localEnd = transformPoint(inverse, end);
+  const frame=boxRayFrameJ13d(box);
+  if (!frame) return null;
+  const {inverse,lengths,origin}=frame;
+  const local=p=>transformPoint(inverse,subtract(p,origin)).map((v,i)=>v/lengths[i]);
+  const localStart=local(start),localEnd=local(end);
   const fraction = segmentAabbFraction(localStart, localEnd, box.localBounds);
   if (fraction === null) return null;
   const localPoint = localStart.map(
@@ -175,7 +235,7 @@ function segmentLocalBoxHit(start, end, box) {
   return Object.freeze({
     fraction,
     normal: Object.freeze(orientNormalAgainst(
-      transformNormal(box.worldMatrix, localNormal),
+      normalized([0,4,8].map(i=>inverse[i]*localNormal[0]/lengths[0]+inverse[i+1]*localNormal[1]/lengths[1]+inverse[i+2]*localNormal[2]/lengths[2]),[0,1,0]),
       subtract(end, start)
     ))
   });
@@ -222,7 +282,7 @@ function segmentTriangleMeshHit(start, end, mesh) {
   const direction = subtract(end, start);
   for (const part of mesh.parts) {
     if (segmentAabbFraction(start, end, part.broadBounds) === null) continue;
-    for (const block of part.triangleBlocks) {
+    for (const block of candidateTriangleBlocks(part, bounds => segmentAabbFraction(start, end, bounds) !== null)) {
       if (segmentAabbFraction(start, end, block.bounds) === null) continue;
       for (let triangleIndex = block.start; triangleIndex < block.end; triangleIndex += 1) {
         const boundsOffset = triangleIndex * 6;
@@ -295,7 +355,7 @@ function segmentAabbFraction(start, end, bounds) {
 export function queryCharacterOverlaps(bounds, colliders, skin = 0) {
   const world = normalizeCollisionWorld(colliders);
   const hits = [];
-  for (const collider of world) {
+  for (const collider of worldCandidatesJ14a(world, normalizeBounds(bounds,"character.bounds"), nonNegative(skin,"skin"))) {
     if (intersectsCharacterBounds(bounds, collider, skin)) hits.push(collider);
   }
   return hits;
@@ -373,14 +433,18 @@ function normalizeCharacterBody(source) {
     }
     return value.map(component => component / length);
   });
+  const shape = source.shape === "capsule" ? "capsule" : "obb";
+  const radius = Math.min(...halfExtents);
+  const segmentHalf = halfExtents[1] - radius;
   const broadHalf = [0, 1, 2].map(worldAxis =>
-    axes.reduce(
+    shape === "capsule" ? radius + Math.abs(axes[1][worldAxis]) * segmentHalf : axes.reduce(
       (sum, axis, localAxis) =>
         sum + Math.abs(axis[worldAxis]) * halfExtents[localAxis],
       0
     )
   );
   return {
+    shape, radius, segmentHalf,
     center,
     halfExtents,
     axes,
@@ -389,6 +453,37 @@ function normalizeCharacterBody(source) {
       max: center.map((value, axis) => value + broadHalf[axis])
     }
   };
+}
+
+// J1: hierarchy over existing triangle blocks. Leaves retain exact triangle tests.
+function buildBlockHierarchy(blocks, indices = blocks.map((_, i) => i)) {
+  if (!indices.length) return null;
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (const i of indices) for (let a = 0; a < 3; a++) {
+    min[a] = Math.min(min[a], blocks[i].bounds.min[a]);
+    max[a] = Math.max(max[a], blocks[i].bounds.max[a]);
+  }
+  const bounds = Object.freeze({min: Object.freeze(min), max: Object.freeze(max)});
+  if (indices.length <= 8) return Object.freeze({bounds, indices: Object.freeze(indices)});
+  const axis = [0,1,2].reduce((best,a) => max[a]-min[a] > max[best]-min[best] ? a : best, 0);
+  const center = i => blocks[i].bounds.min[axis] * .5 + blocks[i].bounds.max[axis] * .5;
+  indices.sort((a,b) => center(a)-center(b) || a-b);
+  const mid = Math.floor(indices.length / 2);
+  return Object.freeze({bounds, left: buildBlockHierarchy(blocks, indices.slice(0,mid)), right: buildBlockHierarchy(blocks, indices.slice(mid))});
+}
+
+function candidateTriangleBlocks(part, overlaps) {
+  if (!part.blockHierarchy) return part.triangleBlocks;
+  const hits = [], stack = [part.blockHierarchy];
+  while (stack.length) {
+    const node = stack.pop();
+    if (!overlaps(node.bounds)) continue;
+    if (node.indices) hits.push(...node.indices);
+    else stack.push(node.left, node.right);
+  }
+  // Keep the old order, including equal-distance ray hits and their normals.
+  hits.sort((a,b) => a-b);
+  return hits.map(i => part.triangleBlocks[i]);
 }
 
 function normalizeTriangleMesh(source, index) {
@@ -426,7 +521,8 @@ function normalizeTriangleMesh(source, index) {
       worldTriangles: acceleration.worldTriangles,
       triangleBounds: acceleration.triangleBounds,
       triangleNormals: acceleration.triangleNormals,
-      triangleBlocks: acceleration.triangleBlocks
+      triangleBlocks: acceleration.triangleBlocks,
+      blockHierarchy: acceleration.triangleBlocks.length > 8 ? buildBlockHierarchy(acceleration.triangleBlocks) : null
     });
   });
   return Object.freeze({
@@ -439,7 +535,7 @@ function intersectsAabbTriangleMesh(aabb, mesh, padding) {
   const expanded = expandedBounds(aabb, padding);
   for (const part of mesh.parts) {
     if (!aabbOverlap(expanded, part.broadBounds)) continue;
-    for (const block of part.triangleBlocks) {
+    for (const block of candidateTriangleBlocks(part, bounds => aabbOverlap(expanded, bounds))) {
       if (!aabbOverlap(expanded, block.bounds)) continue;
       for (let triangleIndex = block.start; triangleIndex < block.end; triangleIndex += 1) {
         if (!flatBoundsOverlap(expanded, part.triangleBounds, triangleIndex * 6)) continue;
@@ -462,7 +558,7 @@ function intersectsObbTriangleMesh(body, mesh, padding) {
   };
   for (const part of mesh.parts) {
     if (!aabbOverlap(body.broadBounds, part.broadBounds, padding)) continue;
-    for (const block of part.triangleBlocks) {
+    for (const block of candidateTriangleBlocks(part, bounds => aabbOverlap(body.broadBounds, bounds, padding))) {
       if (!aabbOverlap(body.broadBounds, block.bounds, padding)) continue;
       for (let triangleIndex = block.start; triangleIndex < block.end; triangleIndex += 1) {
         if (!flatBoundsOverlap(body.broadBounds, part.triangleBounds, triangleIndex * 6, padding)) continue;
@@ -816,17 +912,6 @@ function transformPoint(matrix, point) {
   ];
 }
 
-function transformNormal(matrix, normal) {
-  let inverse;
-  try { inverse = invertAffineMatrix(matrix); }
-  catch { return normalized(normal, [0, 1, 0]); }
-  return normalized([
-    inverse[0] * normal[0] + inverse[1] * normal[1] + inverse[2] * normal[2],
-    inverse[4] * normal[0] + inverse[5] * normal[1] + inverse[6] * normal[2],
-    inverse[8] * normal[0] + inverse[9] * normal[1] + inverse[10] * normal[2]
-  ], [0, 1, 0]);
-}
-
 function normalized(vector, fallback) {
   const length = Math.hypot(...vector);
   if (length <= EPSILON) return [...fallback];
@@ -934,3 +1019,61 @@ const IDENTITY_MATRIX = Object.freeze([
   0, 0, 1, 0,
   0, 0, 0, 1
 ]);
+
+// Capsule narrow phase: distance from the center segment to the obstacle.
+const j12Add=(a,b)=>a.map((v,i)=>v+b[i]);
+const j12Mul=(a,s)=>a.map(v=>v*s);
+const j12Norm2=a=>dot(a,a);
+const j12Clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+function j12PointSegment(p,a,b){
+ const d=subtract(b,a), l=j12Norm2(d), t=l>0?j12Clamp(dot(subtract(p,a),d)/l):0;
+ return j12Norm2(subtract(p,j12Add(a,j12Mul(d,t))));
+}
+function j12SegmentSegment(a,b,c,d){
+ const u=subtract(b,a),v=subtract(d,c),w=subtract(a,c),A=dot(u,u),B=dot(u,v),C=dot(v,v),D=dot(u,w),E=dot(v,w),det=A*C-B*B;
+ let best=Math.min(j12PointSegment(a,c,d),j12PointSegment(b,c,d),j12PointSegment(c,a,b),j12PointSegment(d,a,b));
+ if(det>Number.EPSILON*A*C){const s=(B*E-C*D)/det,t=(A*E-B*D)/det;if(s>=0&&s<=1&&t>=0&&t<=1)best=Math.min(best,j12Norm2(subtract(j12Add(a,j12Mul(u,s)),j12Add(c,j12Mul(v,t)))));}
+ return best;
+}
+function j12ProjectionInside(p,a,b,c,n){
+ return [[a,b],[b,c],[c,a]].every(([x,y])=>dot(cross(subtract(y,x),subtract(p,x)),n)>=-Number.EPSILON*j12Norm2(n)*16);
+}
+function j12PointTriangle(p,a,b,c){
+ const n=cross(subtract(b,a),subtract(c,a)),nn=j12Norm2(n),w=subtract(p,a);
+ if(nn>0){const d=dot(w,n),q=subtract(p,j12Mul(n,d/nn));if(j12ProjectionInside(q,a,b,c,n))return d*d/nn;}
+ return Math.min(j12PointSegment(p,a,b),j12PointSegment(p,b,c),j12PointSegment(p,c,a));
+}
+function j12SegmentTriangle(p,q,a,b,c){
+ const n=cross(subtract(b,a),subtract(c,a)),nn=j12Norm2(n),d0=dot(subtract(p,a),n),d1=dot(subtract(q,a),n);
+ if(nn>0 && d0!==d1){const t=d0/(d0-d1);if(t>=0&&t<=1&&j12ProjectionInside(j12Add(p,j12Mul(subtract(q,p),t)),a,b,c,n))return 0;}
+ return Math.min(j12PointTriangle(p,a,b,c),j12PointTriangle(q,a,b,c),j12SegmentSegment(p,q,a,b),j12SegmentSegment(p,q,b,c),j12SegmentSegment(p,q,c,a));
+}
+// Squared distance of a segment to an axis-aligned box: piecewise quadratic.
+function j12SegmentBox(a,b,h){
+ const d=subtract(b,a), ts=[0,1];for(let i=0;i<3;i++)if(d[i]!==0)for(const x of [-h[i],h[i]]){const t=(x-a[i])/d[i];if(t>0&&t<1)ts.push(t);}
+ ts.sort((x,y)=>x-y);
+ const dist=t=>a.reduce((sum,x,i)=>sum+Math.max(0,Math.abs(x+t*d[i])-h[i])**2,0);
+ let best=Math.min(dist(0),dist(1));
+ for(let j=1;j<ts.length;j++){const lo=ts[j-1],hi=ts[j],mid=(lo+hi)/2;let A=0,B=0;for(let i=0;i<3;i++){const x=a[i]+mid*d[i];if(Math.abs(x)>h[i]){const k=a[i]-Math.sign(x)*h[i];A+=d[i]*d[i];B+=k*d[i];}}best=Math.min(best,dist(lo),dist(hi),dist(A>0?j12Clamp(-B/A,lo,hi):mid));if(best===0)return 0;}
+ return best;
+}
+function intersectsCapsule(body,shape,padding){
+ const offset=j12Mul(body.axes[1],body.segmentHalf),a=subtract(body.center,offset),b=j12Add(body.center,offset),r=body.radius+padding,r2=r*r;
+ if(shape.type==="sphere")return j12PointSegment(shape.center,a,b)<=(r+shape.radius)**2;
+ if(shape.type==="local-box"){
+  const frame=localBoxFrame(shape);if(!frame)return false;
+  // Native local boxes assume orthogonal columns; preserve the native fallback for shear.
+  if(Math.abs(dot(frame.axes[0],frame.axes[1]))>1e-7||Math.abs(dot(frame.axes[0],frame.axes[2]))>1e-7||Math.abs(dot(frame.axes[1],frame.axes[2]))>1e-7)return intersectsObbLocalBox(body,shape,padding);
+  return j12SegmentBox(worldPointToBodyLocal(frame,a),worldPointToBodyLocal(frame,b),frame.halfExtents)<=r2;
+ }
+ if(shape.type==="triangle-mesh")for(const part of shape.parts){
+  if(!aabbOverlap(body.broadBounds,part.broadBounds,padding))continue;
+  for(const block of candidateTriangleBlocks(part,bounds=>aabbOverlap(body.broadBounds,bounds,padding))){
+   for(let i=block.start;i<block.end;i++){
+    if(!flatBoundsOverlap(body.broadBounds,part.triangleBounds,i*6,padding))continue;
+    const j=i*9;if(j12SegmentTriangle(a,b,flatVector3(part.worldTriangles,j),flatVector3(part.worldTriangles,j+3),flatVector3(part.worldTriangles,j+6))<=r2)return true;
+   }
+  }
+ }
+ return false;
+}

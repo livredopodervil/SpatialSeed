@@ -1,3 +1,4 @@
+import {furniturePropertiesJ33} from "./demo-furniture-j32.mjs";
 import {
   castCollisionSegment,
   normalizeCollisionWorld,
@@ -31,6 +32,7 @@ export const DEFAULT_CHARACTER_GAME_CONFIG = Object.freeze({
 
 const EPSILON = 1e-9;
 const normalizedConfigs = new WeakSet();
+const blockedContactJ32=new WeakMap();
 
 export function normalizeCharacterGameConfig(source = {}) {
   if (source && typeof source === "object" && normalizedConfigs.has(source)) {
@@ -38,6 +40,9 @@ export function normalizeCharacterGameConfig(source = {}) {
   }
   const value = source && typeof source === "object" ? source : {};
   const normalized = Object.freeze({
+    demoStepAssistJ26: value.demoStepAssistJ26 === true,
+    demoCompoundJ32: value.demoCompoundJ32 === true,
+    demoHeavyPushJ33: value.demoHeavyPushJ33 === true,
     gravity: positive(value.gravity ?? DEFAULT_CHARACTER_GAME_CONFIG.gravity, "gravity"),
     walkSpeed: positive(value.walkSpeed ?? DEFAULT_CHARACTER_GAME_CONFIG.walkSpeed, "walkSpeed"),
     sprintMultiplier: positive(
@@ -146,7 +151,8 @@ export function stepCharacterPhysics(
   if (dt <= EPSILON) return state;
   state.contacts = [];
   const recoveredGround = resolvePenetrations(state, world, config);
-  if (recoveredGround || isGrounded(state, world, config)) {
+  if (state.velocity[1] > 0) state.grounded = false;
+  if (state.velocity[1] <= 0 && (recoveredGround || isGrounded(state, world, config))) {
     state.grounded = true;
     if (state.velocity[1] < 0) state.velocity[1] = 0;
   }
@@ -200,10 +206,12 @@ export function stepCharacterPhysics(
   moveHorizontalAxis(
     state, world, config, 2, state.velocity[2] * dt, canFollowGround
   );
-  if (canFollowGround && followGroundSurface(state, world, config)) {
-    state.velocity[1] = 0;
-  }
+  const followed = canFollowGround && followGroundSurface(state, world, config);
+  if (followed) state.velocity[1] = 0;
   moveVertical(state, world, config, state.velocity[1] * dt);
+  // A valid step support ray and a collision-checked pose must not be
+  // invalidated by the narrower rounded-capsule support probe at a tread edge.
+  if (config.demoStepAssistJ26 && followed) state.grounded = true;
   if (state.grounded && !state.contacts.some(contact => contact.kind === "support")) {
     recordAxisContacts(
       state,
@@ -255,7 +263,7 @@ function resolvePenetrations(state, colliders, config) {
     let resolution = null;
     for (const axis of [0, 1, 2]) {
       for (const sign of [-1, 1]) {
-        const distance = separationDistance(state, colliders, axis, sign);
+        const distance = separationDistance(state, colliders, axis, sign, config);
         if (distance === null) continue;
         if (!resolution || distance < resolution.distance) {
           resolution = { axis, sign, distance };
@@ -279,7 +287,7 @@ function resolvePenetrations(state, colliders, config) {
   return grounded;
 }
 
-function separationDistance(state, colliders, axis, sign) {
+function separationDistance(state, colliders, axis, sign, config) {
   const original = state.position[axis];
   const extent = Math.max(0.05, characterBodyWorldHalfExtents(state)[axis] * 0.5);
   let low = 0;
@@ -299,6 +307,7 @@ function separationDistance(state, colliders, axis, sign) {
     return null;
   }
   for (let iteration = 0; iteration < 16; iteration += 1) {
+    if(config.demoCompoundJ32&&high-low<=Math.max(1e-7,config.collisionSkin*.5))break;
     const middle = (low + high) * 0.5;
     state.position[axis] = original + sign * middle;
     if (worldIntersectsCharacterBody(mutableCharacterBody(state), colliders)) {
@@ -323,7 +332,8 @@ function moveHorizontalAxis(
   const allowed = moveAxis(state, colliders, config, axis, displacement);
   if (Math.abs(allowed - displacement) <= EPSILON) return;
   const safePosition = [...state.position];
-  if (canStep && config.stepHeight > EPSILON) {
+  const preferPush=config.demoHeavyPushJ33&&state.supportColliderId==='floor-demo'&&state.contacts.some(c=>c.kind==='blocked'&&c.axis===axis&&heavyContactJ33(c.colliderId,colliders));
+  if (canStep && !preferPush && config.stepHeight > EPSILON) {
     state.position = [...before];
     state.position[1] += config.stepHeight + config.collisionSkin;
     if (!worldIntersectsCharacterBody(mutableCharacterBody(state), colliders)) {
@@ -345,13 +355,22 @@ function moveVertical(state, colliders, config, displacement) {
   const allowed = moveAxis(state, colliders, config, 1, displacement);
   if (Math.abs(allowed - displacement) > EPSILON) state.velocity[1] = 0;
   const blockedDownward = displacement < 0 && allowed > displacement + EPSILON;
-  state.grounded = blockedDownward || isGrounded(state, colliders, config);
+  state.grounded = blockedDownward || (displacement <= 0 && isGrounded(state, colliders, config));
   if (state.grounded && state.velocity[1] < 0) state.velocity[1] = 0;
 }
 
 function moveAxis(state, colliders, config, axis, displacement) {
   if (Math.abs(displacement) <= EPSILON) return 0;
   const original = state.position[axis];
+  const cache=config.demoCompoundJ32&&axis!==1?(blockedContactJ32.get(state)??{}):null;
+  if(cache){blockedContactJ32.set(state,cache);const c=cache[axis];
+    if(c&&c.sign===Math.sign(displacement)&&c.probe<=Math.max(1e-7,config.collisionSkin*.5)&&Math.abs(displacement)>=c.probe&&colliders.includes(c.collider)){
+      state.position[axis]=original+c.sign*c.probe;
+      const body=movementCollisionBody(state,axis,config),hit=worldIntersectsCharacterBody(body,[c.collider],0);
+      if(hit){recordAxisContacts(state,[c.collider],body,axis,-c.sign,"blocked");state.position[axis]=original;state.contactCacheHitsJ32=(state.contactCacheHitsJ32??0)+1;return 0;}
+      state.position[axis]=original;
+    }delete cache[axis];
+  }
   const maxStep = Math.max(
     0.02,
     Math.min(0.1, characterBodyWorldHalfExtents(state)[axis] * 0.5)
@@ -382,6 +401,8 @@ function moveAxis(state, colliders, config, axis, displacement) {
     let safe = from;
     let blocked = to;
     for (let iteration = 0; iteration < 16; iteration += 1) {
+      if(config.demoCompoundJ32&&Math.abs(safe-blocked)<=Math.max(1e-7,config.collisionSkin*.5))break;
+      if(config.demoCompoundJ32)state.bisectionsJ32=(state.bisectionsJ32??0)+1;
       const middle = (safe + blocked) * 0.5;
       state.position[axis] = original + middle;
       if (worldIntersectsCharacterBody(
@@ -395,6 +416,7 @@ function moveAxis(state, colliders, config, axis, displacement) {
       }
     }
     moved = safe;
+    if(cache){const probe=Math.max(1e-8,Math.abs(blocked-safe));state.position[axis]=original+blocked;const hits=queryCharacterBodyOverlaps(movementCollisionBody(state,axis,config),colliders,0);const hit=hits.find(c=>c.ownerId?.startsWith('demo-')&&c.ownerId!=='demo-enemy');if(hit){state.position[axis]=original+safe;cache[axis]={sign:Math.sign(displacement),probe,collider:hit};}}
     break;
   }
   state.position[axis] = original + moved;
@@ -407,6 +429,8 @@ function isGrounded(state, colliders, config) {
   );
 }
 
+function heavyContactJ33(id,colliders){const owner=colliders.find(c=>c.id===id)?.ownerId;return (furniturePropertiesJ33[owner]?.mobility??1)<.5;}
+
 function followGroundSurface(
   state,
   colliders,
@@ -417,13 +441,9 @@ function followGroundSurface(
   const foot = body.center[1] - body.halfExtents[1];
   const insetX = body.halfExtents[0];
   const insetZ = body.halfExtents[2];
-  const offsets = [
-    [0, 0],
-    [-insetX, -insetZ],
-    [-insetX, insetZ],
-    [insetX, -insetZ],
-    [insetX, insetZ]
-  ];
+  const offsets = body.shape === "capsule"
+    ? (config.demoStepAssistJ26 ? [[0,0],[-insetX,0],[insetX,0],[0,-insetZ],[0,insetZ]] : [[0,0],[-insetX*.5,0],[insetX*.5,0],[0,-insetZ*.5],[0,insetZ*.5]])
+    : [[0,0],[-insetX,-insetZ],[-insetX,insetZ],[insetX,-insetZ],[insetX,insetZ]];
   const rise = config.stepHeight + config.collisionSkin * 2;
   const minimumNormalY = Math.cos(config.maximumSlopeDegrees * Math.PI / 180);
   let surface = null;
@@ -438,13 +458,21 @@ function followGroundSurface(
       colliders
     );
     if (!hit || hit.normal[1] < minimumNormalY) continue;
+    // From the room floor, push heavy props instead of automatically climbing them.
+    // Explicit jumps still land normally; stairs retain the original support logic.
+    if(config.demoHeavyPushJ33&&state.supportColliderId==='floor-demo'&&heavyContactJ33(hit.colliderId,colliders))continue;
     if (!surface || hit.point[1] > surface.point[1]) surface = hit;
   }
   if (!surface) return false;
   const adjustment = surface.point[1] - foot + config.collisionSkin;
   if (adjustment > config.stepHeight + config.collisionSkin * 3 ||
       adjustment < -maximumDrop - config.collisionSkin) return false;
+  const previousY = state.position[1];
   state.position[1] += adjustment;
+  if (body.shape === "capsule" && worldIntersectsCharacterBody(movementCollisionBody(state, 1, config), colliders)) {
+    state.position[1] = previousY;
+    return false;
+  }
   state.grounded = true;
   recordSurfaceContact(state, surface);
   return true;
@@ -487,6 +515,8 @@ function recordAxisContacts(state, colliders, probeBounds, axis, normalSign, kin
 
 function supportProbeBody(state, config) {
   const body = mutableCharacterBody(state);
+  // Ground probe is a thin box, not a compressed capsule.
+  body.shape = "obb";
   const foot = body.center[1] - body.halfExtents[1];
   const horizontalInset = Math.max(config.collisionSkin * 2, 1e-5);
   body.halfExtents[0] = Math.max(1e-5, body.halfExtents[0] - horizontalInset);
@@ -513,6 +543,7 @@ function movementCollisionBody(state, axis, config) {
 function mutableCharacterBody(state) {
   const body = characterBodyWorldObb(state);
   return {
+    shape: body.shape,
     center: [...body.center],
     halfExtents: [...body.halfExtents],
     axes: body.axes.map(axis => [...axis])

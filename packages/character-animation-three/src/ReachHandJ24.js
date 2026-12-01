@@ -1,0 +1,10 @@
+import {Vector3,Quaternion} from "three";
+const pos=o=>o.getWorldPosition(new Vector3());
+export function clearReachJ24(entry){if(!entry.reachSavedJ24)return;for(const [bone,q] of entry.reachSavedJ24)bone.quaternion.copy(q);entry.reachSavedJ24=null;entry.root.updateWorldMatrix(true,true);}
+function aim(b,from,to,weight){if(from.lengthSq()<1e-14||to.lengthSq()<1e-14)return;const q=b.getWorldQuaternion(new Quaternion()),parent=b.parent.getWorldQuaternion(new Quaternion());const wanted=parent.invert().multiply(new Quaternion().setFromUnitVectors(from.normalize(),to.normalize()).multiply(q));b.quaternion.slerp(wanted.normalize(),weight);b.updateWorldMatrix(false,true);}
+export function reachHandJ24(entry,bonesOf,target=null,weight=1){
+ clearReachJ24(entry);entry.root.updateWorldMatrix(true,true);const hands=entry.reachHandsJ24??=(bonesOf(entry.root).get('hand_r')??[]).filter(hand=>hand.parent?.name==='lowerarm_r'&&hand.parent.parent?.name==='upperarm_r');if(!hands.length)return null;
+ if(!target)return pos(hands[0]).toArray();const t=new Vector3(...target),saved=new Map();entry.reachSavedJ24=saved;
+ for(const hand of hands){const lower=hand.parent,upper=lower?.parent;if(lower?.name!=='lowerarm_r'||upper?.name!=='upperarm_r')continue;if(saved.has(upper))continue;for(const b of [upper,lower])saved.set(b,b.quaternion.clone());const h=pos(upper),k=pos(lower),f=pos(hand),a=h.distanceTo(k),b=k.distanceTo(f),dir=t.clone().sub(h);if(a<1e-7||b<1e-7||dir.length()<1e-7)continue;const d=Math.max(Math.abs(a-b)+1e-7,Math.min(a+b-1e-7,dir.length()));dir.normalize();let bend=k.clone().sub(h);bend.addScaledVector(dir,-bend.dot(dir));if(bend.lengthSq()<1e-10){bend=new Vector3(0,-1,0);bend.addScaledVector(dir,-bend.dot(dir));}if(bend.lengthSq()<1e-10){bend=new Vector3(1,0,0);bend.addScaledVector(dir,-bend.dot(dir));}if(bend.lengthSq()<1e-10)continue;bend.normalize();const along=(a*a-b*b+d*d)/(2*d),elbow=h.clone().addScaledVector(dir,along).addScaledVector(bend,Math.sqrt(Math.max(0,a*a-along*along)));aim(upper,k.clone().sub(h),elbow.sub(h),weight);const nk=pos(lower);aim(lower,pos(hand).sub(nk),t.clone().sub(nk),weight);}
+ return pos(hands[0]).toArray();
+}

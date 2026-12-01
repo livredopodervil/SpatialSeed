@@ -1,4 +1,6 @@
+import {staticMeshColliderJ27} from "./DemoMeshCollisionJ27.js";
 import * as THREE from "three";
+import { gameShadowFrame } from "./GameShadowFrameJ21.js";
 import {
   RenderDemandScheduler
 } from "./RenderDemandScheduler.js?build=20260808-0053i";
@@ -152,6 +154,7 @@ export class ThreeRegionRenderer {
   #hemisphereLight = null;
   #directionalLight = null;
   #shadowFloor = null;
+  #gameShadowJ21 = null;
   #lastState = null;
   #batchManager = null;
   #heterogeneousBatchManager = null;
@@ -237,6 +240,7 @@ export class ThreeRegionRenderer {
   #gameCollisionPoseRevisions = new Map();
   #animationBatchCulling = new Map();
   #runtimeVisuals = new Map();
+  #characterScales187 = new Map();
   #animationSurfaceDiagnostics = {
     captures: 0,
     frames: 0,
@@ -448,7 +452,7 @@ export class ThreeRegionRenderer {
         const changed = Boolean(this.orbit.update());
         return Object.freeze({ changed, continue: changed });
       },
-      render: () => this.renderer.render(this.scene, this.camera)
+      render: () => this.#renderWithGameShadowJ21()
     });
 
     this.transformAnchor = new THREE.Group();
@@ -2177,7 +2181,7 @@ export class ThreeRegionRenderer {
     if (this.renderer.getContext().isContextLost()) {
       throw new Error("Contexto WebGL perdido.");
     }
-    this.renderer.render(this.scene, this.camera);
+    this.#renderWithGameShadowJ21();
     return createImageBitmap(this.canvas);
   }
 
@@ -2333,12 +2337,46 @@ export class ThreeRegionRenderer {
     return handle;
   }
 
+  // Only the character animation layer receives the runtime physical factor.
+  // Never inherit the authoring proxy's width/height/depth as visual scale.
+  setCharacterVisualScale187(objectId, factor = 1) {
+    const id = String(objectId ?? "").trim();
+    if (!id || !Number.isFinite(factor) || factor <= 0) throw new RangeError("Escala visual física inválida");
+    const old = this.#characterScales187.get(id) ?? 1;
+    if (factor === 1) this.#characterScales187.delete(id);
+    else this.#characterScales187.set(id, factor);
+    const entry = this.#runtimeVisuals.get(`character-animation:${id}`);
+    if (entry) this.#syncRuntimeVisualPose(entry);
+    if (old !== factor) this.invalidateRender(`character-scale187:${id}`);
+    return this.readCharacterVisualScale187(id);
+  }
+
+  readCharacterVisualScale187(objectId) {
+    const id = String(objectId ?? "").trim();
+    const entry = this.#runtimeVisuals.get(`character-animation:${id}`);
+    return { requested: this.#characterScales187.get(id) ?? 1,
+      applied: entry ? entry.poseRoot.scale.x : null, attached: Boolean(entry), active: Boolean(entry?.active),
+      poseJ13c: entry ? {position:entry.poseRoot.position.toArray(),quaternion:entry.poseRoot.quaternion.toArray(),scale:entry.poseRoot.scale.toArray(),visible:entry.poseRoot.visible} : null };
+  }
+
+  setCharacterFirstPerson190(objectId, enabled=false){
+    const entry=this.#runtimeVisuals.get(`character-animation:${String(objectId)}`);
+    if(entry&&entry.firstPerson190!==Boolean(enabled)){entry.firstPerson190=Boolean(enabled);entry.poseRoot.visible=entry.active&&!entry.firstPerson190;this.invalidateRender('camera-first-person190');}
+  }
+  // The same viewer camera is used for both domains; update its local vertical.
+  orientGameCamera187(up) {
+    this.camera.up.fromArray(up).normalize();
+    this.camera.lookAt(this.orbit.target);
+    this.camera.updateMatrixWorld(true);
+    this.invalidateRender("game-camera-up187");
+  }
+
   setRuntimeVisualActive(handle, active) {
     const entry = this.#runtimeVisualEntry(handle);
     if (!entry) return false;
     const next = Boolean(active);
     entry.active = next;
-    entry.poseRoot.visible = next;
+    entry.poseRoot.visible = next&&!entry.firstPerson190;
     if (entry.replaceBase) {
       const proxy = this.#meshes.get(entry.objectId);
       if (proxy) {
@@ -2796,8 +2834,52 @@ export class ThreeRegionRenderer {
       spatialIndex: this.#spatialObjectIndex.diagnostics(),
       spatialShards: this.#batchManager.stats(),
       locallyResolvedObjects: this.#resolvedObjects.status(),
-      renderDemand: this.getRenderDemandDiagnostics()
+      renderDemand: this.getRenderDemandDiagnostics(),
+      gameShadowJ21: this.#gameShadowJ21
     };
+  }
+
+  #renderWithGameShadowJ21() {
+    const settings = this.#viewerRenderSettings;
+    const light = this.#directionalLight;
+    const shadow = light.shadow;
+    const enabled = this.#runtimePresentationMode === "game" &&
+      new URLSearchParams(globalThis.location?.search ?? "").get("sandbox") === "gamebras-s147" &&
+      settings.shadows.enabled && settings.lighting.directional.enabled;
+    if (enabled) {
+      const entry = this.#runtimeVisuals.get("character-animation:medico");
+      const center = entry?.active ? entry.poseRoot.position : this.orbit.target;
+      const scale = this.#characterScales187.get("medico") ?? 1;
+      const frame = gameShadowFrame({center:center.toArray(),up:this.camera.up.toArray(),
+        eye:this.camera.position.toArray(),scale,mapSize:shadow.mapSize.x});
+      if (frame) {
+        light.position.fromArray(frame.position);
+        light.target.position.fromArray(frame.target);
+        light.updateMatrixWorld(true);
+        light.target.updateMatrixWorld(true);
+        const camera = shadow.camera;
+        camera.up.fromArray(frame.up);
+        if (camera.left !== -frame.extent || camera.far !== frame.far) {
+          camera.left = camera.bottom = -frame.extent;
+          camera.right = camera.top = frame.extent;
+          camera.near = frame.near; camera.far = frame.far;
+          camera.updateProjectionMatrix();
+        }
+        shadow.normalBias = settings.shadows.normalBias * scale;
+        this.#gameShadowJ21 = frame;
+      }
+    } else if (this.#gameShadowJ21) {
+      // Restore the editor's own lighting configuration when leaving game mode.
+      light.position.fromArray(settings.lighting.directional.position);
+      light.target.position.fromArray(settings.lighting.directional.target);
+      light.updateMatrixWorld(true); light.target.updateMatrixWorld(true);
+      const c = shadow.camera, s = settings.shadows;
+      c.left = c.bottom = -s.extent; c.right = c.top = s.extent;
+      c.near = s.near; c.far = Math.max(s.near+.001,s.far);
+      c.up.set(0,1,0); c.updateProjectionMatrix(); shadow.normalBias = s.normalBias;
+      this.#gameShadowJ21 = null;
+    }
+    this.renderer.render(this.scene, this.camera);
   }
 
   #applyViewerRenderSettings(previous = null) {
@@ -3199,7 +3281,7 @@ export class ThreeRegionRenderer {
     const family = normalizeExplicitInstanceFamily(object.family);
     const binding = appearanceBindingForObject(object);
     const descriptor = this.#geometryRegistry.describeLegacyObject(object);
-    const renderProfile = this.#geometryRegistry.renderProfile(descriptor);
+    const renderProfile = tubeRenderProfileJ12(this.#geometryRegistry, descriptor);
     const geometryKey = this.#geometryRegistry.key(descriptor);
     const materialRequest = renderMaterialRequest(object, binding);
     const materialIdentity = renderBatchMaterialIdentity(
@@ -3964,7 +4046,7 @@ export class ThreeRegionRenderer {
         : object.strokeBundle ?? object.geometry
     );
     const binding = appearanceBindingForObject(object);
-    const renderProfile = this.#geometryRegistry.renderProfile(bundle);
+    const renderProfile = tubeRenderProfileJ12(this.#geometryRegistry, bundle);
     const materialRequest = renderMaterialRequest(object, binding);
     const materialIdentity = renderBatchMaterialIdentity(
       materialRequest,
@@ -4155,7 +4237,7 @@ export class ThreeRegionRenderer {
       ? `${baseGeometryKey}|mirror:x`
       : baseGeometryKey;
     const binding = appearanceBindingForObject(object);
-    const renderProfile = this.#geometryRegistry.renderProfile(descriptor);
+    const renderProfile = tubeRenderProfileJ12(this.#geometryRegistry, descriptor);
     const materialRequest = renderMaterialRequest(object, binding);
     const materialIdentity = renderBatchMaterialIdentity(
       materialRequest,
@@ -4271,7 +4353,7 @@ export class ThreeRegionRenderer {
 
   #batchKeyFor(object, proxy = null) {
     const descriptor = this.#geometryRegistry.describeLegacyObject(object);
-    const renderProfile = this.#geometryRegistry.renderProfile(descriptor);
+    const renderProfile = tubeRenderProfileJ12(this.#geometryRegistry, descriptor);
     const binding = appearanceBindingForObject(object);
     const materialRequest = renderMaterialRequest(object, binding);
     return JSON.stringify([
@@ -4311,7 +4393,7 @@ export class ThreeRegionRenderer {
 
     if (!batch) {
       const descriptor = this.#geometryRegistry.describeLegacyObject(object);
-      const renderProfile = this.#geometryRegistry.renderProfile(descriptor);
+      const renderProfile = tubeRenderProfileJ12(this.#geometryRegistry, descriptor);
       const baseGeometryKey = this.#geometryRegistry.key(descriptor);
       const geometryKey = mirroredX
         ? `${baseGeometryKey}|mirror:x`
@@ -4705,6 +4787,14 @@ export class ThreeRegionRenderer {
     if (!this.hasObjectVisual(id)) return Object.freeze([]);
     const proxy = this.#meshes.get(id);
     if (!proxy || proxy.userData.logicalOnly) return Object.freeze([]);
+    // Only the Estação furniture uses this projection. Authoring geometry is untouched.
+    const asset=this.#runtimeVisuals.get(`static-asset:${id}`);
+    if(id.startsWith("demo-")&&asset?.active&&this.#objectsById.has("floor-demo")){
+      this.#syncRuntimeVisualPose(asset);const matrix=asset.poseRoot.matrixWorld.elements.join(",");
+      if(asset.collisionJ27?.matrix===matrix)return asset.collisionJ27.records;
+      const records=staticMeshColliderJ27(id,asset.poseRoot);
+      if(records){asset.collisionJ27={matrix,records};return records;}
+    }
     const resources = this.#gameCollisionResourcesForObject(id);
     if (!resources.length) return Object.freeze([]);
     const broadBounds = this.#gameCollisionBroadBounds(resources);
@@ -4782,6 +4872,9 @@ export class ThreeRegionRenderer {
     const id = String(objectId);
     const resources = [];
     const matrix = new THREE.Matrix4();
+    const proxy = this.#meshes.get(id);
+    const physicsMatrix = () => matrix.determinant() === 0 && proxy
+      ? this.#batchMatrixForProxy(proxy) : matrix;
     const family = this.#familyVisuals.get(id);
     if (family?.resourceIds?.length) {
       for (const resourceId of family.resourceIds) {
@@ -4808,7 +4901,7 @@ export class ThreeRegionRenderer {
         if (!batch?.mesh || !geometry ||
             !Number.isInteger(location?.instanceId)) continue;
         batch.mesh.getMatrixAt(location.instanceId, matrix);
-        resources.push({ geometry, worldMatrix: matrix.clone() });
+        resources.push({ geometry, worldMatrix: physicsMatrix().clone() });
       }
       return resources;
     }
@@ -4819,7 +4912,7 @@ export class ThreeRegionRenderer {
       : null;
     if (batch?.geometry && Number.isInteger(location?.instanceIndex)) {
       batch.mesh.getMatrixAt(location.instanceIndex, matrix);
-      resources.push({ geometry: batch.geometry, worldMatrix: matrix.clone() });
+      resources.push({ geometry: batch.geometry, worldMatrix: physicsMatrix().clone() });
     }
     return resources;
   }
@@ -4927,7 +5020,9 @@ export class ThreeRegionRenderer {
     proxy.matrixWorld.decompose(position, quaternion, ignoredScale);
     entry.poseRoot.position.copy(position);
     entry.poseRoot.quaternion.copy(quaternion);
-    entry.poseRoot.scale.set(1, 1, 1);
+    const physicalFactor = entry.layerId === "character-animation"
+      ? this.#characterScales187.get(entry.objectId) ?? 1 : 1;
+    entry.poseRoot.scale.setScalar(physicalFactor);
     entry.poseRoot.updateMatrixWorld(true);
     return true;
   }
@@ -8434,4 +8529,11 @@ function lightRayGeometry(type) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(lines, 3));
   return geometry;
+}
+
+// J1.2: zero-thickness tubes show both sides, including fused strokes.
+export function tubeRenderProfileJ12(registry, descriptor) {
+  const profile = registry.renderProfile(descriptor);
+  const exteriorOnly = new URLSearchParams(globalThis.location?.search ?? "").get("tubeFacesJ12") === "outer";
+  return !exteriorOnly && ["tube", "stroke-bundle"].includes(descriptor?.type) ? {...profile, side:"double"} : profile;
 }

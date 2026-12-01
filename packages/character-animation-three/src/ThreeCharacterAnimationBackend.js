@@ -1,3 +1,8 @@
+import * as THREE from "three";
+import {bonesOf} from "./CharacterRig.js";
+import {reachHandJ24,clearReachJ24} from "./ReachHandJ24.js";
+import {makeCrouchJ22,restoreCrouchJ22,applyCrouchJ22,applyStairFeetJ26} from "./CrouchPoseJ22.js";
+import { loadComposition, compositionURL, playCompositionAction } from "./CharacterComposition.js";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import {
   AnimationMixer,
@@ -34,7 +39,13 @@ export class ThreeCharacterAnimationBackend {
     const loader = this.loaderFactory();
     const key = source?.data == null ? String(source?.src ?? "") : "";
     let gltf;
-    if (key) {
+    const recipeURL = compositionURL(key);
+    if (recipeURL) {
+      gltf = await loadComposition(THREE, recipeURL, {
+        load: src => loadGltf(loader, { src }),
+        normalize: (clips, scene) => normalizeRootMotionClips(clips, scene, "in-place-horizontal")
+      });
+    } else if (key) {
       if (!this.#sharedAssets.has(key)) {
         const pending = loadGltf(loader, source).catch(error => { this.#sharedAssets.delete(key); throw error; });
         this.#sharedAssets.set(key, pending);
@@ -54,7 +65,7 @@ export class ThreeCharacterAnimationBackend {
       }
     });
     root.updateMatrixWorld(true);
-    const clips = normalizeRootMotionClips(
+    const clips = recipeURL ? originalClips : normalizeRootMotionClips(
       originalClips,
       root,
       String(options.rootMotion ?? "in-place-horizontal")
@@ -97,6 +108,8 @@ export class ThreeCharacterAnimationBackend {
       mixer,
       handle,
       clips,
+      compositionRest: gltf.compositionRest ?? null,
+      compositionAudit: gltf.compositionAudit ?? null,
       actions: new Map(),
       activeAction: null,
       activeClip: null,
@@ -155,15 +168,21 @@ export class ThreeCharacterAnimationBackend {
     loop = true,
     fadeSeconds = 0.12,
     speed = 1,
+    warp = true,
     reset = true
   } = {}) {
     const entry = this.#requiredEntry(characterId);
+    if(entry.stairFeetJ26?.saved.size)restoreCrouchJ22(entry.stairFeetJ26);clearReachJ24(entry);restoreCrouchJ22(entry.crouchJ22);
     const animationClip = findClip(entry.clips, clip);
     if (!animationClip) throw new Error(`AnimationClip inexistente: ${clip}.`);
     let action = entry.actions.get(animationClip.uuid);
     if (!action) {
       action = entry.mixer.clipAction(animationClip);
       entry.actions.set(animationClip.uuid, action);
+    }
+    if(entry.compositionRest){
+      playCompositionAction(entry,action,{reset,loop,loopRepeat:LoopRepeat,loopOnce:LoopOnce,speed});
+      return Object.freeze({characterId:entry.characterId,clip:animationClip.name,loop:Boolean(loop),fadeSeconds:0,speed:Number(speed)||1});
     }
     action.enabled = true;
     action.clampWhenFinished = !loop;
@@ -180,7 +199,7 @@ export class ThreeCharacterAnimationBackend {
       action.play();
       if (previous) {
         const fade = Math.max(0, Number(fadeSeconds) || 0);
-        if (fade > 0) action.crossFadeFrom(previous, fade, true);
+        if (fade > 0) action.crossFadeFrom(previous, fade, Boolean(warp));
         else previous.stop();
       }
     }
@@ -196,6 +215,32 @@ export class ThreeCharacterAnimationBackend {
     });
   }
 
+  holdPoseJ28(characterId,time=0){const e=this.#requiredEntry(characterId),a=e.activeAction;if(!a)return false;a.time=Math.max(0,Math.min(time,a.getClip().duration));a.paused=true;e.mixer.update(0);return true;}
+  combatHandsJ27(characterId){const entry=this.#entries.get(String(characterId));if(!entry)return {};entry.root.updateWorldMatrix(true,true);const bones=bonesOf(entry.root),out={};for(const name of ["hand_l","hand_r"]){const hand=bones.get(name)?.[0];if(hand){const point=hand.getWorldPosition(new Vector3()),finger=bones.get("middle_01_"+name.at(-1))?.[0];if(finger)point.lerp(finger.getWorldPosition(new Vector3()),.45);out[name]=point.toArray();}}return out;}
+  combatBodyJ27(characterId,height=1.8){
+    const entry=this.#entries.get(String(characterId));if(!entry)return [];
+    entry.root.updateWorldMatrix(true,true);
+    const bones=entry.combatBonesJ30??(entry.combatBonesJ30=bonesOf(entry.root)),unit=height/1.8;
+    const positions=new Map();
+    const pos=name=>{if(!positions.has(name)){const bone=bones.get(name)?.[0];positions.set(name,bone?new Vector3().setFromMatrixPosition(bone.matrixWorld).toArray():undefined);}return positions.get(name);};
+    const parts=[["pelvis","spine_03",.15],["spine_03","neck_01",.13],["Head","Head",.115]];
+    for(const side of ["l","r"])parts.push(["upperarm_"+side,"lowerarm_"+side,.065],["lowerarm_"+side,"hand_"+side,.052],["thigh_"+side,"calf_"+side,.09],["calf_"+side,"foot_"+side,.065]);
+    return parts.map(([a,b,r])=>({a:pos(a),b:pos(b),radius:r*unit})).filter(x=>x.a&&x.b);
+  }
+  handJ24(characterId,target=null,weight=1){const entry=this.#requiredEntry(characterId);return reachHandJ24(entry,bonesOf,target,weight);}
+  clearHandJ24(characterId){const entry=this.#entries.get(String(characterId));if(entry)clearReachJ24(entry);}
+  applyStairFeetJ26(characterId,options){
+    const entry=this.#entries.get(String(characterId));if(!entry)return 0;
+    if(entry.stairFeetJ26?.saved.size)restoreCrouchJ22(entry.stairFeetJ26);if(!options||entry.crouchJ22||entry.stairFeetUnavailableJ26)return 0;
+    if(!entry.stairFeetJ26){try{entry.stairFeetJ26=makeCrouchJ22(entry.root);}catch(e){entry.stairFeetUnavailableJ26=true;console.warn("Rig sem IK de degraus",e);return 0;}}
+    try{return applyStairFeetJ26(entry.stairFeetJ26,options);}catch(e){
+      restoreCrouchJ22(entry.stairFeetJ26);entry.stairFeetUnavailableJ26=true;console.warn("IK de degraus desativada",e);return 0;
+    }
+  }
+  setCrouchJ22(characterId, enabled) {
+    const entry=this.#requiredEntry(characterId);if(entry.stairFeetJ26?.saved.size)restoreCrouchJ22(entry.stairFeetJ26);restoreCrouchJ22(entry.crouchJ22);entry.crouchJ22=enabled?makeCrouchJ22(entry.root):null;
+    if(entry.crouchJ22)applyCrouchJ22(entry.crouchJ22);
+  }
   setPlaybackSpeed(characterId, speed) {
     const entry = this.#entries.get(String(characterId));
     entry?.activeAction?.setEffectiveTimeScale(speed);
@@ -207,7 +252,7 @@ export class ThreeCharacterAnimationBackend {
     let updated = 0;
     for (const entry of this.#entries.values()) {
       if (!entry.active) continue;
-      entry.mixer.update(dt);
+      if(entry.stairFeetJ26?.saved.size)restoreCrouchJ22(entry.stairFeetJ26);clearReachJ24(entry);restoreCrouchJ22(entry.crouchJ22);entry.mixer.update(dt);applyCrouchJ22(entry.crouchJ22);
       updated += 1;
     }
     return updated > 0;
@@ -218,6 +263,7 @@ export class ThreeCharacterAnimationBackend {
     if (!id) return false;
     const entry = this.#entries.get(id);
     if (!entry) return false;
+    if(entry.stairFeetJ26?.saved.size)restoreCrouchJ22(entry.stairFeetJ26);clearReachJ24(entry);restoreCrouchJ22(entry.crouchJ22);
     entry.mixer.stopAllAction();
     entry.mixer.uncacheRoot(entry.root);
     this.surface.detachRuntimeVisual(entry.handle);
@@ -240,6 +286,8 @@ export class ThreeCharacterAnimationBackend {
       active: Boolean(entry?.active),
       activeClip: entry?.activeClip ?? null,
       actionCount: entry?.actions.size ?? 0,
+      compositionAudit: entry?.compositionAudit ?? null,
+      playbackPolicy: entry?.compositionRest ? "exclusive-rest-reset" : "crossfade",
       visual: entry ? freezeVisualStatus(entry) : null
     });
   }

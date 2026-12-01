@@ -1,0 +1,2 @@
+// Native document, also the source of renderer snapshots and committed edits.
+export function makeNativeAdapter(Sandbox,Region,boxRegionReducer){return (id,state)=>{const s=new Sandbox(new Region({id,name:id},state),boxRegionReducer);return {get:id=>s.getObject(id),objects:()=>s.getSnapshot().objects,snapshot:()=>s.materializeState(),subscribe:fn=>s.subscribe(fn),revision:()=>s.revision,create:o=>s.dispatchMaintenance({type:'object.create',...o}),transforms:transforms=>s.dispatchMaintenance({type:'selection.transform',transforms})};};}

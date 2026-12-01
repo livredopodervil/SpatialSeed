@@ -1,0 +1,4 @@
+// One shared 64² texture; no new per-frame allocation or remote downloads.
+export function grain(){const a=new Uint8Array(64*64*4);let seed=93271;for(let i=0;i<64*64;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=i%64,y=i>>6;const v=Math.max(145,Math.min(245,208+((seed>>>24)%35)-17-(x%32===0||y%32===0?30:0)));a.set([v,v,v,255],4*i);}return a;}
+export function makeGrainTexture(T){const t=new T.DataTexture(grain(),64,64,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;if(T.SRGBColorSpace)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;}
+export function hideGrid(mount){let root=mount;while(root.parent)root=root.parent;let count=0;root.traverse(o=>{if(o.type==='GridHelper'||o.isGridHelper===true){o.visible=false;count++;}});return count;}

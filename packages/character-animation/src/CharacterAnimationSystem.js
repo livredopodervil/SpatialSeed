@@ -50,6 +50,7 @@ export class CharacterAnimationSystem {
       activeState: null,
       activeClip: null,
       motion: null,
+      previewAtRest: false,
       previousGrounded: null,
       stateLockUntil: 0,
       rootMotion: String(options?.rootMotion ?? "in-place-horizontal"),
@@ -85,6 +86,7 @@ export class CharacterAnimationSystem {
     if (!instance) return Object.freeze({ active: false, loaded: false });
     instance.active = true;
     instance.previousGrounded = null;
+    instance.previewAtRest = false;
     instance.stateLockUntil = 0;
     this.backend.setActive(instance.characterId, true);
     if (instance.bindings.idle) this.#playState(instance, "idle", { reset: true });
@@ -97,12 +99,19 @@ export class CharacterAnimationSystem {
     instance.active = false;
     instance.motion = null;
     instance.previousGrounded = null;
+    instance.previewAtRest = false;
     instance.stateLockUntil = 0;
     this.backend.setActive(instance.characterId, false);
     if (instance.bindings.idle) {
       this.#playState(instance, "idle", { reset: true, fadeSeconds: 0 });
     }
     return this.status(instance.characterId);
+  }
+
+  // Lightweight query for a runtime tick: status() clones the full asset metadata.
+  landingRemaining(characterId) {
+    const instance=this.#instances.get(String(characterId));
+    return instance?.activeState === "land" ? Math.max(0,instance.stateLockUntil-this.#time) : 0;
   }
 
   observeMotion(characterId, motion = {}) {
@@ -112,13 +121,29 @@ export class CharacterAnimationSystem {
     const landed = instance.previousGrounded === false && next.grounded === true;
     instance.previousGrounded = next.grounded;
     instance.motion = next;
+    if(instance.previewAtRest){
+      if(next.grounded && next.horizontalSpeed <= 0.08) return false;
+      instance.previewAtRest=false;
+    }
 
     if (landed && instance.bindings.land) {
       const duration = this.#clipDuration(instance, instance.bindings.land.clip);
-      this.#playState(instance, "land", { reset: true });
-      instance.stateLockUntil = this.#time + Math.max(0.08, duration || 0.18);
+      if (next.landingSeconds != null) {
+        // The animation controller owns both playback and the state lock.
+        const nominalSpeed = instance.bindings.land.speed;
+        const seconds = Math.min(next.landingSeconds, duration > 0 ? duration / nominalSpeed : next.landingSeconds);
+        this.#playState(instance, "land", {
+          reset: true, speed: duration > 0 ? duration / seconds : nominalSpeed,
+          fadeSeconds: Math.min(0.04, seconds / 4), warp: false
+        });
+        instance.stateLockUntil = this.#time + seconds;
+      } else {
+        this.#playState(instance, "land", { reset: true });
+        instance.stateLockUntil = this.#time + Math.max(0.08, duration || 0.18);
+      }
       return true;
     }
+    if (!next.grounded && next.landingSeconds != null) instance.stateLockUntil = 0;
     if (this.#time < instance.stateLockUntil && next.grounded) return false;
     return this.#selectMotionState(instance, next);
   }
@@ -129,9 +154,14 @@ export class CharacterAnimationSystem {
     loop = null,
     fadeSeconds = null,
     speed = 1,
-    reset = true
+    reset = true,
+    previewAtRest = false,
+    cancelPreview = false
   } = {}) {
     const instance = this.#requiredInstance(characterId);
+    if(cancelPreview){instance.previewAtRest=false;return instance.motion?this.#selectMotionState(instance,instance.motion):this.#playState(instance,"idle",{reset:true});}
+    if(previewAtRest&&(!instance.active||!instance.motion?.grounded||instance.motion.horizontalSpeed>0.08))throw new Error("Pare no chão para testar uma pose.");
+    if(previewAtRest&&state)throw new Error("Informe o clip da prévia.");
     if (state) {
       return this.#playState(instance, String(state), {
         loop,
@@ -151,6 +181,7 @@ export class CharacterAnimationSystem {
       speed: positive(speed),
       reset: Boolean(reset)
     });
+    instance.previewAtRest = Boolean(previewAtRest);
     instance.activeState = null;
     instance.activeClip = matched.name;
     return result;
@@ -208,6 +239,8 @@ export class CharacterAnimationSystem {
       active: instance.active,
       activeState: instance.activeState,
       activeClip: instance.activeClip,
+      previewAtRest: instance.previewAtRest,
+      landingRemaining: instance.activeState === "land" ? Math.max(0, instance.stateLockUntil - this.#time) : 0,
       rootMotion: instance.rootMotion,
       clips: instance.clips,
       bindings: Object.freeze(structuredClone(instance.bindings)),
@@ -227,13 +260,15 @@ export class CharacterAnimationSystem {
           : "walk";
     if (!instance.bindings[desired]) return false;
     const changed = instance.activeState !== desired;
-    const result = changed ? this.#playState(instance, desired) : false;
     const binding = instance.bindings[desired];
     const stride = findClip(instance.clips, binding.clip)?.strideSpeed;
-    if (["walk", "run"].includes(desired) && stride > 0) {
-      this.backend.setPlaybackSpeed?.(instance.characterId,
-        Math.max(0.1, Math.min(4, motion.horizontalSpeed / stride)));
-    }
+    const reference = stride > 0 ? stride : (desired === "run" ? motion.runReferenceSpeed : motion.walkReferenceSpeed);
+    const rate = ["walk", "run"].includes(desired) && reference > 0
+      ? Math.max(0.1, Math.min(4, motion.horizontalSpeed / reference)) : null;
+    const overrides = motion.landingSeconds != null ? { warp: false } : {};
+    if (motion.landingSeconds != null && rate != null) overrides.speed = rate;
+    const result = changed ? this.#playState(instance, desired, overrides) : false;
+    if (rate != null) this.backend.setPlaybackSpeed?.(instance.characterId, rate);
     return result;
   }
 
@@ -247,8 +282,10 @@ export class CharacterAnimationSystem {
         overrides.fadeSeconds ?? binding.fadeSeconds ?? DEFAULT_TRANSITIONS[state] ?? 0.12
       ),
       speed: positive(overrides.speed ?? binding.speed ?? 1),
+      ...(overrides.warp === undefined ? {} : { warp: overrides.warp }),
       reset: overrides.reset !== false
     });
+    instance.previewAtRest = false;
     instance.activeState = state;
     instance.activeClip = binding.clip;
     return result;
@@ -330,8 +367,15 @@ function normalizeMotion(value) {
     grounded: Boolean(value?.grounded),
     horizontalSpeed: Math.max(0, Number(value?.horizontalSpeed) || 0),
     verticalSpeed: Number(value?.verticalSpeed) || 0,
-    sprint: Boolean(value?.sprint)
+    sprint: Boolean(value?.sprint),
+    landingSeconds: optionalPositive(value?.landingSeconds),
+    walkReferenceSpeed: optionalPositive(value?.walkReferenceSpeed),
+    runReferenceSpeed: optionalPositive(value?.runReferenceSpeed)
   });
+}
+
+function optionalPositive(value) {
+  return Number.isFinite(value) && value > 0 ? value : null;
 }
 
 function validateBackend(backend) {

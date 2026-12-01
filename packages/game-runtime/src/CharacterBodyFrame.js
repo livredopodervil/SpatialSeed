@@ -49,6 +49,10 @@ export function characterBodyWorldCenter(state) {
 }
 
 export function characterBodyWorldHalfExtents(state) {
+  if (state.colliderShape !== "obb") {
+    const r = Math.min(...state.halfExtents);
+    return Object.freeze([r, state.halfExtents[1], r]);
+  }
   const [halfX, halfY, halfZ] = state.halfExtents;
   const cosine = Math.cos(state.yaw);
   const sine = Math.sin(state.yaw);
@@ -73,7 +77,8 @@ export function characterBodyWorldObb(state) {
   const sine = Math.sin(state.yaw);
   return Object.freeze({
     center: characterBodyWorldCenter(state),
-    halfExtents: Object.freeze([...state.halfExtents]),
+    shape: state.colliderShape === "obb" ? "obb" : "capsule",
+    halfExtents: Object.freeze(state.colliderShape === "obb" ? [...state.halfExtents] : [Math.min(...state.halfExtents), state.halfExtents[1], Math.min(...state.halfExtents)]),
     axes: Object.freeze([
       Object.freeze([cosine, 0, -sine]),
       Object.freeze([0, 1, 0]),
@@ -86,6 +91,7 @@ export function characterBodyWorldObb(state) {
 export function characterBodyHorizontalSupport(state, directionX, directionZ) {
   const length = Math.hypot(directionX, directionZ);
   if (length <= EPSILON) return 0;
+  if (state.colliderShape !== "obb") return Math.min(...state.halfExtents);
   const dx = directionX / length;
   const dz = directionZ / length;
   const cosine = Math.cos(state.yaw);
