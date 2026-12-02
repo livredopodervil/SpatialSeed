@@ -139,3 +139,8 @@ feature, decisões, roadmap, ajuda do runtime e testes. Não copie para document
 vivos contagens, listas ou hashes que devem ser consultados em Git, no manifesto
 de build ou no próprio runtime. Snapshots históricos marcados como obsoletos
 permanecem preservados.
+
+
+## Continuidade — mundos distribuídos (P4–P6)
+
+Leia `docs/project/DISTRIBUTED_WORLDS.md` e `docs/project/DISTRIBUTED_WORLDS_HANDOFF.md` antes de retomar linguagem, simuladores ou P2P. Preserve a base R12/P3; não conceda acesso de rede ao sandbox de procedimentos.
