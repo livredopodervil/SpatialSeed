@@ -27,11 +27,12 @@ export function buildDemo(project,recipe){
  const enemy=box("demo-enemy","Adversário",[2,.9,1.8],[.52,1.8,.48],"#9b5550",Math.PI);enemy.game={collisionMode:"none"};parts.push(enemy);
  if(new Set(parts.map(o=>o.id)).size!==parts.length)throw Error('ID duplicado na demo');p.scene.objects=parts;if(p.scene.defaultCameraId&&!parts.some(o=>o.id===p.scene.defaultCameraId&&o.kind==='camera'))delete p.scene.defaultCameraId;return p;
 }
-export async function attachDemoAssets(api,log,project){
+export async function attachDemoAssets(api,log,project,{noEnemy=false}={}){
  const recipe=await demoRecipe(),objects=new Map(project.scene.objects.map(o=>[o.id,o]));let success=0,failed=0;
  for(const a of recipe){const o=objects.get(a.id);if(!o)continue;try{const size=o.scale;await api.execute('asset.visual.attach',{objectId:a.id,src:new URL('../../'+a.src,import.meta.url).href,size,base:-size[1]/2,fit:'contain'});success++;}catch(e){failed++;log('Asset demo '+a.name,String(e));}}
  log('Demo · mobiliário',`${success} modelos · ${failed} falhas (proxies preservados)`);
  await api.execute('game.demo.refresh.j27',{});
+ if(noEnemy)return;
  const dummy='apps/asset-lab-s116/models/3/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb';
  const url=new URL('../../'+dummy,import.meta.url);url.searchParams.set('characterComposition',new URL('./dummy-j28.json',import.meta.url).href);
  const opts={characterId:'demo-enemy',filename:'UAL2 Standard – adversário',bindings:{idle:'Idle_No_Loop'},visual:{fit:'height',anchor:'feet'},rootMotion:'in-place-horizontal'};

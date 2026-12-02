@@ -1,6 +1,6 @@
 import {
   shouldStartDefaultDemoAfterRecovery
-} from "../../packages/platform-web/src/index.js?build=20261201-r12-p3-pwa-r1";
+} from "../../packages/platform-web/src/index.js?build=20261202-p4b1-peer-r1";
 
 const $ = id => document.getElementById(id);
 

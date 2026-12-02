@@ -1,7 +1,7 @@
 {
-  "version": "0.2.0",
-  "build": "20261201-r12-p3-pwa-r1",
-  "channel": "integration/r12-p3-pwa-r1",
-  "revision": "20261201-r12-p3-pwa-r1",
-  "base_commit": "8c811614d87e41b2afe9130dba1fdba84c8e2430"
+  "version": "0.2.1",
+  "build": "20261202-p4b1-peer-r1",
+  "channel": "experiment/distributed-worlds-p4b1",
+  "revision": "20261202-p4b1-peer-r1",
+  "base_commit": "c71705d69590ec50bb30263aab515ad263eebd3d"
 }

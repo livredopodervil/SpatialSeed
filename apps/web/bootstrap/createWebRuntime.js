@@ -1,3 +1,4 @@
+import {createPeerProjection} from "./peer-presence-p4b.mjs";
 import {installDomains182} from "./native-s186.mjs?v=190";
 import {createRegionalPilot179} from "./regional-pilot-s179.mjs";
 import {createNativeAuthoring169} from "./native-authoring-s169.mjs?v=173";
@@ -63,7 +64,7 @@ import {
 import {
   activateWebRuntimeExtensions,
   BrowserProcedureCatalogStore
-} from "../../../packages/platform-web/src/index.js?build=20261201-r12-p3-pwa-r1";
+} from "../../../packages/platform-web/src/index.js?build=20261202-p4b1-peer-r1";
 import { AppearanceRuntime } from "../../../packages/appearance-runtime/src/index.js?build=20260818-0054mx";
 import {
   AppearanceBindingService, MaterialMapBatch, MATERIAL_MAP_COMMAND
@@ -1341,6 +1342,8 @@ export async function createWebRuntime({
     collisionModeForObject: objectId =>
       sandbox.getObject(objectId)?.game?.collisionMode ?? "solid"
   });
+  const peerProjectionP4B=createPeerProjection({renderer,gameRuntime,sandbox});
+  const unsubscribePeerProjectionP4B=gameRuntime.subscribe(s=>{if(s.state!=="running")peerProjectionP4B.clear();});
   const captureScaleVisual157=typeof renderer.attachRuntimeVisual==='function'?captureVisual157(renderer):()=>{throw Error('Interface visual nativa indisponível');};
   const scaleWindow160=createWindowNative({renderer,sandbox,gameRuntime,visualFactory:captureScaleVisual157,pathTools,geometryRegistry,createScaleWindow:options=>new ScaleWindow(options)});
   const regionalPilot179=createRegionalPilot179({sandbox,reader:baseSandbox,readWindow:()=>scaleWindow160.status(),readFrame:id=>scaleWindow160.frame179(id),canMutate:()=>{viewerCoordinator.requireAuthority("alterar amostra regional");if(gameRuntime.state!=="running"||!["inativo","transferido","cancelado"].includes(gameRuntime.scaleJumpStatus157().phase))throw Error("Aguarde o fim da transição de escala");}});
@@ -1348,6 +1351,8 @@ export async function createWebRuntime({
   const cameraNavigation168=createGameCameraNavigation168({renderer,gameRuntime,cameraController});
   const nativeAuthoring169=createNativeAuthoring169({renderer,gameRuntime,commands,cameraNavigation:cameraNavigation168,meshEditor,pathSketch,planarSketch,objectPlacement,measurement,drawingTarget,toolLifecycle,readSelection:()=>editor.selection.snapshot(),pathTools,scaleWindow:scaleWindow160});
   commands
+    .register("game.peer.presence.p4b",args=>peerProjectionP4B.update(args),{category:"game",mutates:false})
+    .register("game.peer.clear.p4b",()=>peerProjectionP4B.clear(),{category:"game",mutates:false})
     .register("game.domains.s182",args=>domains182.run(args),{category:"game",mutates:true})
     .register("game.spatial.pilot.s179",args=>regionalPilot179.run(args),{category:"game",mutates:true})
     .register("game.input.reset.s172",()=>gameRuntime.resetInput172(),{category:"game",mutates:false})
@@ -2933,7 +2938,7 @@ export async function createWebRuntime({
   queries.register("appearance.maps.m4.inspect",args=>materialMapBatch.inspect(args));
   queries.register("scene.context.inspect",args=>sceneContext.inspect(args));
   queries.register("scene.context.diff",args=>sceneContext.diff(args));
-  queries.register("scene.context.contracts",({prefix="",offset=0,limit=60}={})=>{if(typeof prefix!=="string"||!Number.isInteger(offset)||offset<0||!Number.isInteger(limit)||limit<1||limit>100)throw Error("Paginação inválida.");const all=[...commands.describe().map(e=>({...e,type:"command"})),...queries.describe().map(e=>({...e,type:"query"}))].filter(e=>e.id.startsWith(prefix));return {version:1,entries:all.slice(offset,offset+limit),total:all.length,nextOffset:offset+limit<all.length?offset+limit:null,materialMap:{id:MATERIAL_MAP_COMMAND,args:{targetIds:"string[]",expandDescendants:"boolean, default false",slot:"string",descriptor:"texture descriptor or null",factors:"object",expectedRevision:"optional integer"},procedure:"spatial.map(args); material-only plan; plan commit; spatial.create(type,{...,materialMaps:[{slot,descriptor,factors}]})"},scatter:{id:SCATTER_PLAN_COMMAND,args:{targetIds:"string[] (existing objects)",rule:"S2 rule with expressions, density, sourceIds, etc.",remove:"boolean"},procedure:"spatial.scatter(args); scatter-only plan; plan commit"},creation:{scale:"[sx,sy,sz] positive"},context:{scope:["roots","selection","ids"],fields:["identity","transform","geometry","appearance","hierarchy"],limit:200}};});
+  queries.register("scene.context.contracts",({prefix="",offset=0,limit=60}={})=>{if(typeof prefix!=="string"||!Number.isInteger(offset)||offset<0||!Number.isInteger(limit)||limit<1||limit>100)throw Error("Paginação inválida.");const all=[...commands.describe().map(e=>({...e,type:"command"})),...queries.describe().map(e=>({...e,type:"query"}))].filter(e=>e.id.startsWith(prefix));return {version:1,entries:all.slice(offset,offset+limit),total:all.length,nextOffset:offset+limit<all.length?offset+limit:null,materialMap:{id:MATERIAL_MAP_COMMAND,args:{targetIds:"string[]",expandDescendants:"boolean, default false",slot:"string",descriptor:"texture descriptor or null",factors:"object",expectedRevision:"optional integer"},procedure:"spatial.map(args); material-only plan; plan commit; spatial.create(type,{...,materialMaps:[{slot,descriptor,factors}]})"},scatter:{id:SCATTER_PLAN_COMMAND,args:{targetIds:"string[] (existing objects)",rule:"S2 rule with expressions, density, sourceIds, etc.",remove:"boolean"},procedure:"spatial.scatter(args); scatter-only plan; plan commit"},creation:{scale:"[sx,sy,sz] positive",group:"spatial.group({name,position,rotation,scale,parent})",parent:"existing ordinary group ID or earlier group handle; local transforms",collisionMode:"solid|sensor|none"},context:{scope:["roots","selection","ids"],fields:["identity","transform","geometry","appearance","hierarchy"],limit:200}};});
 
   queries.register("surface.scatter.s1.status",args=>surfaceScatterS1.status(args));
   queries
@@ -3009,6 +3014,7 @@ export async function createWebRuntime({
     events,
     capabilities
   });
+  runtime.onDispose(()=>{unsubscribePeerProjectionP4B();peerProjectionP4B.clear();});
   const unsubscribeGame = gameRuntime.subscribe(
     (snapshot, event) => {
       runtime.emit("game.changed", { snapshot, event });

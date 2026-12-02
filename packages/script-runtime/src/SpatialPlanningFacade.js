@@ -7,7 +7,9 @@ const CREATION_KEYS = new Set([
   "placement",
   "color",
   "materialMaps",
-  "scale"
+  "scale",
+  "parent",
+  "collisionMode"
 ]);
 
 export function createSpatialPlanningFacade({
@@ -53,6 +55,16 @@ export function createSpatialPlanningFacade({
         ...normalized
       });
 
+      return handle;
+    },
+
+    group(options = {}) {
+      const source = clone(options, "Grupo");
+      if (!source || typeof source !== "object" || Array.isArray(source) || Object.keys(source).some(k=>!["name","position","rotation","scale","parent"].includes(k))) throw Error("Opções de grupo inválidas.");
+      const normalized = normalizeCreationOptions("group", source);
+      delete normalized.geometry;
+      const handle = run.createHandle("object");
+      run.emit(SPATIAL_CREATE_COMMAND, {handle, nodeKind:"group", ...normalized});
       return handle;
     },
 
@@ -104,6 +116,12 @@ function normalizeCreationOptions(type, options) {
     type
   };
   const result = { geometry };
+  if (source.parent !== undefined) result.parent = clone(source.parent, "Pai");
+  if (source.collisionMode !== undefined) {
+    if (!["solid","sensor","none"].includes(source.collisionMode)) throw Error("collisionMode inválido.");
+    result.collisionMode=source.collisionMode;
+  }
+  if (source.parent != null && source.placement !== undefined) throw Error("Use transformação local para nós com pai.");
 
   if (source.name !== undefined) {
     result.name = nonEmptyString(source.name, "name");

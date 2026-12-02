@@ -62,6 +62,7 @@ export class SpatialPlanCommitService {
       this.sandbox.getSnapshot().objects.map(object => object.id)
     );
     const handles = new Set();
+    const existingObjects = new Map(this.sandbox.getSnapshot().objects.map(o=>[o.id,o]));
     const drafts = normalized.commands.map((intent, index) => {
       if (
         intent.sequence !== index ||
@@ -82,7 +83,12 @@ export class SpatialPlanCommitService {
       }
       handles.add(handleId);
 
-      const geometry = this.geometryRegistry.normalize(args.geometry);
+      if (args.nodeKind !== undefined && args.nodeKind !== "group") throw Error("Tipo de nó inválido.");
+      const group = args.nodeKind === "group";
+      if (args.parent != null && args.placement !== undefined) throw Error("Posição de filho deve ser local.");
+      if (group && (args.geometry !== undefined || args.materialMaps !== undefined || args.collisionMode !== undefined || args.placement !== undefined || args.color !== undefined)) throw Error("Grupo não possui geometria ou colisão.");
+      if (args.collisionMode !== undefined && !["solid","sensor","none"].includes(args.collisionMode)) throw Error("collisionMode inválido.");
+      const geometry = group ? null : this.geometryRegistry.normalize(args.geometry);
       const frame = args.placement === undefined
         ? null
         : resolvePlacementFrame(args.placement);
@@ -100,7 +106,7 @@ export class SpatialPlanCommitService {
       if (scale.some(v => v <= 0)) throw new RangeError("scale exige três valores positivos.");
       const color = normalizeHexColor(args.color ?? "#6699cc");
       const name = args.name === undefined
-        ? `${this.geometryRegistry.label(geometry.type)} ${
+        ? `${group ? "Grupo" : this.geometryRegistry.label(geometry.type)} ${
             this.sandbox.getSnapshot().objects.length + index + 1
           }`
         : nonEmptyString(args.name, "name");
@@ -108,7 +114,9 @@ export class SpatialPlanCommitService {
       return {
         handleId,
         geometry,
-        kind: geometry.type,
+        kind: group ? "group" : geometry.type,
+        parent: args.parent ?? null,
+        collisionMode: args.collisionMode,
         name,
         position: [...position],
         rotation: [...rotation],
@@ -120,13 +128,27 @@ export class SpatialPlanCommitService {
     });
 
     const handleMap = {};
+    const createdKinds = new Map();
     const objects = drafts.map(draft => {
       const id = nonEmptyString(this.createId(), "createId");
       if (existingIds.has(id)) {
         throw new Error(`Identificador espacial duplicado: ${id}.`);
       }
       existingIds.add(id);
-      handleMap[draft.handleId] = id;
+      Object.defineProperty(handleMap,draft.handleId,{value:id,enumerable:true,writable:true,configurable:true});
+      let parentId=null;
+      if (draft.parent !== null) {
+        if (typeof draft.parent === "string") {
+          if (existingObjects.get(draft.parent)?.kind !== "group" || existingObjects.get(draft.parent)?.projectedInstance === true || existingObjects.get(draft.parent)?.instanceKind === "assembly") throw Error("Pai existente deve ser grupo.");
+          parentId=draft.parent;
+        } else {
+          const h=objectValue(draft.parent,"parent");
+          if(h.kind!=="object" || typeof h.id!=="string" || createdKinds.get(h.id)!=="group") throw Error("Pai deve ser um handle de grupo anterior no plano.");
+          parentId=handleMap[h.id];
+        }
+      }
+      createdKinds.set(draft.handleId,draft.kind);
+      const group=draft.kind==="group";
 
       return {
         id,
@@ -135,9 +157,11 @@ export class SpatialPlanCommitService {
         position: draft.position,
         rotation: draft.rotation,
         scale: draft.scale,
-        geometry: draft.geometry,
-        material: draft.material,
-        instanceState: draft.instanceState
+        ...(parentId === null ? {} : {parentId}),
+        ...(group ? {anchor:[0,0,0],anchorPolicy:"explicit",pivot:[0,0,0],pivotPolicy:"explicit"} : {
+          geometry:draft.geometry,material:draft.material,instanceState:draft.instanceState,
+          ...(draft.collisionMode === undefined ? {} : {game:{collisionMode:draft.collisionMode}})
+        })
       };
     });
 
@@ -197,6 +221,7 @@ export class SpatialPlanCommitService {
       const command = {
         ...compiled.command,
         objects: compiled.objects.map(object => {
+          if (object.kind === "group") return structuredClone(object);
           const next = {
             ...structuredClone(object),
             appearanceId: appearances.get(JSON.stringify(object.material))
@@ -258,7 +283,7 @@ function normalizePlan(plan) {
 
 function internMaterials(runtime, objects) {
   const groups=new Map();
-  for(const object of objects){const key=JSON.stringify(object.material);const entry=groups.get(key)??{material:object.material,count:0};entry.count++;groups.set(key,entry);}
+  for(const object of objects){if(object.kind==="group")continue;const key=JSON.stringify(object.material);const entry=groups.get(key)??{material:object.material,count:0};entry.count++;groups.set(key,entry);}
   const appearances=new Map();
   for(const [key,{material,count}] of groups){
     const created=runtime.internLegacyMaterial(material);
