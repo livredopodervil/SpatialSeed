@@ -278,5 +278,49 @@
       "updatesState": false
     },
     "playPause": true
+  },
+  "interactiveStage": {
+    "status": "experimental-candidate",
+    "contract": "spatialseed.stage/1",
+    "presentation": "spatialseed.stage-presentation/1",
+    "entry": "apps/web/ (Experimento 3D)",
+    "commands": [
+      "stage.prepare",
+      "stage.start",
+      "stage.advance",
+      "stage.control",
+      "stage.stop"
+    ],
+    "queries": [
+      "stage.status"
+    ],
+    "sources": [
+      "geometry",
+      "system"
+    ],
+    "entryPoint": "center of player root proxy [x,y,z]",
+    "controlActions": [
+      "play",
+      "pause",
+      "toggle",
+      "reset",
+      "event"
+    ],
+    "projectionKinds": [
+      "track",
+      "lamp",
+      "needle",
+      "meter"
+    ],
+    "documentation": "INTERACTIVE_STAGES.md",
+    "example": "apps/web/systems/wilson.stage.json",
+    "notImplemented": [
+      "persistent stage links in project",
+      "analog input or dial drag",
+      "campaign progression",
+      "automatic gesture mapping",
+      "library avatar chooser",
+      "physical collision response to projections"
+    ]
   }
 }

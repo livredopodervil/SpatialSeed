@@ -145,3 +145,13 @@ Teste: `node tools/test_wilson_dynamic.mjs --ses`; verifica conservação de
 norma sem perda, rotação analítica discreta, sinais opostos, reversão do campo,
 linha reta sem campo, dissipação e permanência dentro do círculo. Não é uma
 validação experimental quantitativa da câmara física.
+
+## P5A — atualização de integração (prevalece sobre limitações históricas)
+
+Consulte `INTERACTIVE_STAGES.md`: pacote `.stage.json` prepara geometria e sistema
+em fluxos SES separados, mas executa o modelo no modo jogo nativo com spawn,
+controles por eventos, rastros 3D, lâmpadas, ponteiros e medidores. A interface
+chama os contratos `stage.*`, sem nova física. Persistência dos vínculos no projeto,
+entradas analógicas, seleção de biblioteca e campanha ainda não implementadas.
+O estado do personagem e a simulação permanecem independentes; o avatar padrão
+é carregado pelo caminho nativo. A validação visual no dispositivo é pendente.

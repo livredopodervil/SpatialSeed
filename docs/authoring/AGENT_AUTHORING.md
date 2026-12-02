@@ -21,3 +21,13 @@ exemplo `wilson.ss` mostra o plano x-z na bancada e não requer 3D. Não confund
 histórico de posição com simulação de condensação, nem declare calibração
 experimental. Use o mesmo contrato para outros sistemas; não invente novos
 comandos de renderização ou vínculos ao documento 3D.
+
+## P5A — atualização de integração (prevalece sobre limitações históricas)
+
+Consulte `INTERACTIVE_STAGES.md`: pacote `.stage.json` prepara geometria e sistema
+em fluxos SES separados, mas executa o modelo no modo jogo nativo com spawn,
+controles por eventos, rastros 3D, lâmpadas, ponteiros e medidores. A interface
+chama os contratos `stage.*`, sem nova física. Persistência dos vínculos no projeto,
+entradas analógicas, seleção de biblioteca e campanha ainda não implementadas.
+O estado do personagem e a simulação permanecem independentes; o avatar padrão
+é carregado pelo caminho nativo. A validação visual no dispositivo é pendente.

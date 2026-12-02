@@ -53,3 +53,13 @@ ortogonais, com histórico limitado; não é uma instrução adicional de autori
 nem vinculação a uma geometria. Exemplo `examples/systems/wilson.ss` usa a
 API `system.define` já existente. Consulte `DYNAMIC_SYSTEMS.md` para equações,
 controle do campo, limites e testes. A simulação pode rodar sem gráfico.
+
+## P5A — atualização de integração (prevalece sobre limitações históricas)
+
+Consulte `INTERACTIVE_STAGES.md`: pacote `.stage.json` prepara geometria e sistema
+em fluxos SES separados, mas executa o modelo no modo jogo nativo com spawn,
+controles por eventos, rastros 3D, lâmpadas, ponteiros e medidores. A interface
+chama os contratos `stage.*`, sem nova física. Persistência dos vínculos no projeto,
+entradas analógicas, seleção de biblioteca e campanha ainda não implementadas.
+O estado do personagem e a simulação permanecem independentes; o avatar padrão
+é carregado pelo caminho nativo. A validação visual no dispositivo é pendente.

@@ -170,3 +170,12 @@ A cada alteração de capacidade, atualizar os contratos e executar `python tool
   de verdade. Preservar os testes de física simplificada e clínicas, medir
   antes/depois, documentar limites e regenerar o handbook. Não declarar
   integração 3D ou validação quantitativa sem testes próprios.
+
+## P5A — ambientes interativos
+
+Use `docs/authoring/INTERACTIVE_STAGES.md`. Preserve os kernels e a autoridade
+editorial; pacote .stage.json contém duas fontes SES e apresentação declarativa.
+Controles físicos e HUD usam `stage.control`; projeções são efêmeras e buffers
+limitados. Não alegar persistência de vínculos, campanha, gestos ou teste WebGL
+sem evidência. Publique somente após aceitação do modo jogo integrado e
+confirmação do autor. Benchmarks antes/depois continuam obrigatórios.

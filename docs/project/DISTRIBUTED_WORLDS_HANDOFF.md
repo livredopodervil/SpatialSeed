@@ -87,3 +87,15 @@ geométricas por projeções declarativas, persistir a associação no documento
 canônico, testar hospital/diabetes e Wilson. Não criar outro grafo de cena.
 A autoria de um modelo científico mais quantitativo exige referência física,
 unidades, parâmetros e critérios de validação; manter isso fora da engine.
+
+## P5A candidato — integração de ambiente interativo
+
+Base Termux confirmada `3b6dd04d99c51e452c0b731431635a6ad14b07a5`, 36/36 gates,
+Wilson SES real (120 passos em mediana 94,65 ms no Android, sem renderer).
+Primeiro incremento P5A: `docs/authoring/INTERACTIVE_STAGES.md`. Reutiliza
+`program.plan.prepare/commit`, `DynamicSystem`, `game.start/stop` e visual
+transitório nativo; vincula estado a controles e projeções. O Wilson da bancada
+continua independente. Não alterar main, WebRTC ou publicação estável; não
+confundir teste de contrato com validação do modo jogo e gestos no navegador.
+Persistência de vínculos, hospital completo e campanhas são pendências. Regenerar
+handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.

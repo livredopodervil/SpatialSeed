@@ -1,9 +1,10 @@
 # SpatialSeed — capacidades, autoria e continuidade (P4C experimental)
 
-Documento único gerado de fontes versionadas. Base confirmada no Termux: `1878f40a80b6101bee0f5489fa8ca7a5bb23805d`; projeções dinâmicas P4C candidatas. Build web legado: 20261202-p4b3-authoring-r1. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. Geometria e sistemas são dois fluxos separados; ainda não há stage integrado, avatar vinculável, portal funcional ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
+Documento único gerado de fontes versionadas. Base confirmada no Termux: `3b6dd04d99c51e452c0b731431635a6ad14b07a5`; P4C Wilson aprovado (36 gates); primeira integração P5A candidata. Build web legado: 20261202-p4b3-authoring-r1. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
 
 ## Como usar este documento
 - Geometria: console do editor, `program`, `plan status`, `plan commit` explícito.
+- Ambientes interativos P5A: botão Experimento 3D, pacote .stage.json, preparar, revisar, confirmar e jogar; consulte INTERACTIVE_STAGES.md.
 - Sistemas: botão Sistemas, carregar fonte, preparar/revisar/iniciar, avançar passos/eventos, exportar plano e snapshot. `system.define` não pertence ao console espacial.
 - Catálogo: as fontes dos providers registradas abaixo são referência concreta de parâmetros; o catálogo efetivamente autorizado depende da sessão (`runtime query geometry.catalog {}`). Nenhum asset externo é presumido disponível.
 - Continuidade: verificar HEAD, branch e estado real; preservar alterações. Não usar nomes de exemplos como IDs persistentes. Não há regra clínica no núcleo.
@@ -186,6 +187,15 @@ A cada alteração de capacidade, atualizar os contratos e executar `python tool
   antes/depois, documentar limites e regenerar o handbook. Não declarar
   integração 3D ou validação quantitativa sem testes próprios.
 
+## P5A — ambientes interativos
+
+Use `docs/authoring/INTERACTIVE_STAGES.md`. Preserve os kernels e a autoridade
+editorial; pacote .stage.json contém duas fontes SES e apresentação declarativa.
+Controles físicos e HUD usam `stage.control`; projeções são efêmeras e buffers
+limitados. Não alegar persistência de vínculos, campanha, gestos ou teste WebGL
+sem evidência. Publique somente após aceitação do modo jogo integrado e
+confirmação do autor. Benchmarks antes/depois continuam obrigatórios.
+
 
 ---
 
@@ -214,6 +224,16 @@ exemplo `wilson.ss` mostra o plano x-z na bancada e não requer 3D. Não confund
 histórico de posição com simulação de condensação, nem declare calibração
 experimental. Use o mesmo contrato para outros sistemas; não invente novos
 comandos de renderização ou vínculos ao documento 3D.
+
+## P5A — atualização de integração (prevalece sobre limitações históricas)
+
+Consulte `INTERACTIVE_STAGES.md`: pacote `.stage.json` prepara geometria e sistema
+em fluxos SES separados, mas executa o modelo no modo jogo nativo com spawn,
+controles por eventos, rastros 3D, lâmpadas, ponteiros e medidores. A interface
+chama os contratos `stage.*`, sem nova física. Persistência dos vínculos no projeto,
+entradas analógicas, seleção de biblioteca e campanha ainda não implementadas.
+O estado do personagem e a simulação permanecem independentes; o avatar padrão
+é carregado pelo caminho nativo. A validação visual no dispositivo é pendente.
 
 
 ---
@@ -275,6 +295,16 @@ ortogonais, com histórico limitado; não é uma instrução adicional de autori
 nem vinculação a uma geometria. Exemplo `examples/systems/wilson.ss` usa a
 API `system.define` já existente. Consulte `DYNAMIC_SYSTEMS.md` para equações,
 controle do campo, limites e testes. A simulação pode rodar sem gráfico.
+
+## P5A — atualização de integração (prevalece sobre limitações históricas)
+
+Consulte `INTERACTIVE_STAGES.md`: pacote `.stage.json` prepara geometria e sistema
+em fluxos SES separados, mas executa o modelo no modo jogo nativo com spawn,
+controles por eventos, rastros 3D, lâmpadas, ponteiros e medidores. A interface
+chama os contratos `stage.*`, sem nova física. Persistência dos vínculos no projeto,
+entradas analógicas, seleção de biblioteca e campanha ainda não implementadas.
+O estado do personagem e a simulação permanecem independentes; o avatar padrão
+é carregado pelo caminho nativo. A validação visual no dispositivo é pendente.
 
 
 ---
@@ -562,6 +592,50 @@ controle do campo, limites e testes. A simulação pode rodar sem gráfico.
       "updatesState": false
     },
     "playPause": true
+  },
+  "interactiveStage": {
+    "status": "experimental-candidate",
+    "contract": "spatialseed.stage/1",
+    "presentation": "spatialseed.stage-presentation/1",
+    "entry": "apps/web/ (Experimento 3D)",
+    "commands": [
+      "stage.prepare",
+      "stage.start",
+      "stage.advance",
+      "stage.control",
+      "stage.stop"
+    ],
+    "queries": [
+      "stage.status"
+    ],
+    "sources": [
+      "geometry",
+      "system"
+    ],
+    "entryPoint": "center of player root proxy [x,y,z]",
+    "controlActions": [
+      "play",
+      "pause",
+      "toggle",
+      "reset",
+      "event"
+    ],
+    "projectionKinds": [
+      "track",
+      "lamp",
+      "needle",
+      "meter"
+    ],
+    "documentation": "INTERACTIVE_STAGES.md",
+    "example": "apps/web/systems/wilson.stage.json",
+    "notImplemented": [
+      "persistent stage links in project",
+      "analog input or dial drag",
+      "campaign progression",
+      "automatic gesture mapping",
+      "library avatar chooser",
+      "physical collision response to projections"
+    ]
   }
 }
 ```
@@ -719,6 +793,54 @@ norma sem perda, rotação analítica discreta, sinais opostos, reversão do cam
 linha reta sem campo, dissipação e permanência dentro do círculo. Não é uma
 validação experimental quantitativa da câmara física.
 
+## P5A — atualização de integração (prevalece sobre limitações históricas)
+
+Consulte `INTERACTIVE_STAGES.md`: pacote `.stage.json` prepara geometria e sistema
+em fluxos SES separados, mas executa o modelo no modo jogo nativo com spawn,
+controles por eventos, rastros 3D, lâmpadas, ponteiros e medidores. A interface
+chama os contratos `stage.*`, sem nova física. Persistência dos vínculos no projeto,
+entradas analógicas, seleção de biblioteca e campanha ainda não implementadas.
+O estado do personagem e a simulação permanecem independentes; o avatar padrão
+é carregado pelo caminho nativo. A validação visual no dispositivo é pendente.
+
+
+---
+
+## Fonte: `docs/authoring/INTERACTIVE_STAGES.md`
+
+# P5A — ambientes interativos no modo jogo (primeiro incremento candidato)
+
+Base real confirmada: `3b6dd04d99c51e452c0b731431635a6ad14b07a5` (P4C Wilson, 36 gates; SES real e benchmarks Android). Este incremento não altera o GameRuntime, a física de partículas, o estado clínico ou os kernels de execução. É a primeira conexão: documento espacial + DynamicSystem + controles + projeções transitórias do renderer. Não constitui campanha, portal, física de corpos dinâmicos vinculados, restauração de sessão ou persistência dos vínculos no projeto.
+
+## Fonte de autoria portátil
+
+Um arquivo `.stage.json` tem schema `spatialseed.stage/1` com campos `version`, `title`, `geometry` (texto .ss), `system` (texto .ss), `context` (JSON opcional para `snapshot` do sistema), `entry:[x,y,z]`. Ambas as fontes começam com `program`. O host introduz `const entry = [...]` na fonte espacial antes da execução; use esse valor como posição central da geometria do jogador. Para ajustar a entrada em outra fase, altere o pacote ou o campo da GUI. A geometria deve criar seus próprios objetos; não pode anexar a pais preexistentes por ID. Até 1000 intenções de geometria. Cada fonte até 100000 caracteres; pacote serializado até 250000 caracteres. Não há execução automática de rede, DOM ou JS fora do SES.
+
+A fonte espacial retorna um descritor `spatialseed.stage-presentation/1` (ver `examples/stages/wilson-geometry.ss`, exemplo completo no handbook). O sistema usa `system.define` inalterado. As duas fontes têm capabilities separadas e o host valida ambas antes da confirmação. Os objetos referidos devem ser **handles** de geometrias raiz criadas no próprio plano; não usar nomes como IDs, grupos ou ocorrências compactadas. Referências de estado são `entidade.campo` (incluindo derivadas). `$playing` é observação booleana do estado do controle de execução, não propriedade gravável do modelo. O formato de projeções não cria física adicional.
+
+Campos da apresentação:
+- `version` igual a `spatialseed.stage-presentation/1`.
+- `player`: handle de uma geometria raiz com dimensões adequadas ao corpo. `game.start` usa a mesma fonte padrão do editor (Fox.glb, se presente, senão fallback original), sem novo asset. O ponto de entrada é a posição do proxy, não dos pés. O usuário pode testar clips efetivamente carregados quando parado no chão pela API nativa `character.animation.play` e voltar ao movimento. Nenhuma associação automática por nome de clip, nenhuma garantia de gesto humano sem inspeção visual.
+- `intervalMs`: inteiro 25–2000, padrão 40. A cada intervalo, no máximo um passo discreto; tempo de parede não altera dt nem acumula catch-up. Até 10000 passos por sessão; execução começa pausada.
+- `controls`: até 32 `{id,label,target,action,event?,range?}`. `target` é uma geometria raiz, exclusiva entre controles e distinta do jogador. `action`: `play`, `pause`, `toggle`, `reset`, `event`. Quando `event`, exige ID real do modelo. `range` distância máxima do centro do jogador ao centro mundial do alvo em unidades da cena (0.5–20, padrão 5). Clique/toque sem arrasto ou botão equivalente do HUD emitem o mesmo comando. A projeção do aparelho não é um colisor móvel. Não há entrada analógica contínua nem arraste de dial nesta fatia: botões +/- ajustam o estado em eventos discretos.
+- `tracks`: até 32 `{anchor,xyz,color,maxPoints?}`. `anchor` é handle raiz de referência visual; `xyz` tem 3 números finitos ou referências numéricas. Coordenadas relativas à posição e rotação do anchor, em unidades mundiais (a escala geométrica da âncora é intencionalmente ignorada pelo attachRuntimeVisual nativo). `color` #RRGGBB; 2–300 pontos por rastro; buffer reutilizado, marca da última posição; sem trilha estática. `reset` limpa a janela.
+- `indicators`: até 32 `{anchor,kind,ref,offset,size,color,scale?}`. `lamp` exige booleano, acesa/apagada; `needle` exige número, rotação em torno de Y por `ref * scale` radianos. `offset` local sem escala da âncora, `size` positivo até 2; cor hexadecimal. A projeção só muda quando o valor muda, sem mutação editorial.
+- `meters`: até 16 `{label,ref,graph?}`. Escalar numérico, booleano ou texto; gráficos exigem número, janela de 300 amostras, escalas independentes (não comparar amplitudes entre séries sem os valores numéricos). O HUD tem controle gráfico opcional; não executa código visual do autor.
+
+## Execução e inspeção
+
+Abra um projeto novo no editor, botão **Experimento 3D**, carregue exemplo ou importe um `.stage.json`, configure entrada, **Preparar SES**, examine Plano para revisão, **Confirmar e jogar**. O commit espacial é explícito, usa `program.plan.commit` e a autoridade nativa. O SES retorna handles; o host associa apenas IDs resultantes do commit. Preparação não modifica o documento. Uma falha depois do commit mantém os objetos já confirmados; sair do jogo remove apenas visuais e sessão transitória. Não carregar automaticamente outro projeto nem sobrescrever o atual.
+
+Contratos públicos `runtime command stage.prepare <pacote>`, `runtime command stage.start {}`, `runtime command stage.advance {"steps":1}`, `runtime command stage.control {"id":"power"}`, `runtime command stage.stop {}`, `runtime query stage.status {}`. O argumento de prepare é o pacote inteiro (JSON em uma linha no console). A GUI usa os mesmos comandos; `stage.advance` para execução explícita (1–100 passos por comando). `stage.control` aplica regra de alcance igualmente na GUI e na CLI; não exige render para a equação mas este adaptador exige modo jogo. A bancada e CLI headless anteriores continuam independentes.
+
+## Wilson, roteiro humano e limites
+
+O exemplo é um laboratório aberto leve, sem o cenário completo de vidro da autoria anterior. Ande até a bancada; pressione Ligar/pausar (botão físico ou HUD), veja três trajetórias nascerem e a luz ficar verde. Pressione Campo +/−, Inverter B ou Zerar B; o dial deve girar conforme B, as trajetórias futuras devem mudar e o HUD deve apresentar valores calculados. Reiniciar restaura o estado e limpa rastros; sair pelo comando nativo encerra a evolução e libera recursos, mantendo a geometria confirmada. Teste também arrastar câmera sem disparar controle; afastar-se mais de 4 m deve rejeitar ação; ponto de entrada alternativo deve mudar o spawn. Teste a pose apenas se um clip carregado for listado. Inspecione retrato e paisagem e teste a navegação/colisão. Não confundir integração física aproximada com validação quantitativa da câmara ou condensação real. O vidro foi omitido para não ocultar os rastros nesta fatia.
+
+## Evolução e publicação
+
+Validações do incremento: `tools/test_stage_p5a.mjs` (fixture, `--ses`, `--vendor` com loader real), `tools/test_stage_projection_p5a.mjs` (Three real, adaptador de âncora sem WebGL). Comparar os mesmos benchmarks antes/depois incluindo Wilson, e medir a apresentação no dispositivo separadamente. O caminho de navegador e os gestos requerem confirmação humana. Persistência de modelo+vínculos em documento, seleção de biblioteca de personagens, controles analógicos, adaptação ao hospital e progressão ainda pendentes. A publicação experimental fica condicionada à aceitação do modo jogo integrado e não é autorizada implicitamente por este patch. Sem clone, bundle ou push; use o checkout existente. O documento de capacidades e evolução é regenerado junto do código.
+
 
 ---
 
@@ -750,6 +872,16 @@ ou reproduza, pause e altere `field.B` por eventos. Os eixos x/z e o guia
 circular são apenas configuração de visualização. Para outro sistema, escolha
 os campos de sua própria entidade. A interface não executa código gráfico do
 agente e não modifica o documento do editor.
+
+## P5A — atualização de integração (prevalece sobre limitações históricas)
+
+Consulte `INTERACTIVE_STAGES.md`: pacote `.stage.json` prepara geometria e sistema
+em fluxos SES separados, mas executa o modelo no modo jogo nativo com spawn,
+controles por eventos, rastros 3D, lâmpadas, ponteiros e medidores. A interface
+chama os contratos `stage.*`, sem nova física. Persistência dos vínculos no projeto,
+entradas analógicas, seleção de biblioteca e campanha ainda não implementadas.
+O estado do personagem e a simulação permanecem independentes; o avatar padrão
+é carregado pelo caminho nativo. A validação visual no dispositivo é pendente.
 
 
 ---
@@ -1215,6 +1347,18 @@ simulador. Ela não modifica estados nem adiciona uma hierarquia de objetos.
 A integração futura ao documento 3D deve conservar a autoridade de estado e
 usar adaptadores incrementais; evitar duplicação da geometria por passo.
 
+## P5A candidato — integração de ambiente interativo
+
+Base Termux confirmada `3b6dd04d99c51e452c0b731431635a6ad14b07a5`, 36/36 gates,
+Wilson SES real (120 passos em mediana 94,65 ms no Android, sem renderer).
+Primeiro incremento P5A: `docs/authoring/INTERACTIVE_STAGES.md`. Reutiliza
+`program.plan.prepare/commit`, `DynamicSystem`, `game.start/stop` e visual
+transitório nativo; vincula estado a controles e projeções. O Wilson da bancada
+continua independente. Não alterar main, WebRTC ou publicação estável; não
+confundir teste de contrato com validação do modo jogo e gestos no navegador.
+Persistência de vínculos, hospital completo e campanhas são pendências. Regenerar
+handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.
+
 
 ---
 
@@ -1309,6 +1453,18 @@ geométricas por projeções declarativas, persistir a associação no documento
 canônico, testar hospital/diabetes e Wilson. Não criar outro grafo de cena.
 A autoria de um modelo científico mais quantitativo exige referência física,
 unidades, parâmetros e critérios de validação; manter isso fora da engine.
+
+## P5A candidato — integração de ambiente interativo
+
+Base Termux confirmada `3b6dd04d99c51e452c0b731431635a6ad14b07a5`, 36/36 gates,
+Wilson SES real (120 passos em mediana 94,65 ms no Android, sem renderer).
+Primeiro incremento P5A: `docs/authoring/INTERACTIVE_STAGES.md`. Reutiliza
+`program.plan.prepare/commit`, `DynamicSystem`, `game.start/stop` e visual
+transitório nativo; vincula estado a controles e projeções. O Wilson da bancada
+continua independente. Não alterar main, WebRTC ou publicação estável; não
+confundir teste de contrato com validação do modo jogo e gestos no navegador.
+Persistência de vínculos, hospital completo e campanhas são pendências. Regenerar
+handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.
 
 
 ---
@@ -3481,6 +3637,36 @@ system.define({version:'spatialseed.system/1',id:'wilson',timeUnit:'step',entiti
 
 ```json
 [{"steps":120}]
+```
+
+
+---
+
+## Fonte: `examples/stages/wilson-geometry.ss`
+
+```javascript
+program
+// The host supplies entry:[x,y,z] as the center of the player proxy.
+const box=(name,position,size,color,collisionMode='solid')=>spatial.create('box',{name,position,size,color,collisionMode});
+const floor=box('Laboratório · piso',[0,-.1,0],[9,.2,9],'#465563');
+box('Bancada',[0,.85,0],[3.8,.12,3.0],'#415464');
+for(const x of [-1.7,1.7])for(const z of [-1.3,1.3])box('Pé da bancada',[x,.4,z],[.13,.8,.13],'#667787');
+const disk=spatial.create('cylinder',{name:'Câmara · placa negra',position:[0,1,0],radius:1.35,height:.15,radialSegments:48,color:'#121b22'});
+spatial.create('torus',{name:'Câmara · anel inferior',position:[0,1.08,0],radius:1.35,tube:.045,radialSegments:12,tubularSegments:48,rotation:[sin(pi/4),0,0,cos(pi/4)],color:'#b57947',collisionMode:'none'});
+// Open demonstration model: do not hide the tracks under an opaque glass mesh.
+const controls=[];
+const ctl=(id,label,x,color,action,event)=>{const target=box(label,[x,1.00,1.55],[.31,.16,.27],color,'none');controls.push({id,label,target,action,...(event?{event}:{}),range:4});return target;};
+const power=ctl('power','Ligar / pausar',-1.55,'#25896a','toggle');
+ctl('less','Campo −',-.93,'#426d95','event','field.decrease');
+const dial=ctl('reverse','Inverter B',-.31,'#6e8197','event','field.reverse');
+ctl('more','Campo +',.31,'#426d95','event','field.increase');
+ctl('zero','Zerar B',.93,'#9a8353','event','field.off');
+ctl('reset','Reiniciar',1.55,'#9e6056','reset');
+const player=box('Jogador · entrada',entry,[.5,1.7,.5],'#93b5d0');
+return {version:'spatialseed.stage-presentation/1',player,intervalMs:40,controls,
+  tracks:[{anchor:disk,xyz:['alpha.x',.12,'alpha.z'],color:'#ffd17a',maxPoints:300},{anchor:disk,xyz:['electron.x',.13,'electron.z'],color:'#75c8ff',maxPoints:300},{anchor:disk,xyz:['positron.x',.14,'positron.z'],color:'#f2a6d7',maxPoints:300}],
+  indicators:[{anchor:power,kind:'lamp',ref:'$playing',offset:[0,.16,0],size:.075,color:'#5ce8a3'},{anchor:dial,kind:'needle',ref:'field.B',offset:[0,.14,0],size:.19,color:'#f7f9fc',scale:.28}],
+  meters:[{label:'Campo B (escalado)',ref:'field.B',graph:true},{label:'Velocidade² elétron',ref:'electron.speed2',graph:true},{label:'Partícula ativa',ref:'electron.active'}]};
 ```
 
 

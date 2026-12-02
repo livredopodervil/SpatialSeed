@@ -110,6 +110,10 @@ export async function startApplication(
     dispose: () =>
       application.runtime.dispose()
   });
+  if ($("stage-open")) {
+    const {bindStageInterface}=await import("./systems/stage-ui.js");
+    application.runtime.onDispose(bindStageInterface(application));
+  }
   return application;
 }
 

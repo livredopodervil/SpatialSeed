@@ -177,3 +177,15 @@ casos clínicos; a projeção planar é uma observação de histórico, não um 
 simulador. Ela não modifica estados nem adiciona uma hierarquia de objetos.
 A integração futura ao documento 3D deve conservar a autoridade de estado e
 usar adaptadores incrementais; evitar duplicação da geometria por passo.
+
+## P5A candidato — integração de ambiente interativo
+
+Base Termux confirmada `3b6dd04d99c51e452c0b731431635a6ad14b07a5`, 36/36 gates,
+Wilson SES real (120 passos em mediana 94,65 ms no Android, sem renderer).
+Primeiro incremento P5A: `docs/authoring/INTERACTIVE_STAGES.md`. Reutiliza
+`program.plan.prepare/commit`, `DynamicSystem`, `game.start/stop` e visual
+transitório nativo; vincula estado a controles e projeções. O Wilson da bancada
+continua independente. Não alterar main, WebRTC ou publicação estável; não
+confundir teste de contrato com validação do modo jogo e gestos no navegador.
+Persistência de vínculos, hospital completo e campanhas são pendências. Regenerar
+handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.

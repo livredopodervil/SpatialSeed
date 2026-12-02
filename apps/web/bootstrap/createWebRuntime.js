@@ -1,3 +1,4 @@
+import {createStageRuntime} from "../systems/stage-runtime.js";
 import {createPeerProjection} from "./peer-presence-p4b.mjs";
 import {installDomains182} from "./native-s186.mjs?v=190";
 import {createRegionalPilot179} from "./regional-pilot-s179.mjs";
@@ -32,7 +33,7 @@ import {
   REGION_BOX_REDUCER_CONTRIBUTION_ID,
   regionBoxModule
 } from "../../../packages/region-box/src/index.js?build=20260819-0054na";
-import { ThreeRegionRenderer, readScatterTimeS2, createSurfaceScatterS1, attachStaticVisual } from "../../../packages/renderer-three/src/index.js?build=20260818-0054my&revision=20260820-0054nd2";
+import { ThreeRegionRenderer, readScatterTimeS2, createSurfaceScatterS1, attachStaticVisual, createStageVisual } from "../../../packages/renderer-three/src/index.js?build=20260818-0054my&revision=20260820-0054nd2";
 import { OutlineRenderer } from "../../../packages/renderer-outline/src/OutlineRenderer.js?build=20260808-0053f";
 import {
   createVirtualResourceTree,
@@ -2669,6 +2670,15 @@ export async function createWebRuntime({
     const baseVersion=sandbox.revision;
     return programSession.run({runId:`program-context-${crypto.randomUUID()}`,baseVersion,seed,source,mode:"program",snapshot:context===null?null:{scene:sceneContext.inspect(context)}});
   },{category:"procedures",mutates:false,asynchronous:true});
+  const stageRuntime=createStageRuntime({commands,sandbox,gameRuntime,
+    createVisual: presentation=>createStageVisual(renderer,presentation),
+    validateGeometry: plan=>spatialPlanCommitService.validate(plan),
+    onChange: status=>runtime.emit("stage.changed",status)});
+  commands.register("stage.prepare",args=>stageRuntime.prepare(args),{category:"game",mutates:false,asynchronous:true})
+    .register("stage.start",()=>stageRuntime.start(),{category:"game",mutates:true,asynchronous:true})
+    .register("stage.advance",({steps=1}={})=>stageRuntime.advance(steps),{category:"game",mutates:false,asynchronous:true})
+    .register("stage.control",({id}={})=>stageRuntime.control(id),{category:"game",mutates:false,asynchronous:true})
+    .register("stage.stop",()=>stageRuntime.stop(),{category:"game",mutates:false,asynchronous:true});
   const procedureCatalog = new ProcedureCatalog({
     storage: new BrowserProcedureCatalogStore()
   });
@@ -2934,6 +2944,7 @@ export async function createWebRuntime({
   scatterTimeChangedS2=()=>{surfaceScatterS1.tick(true);renderer.invalidateRender("surface-scatter-domain-change");};
   commands.register(SCATTER_PLAN_COMMAND,args=>surfaceScatterS1.set(args),{category:"appearance",mutates:true,procedure:true});
   const queries = new RuntimeQueryRegistry();
+  queries.register("stage.status",()=>stageRuntime.status());
   const sceneContext = new SceneContextQuery({sandbox,appearanceRuntime,selection:()=>editor.selection.snapshot()});
   queries.register("appearance.maps.m4.inspect",args=>materialMapBatch.inspect(args));
   queries.register("scene.context.inspect",args=>sceneContext.inspect(args));
@@ -3601,6 +3612,7 @@ export async function createWebRuntime({
   });
   runtime.onDispose(() => procedureCatalogEditor.dispose());
   runtime.onDispose(() => procedureCatalogUiPanel.dispose());
+  runtime.onDispose(() => stageRuntime.dispose());
   runtime.onDispose(() => programSession.dispose());
   runtime.onDispose(() => experimentProgramSession.dispose());
   runtime.onDispose(() => cameraController.dispose());
