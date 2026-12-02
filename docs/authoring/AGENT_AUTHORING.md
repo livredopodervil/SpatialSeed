@@ -7,7 +7,10 @@ Entrada esperada: objetivo narrativo, áreas, dimensões, orientação, mobiliá
 O agente não deve alegar execução ou validação que não ocorreu. Separe fonte gerada de fonte validada em SES, commit aceito e validação visual. Não atribua funções de jogo a tags semânticas. Personagens, portais, objetivos, eventos e stages só podem ser emitidos como programa quando o catálogo da versão registrar os respectivos contratos; até então, descreva-os como intenção não executável. Ao receber erro, use texto exato, build e revisão para corrigir de forma incremental. O usuário controla a confirmação do plano e a publicação.
 
 Para autoria abstrata P4C, consulte `DYNAMIC_SYSTEMS.md` e `LANGUAGE_API.json`.
-Use `system.define` somente no CLI headless dedicado. Produza um modelo .ss e
+Use `system.define` no CLI headless ou na bancada visual Sistemas; não no console espacial. Produza um modelo .ss e
 um roteiro JSON de eventos/passos; declare referências, invariantes, resultados
 esperados e casos de erro. Não atribua execução à mera geração do plano. Um
 `kind:"character"` indica personagem abstrato, não cria avatar ou corpo físico.
+
+## P4C — bancada visual e documento único
+No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.

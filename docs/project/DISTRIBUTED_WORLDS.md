@@ -166,3 +166,6 @@ sem fundir responsabilidades legítimas. O contrato headless `spatialseed.system
 reutiliza DataObjects, a classe de sessão comum, o runtime temporal, interações e
 o grafo incremental; o Gamebras Diabetes é caso de referência longitudinal.
 Ver `../authoring/DYNAMIC_SYSTEMS.md`. Sem integração gráfica implícita.
+
+## Convergência P4C: apresentação
+A bancada `apps/web/systems/` é uma projeção da sessão dinâmica existente. Preparação SES e revisão explícita continuam obrigatórias; nenhuma regra de diabetes no núcleo. A integração 3D e persistência no projeto são marcos seguintes.

@@ -187,9 +187,9 @@
   ],
   "headlessSystem": {
     "contract": "spatialseed.system/1",
-    "status": "implemented-experimental-cli",
+    "status": "implemented-experimental-cli-and-visual-lab",
     "capability": "system.define",
-    "availableIn": "tools/system_cli.mjs prepare; not editor program session",
+    "availableIn": "tools/system_cli.mjs prepare; apps/web/systems/ (Worker SES); not spatial editor console",
     "prepare": "node tools/system_cli.mjs prepare source.ss plan.json [context.json]",
     "execute": "node tools/system_cli.mjs run plan.json scenario.json",
     "modelFields": [
@@ -257,7 +257,16 @@
       "session resume",
       "stage progression",
       "continuous integrator",
-      "GUI/3D/clinical PBL interface"
+      "3D/clinical PBL-specific interface"
     ]
+  },
+  "visualLab": {
+    "entry": "apps/web/systems/",
+    "editorButton": "Sistemas",
+    "documentationExport": "Exportar capacidades",
+    "reviewRequired": true,
+    "snapshotIndependentOf3D": true,
+    "maxStepsPerCommand": 1000,
+    "maxStepsPerSession": 10000
   }
 }

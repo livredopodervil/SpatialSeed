@@ -2,7 +2,7 @@
 
 ## Contrato e execução
 
-`system.define(model)` é capability do CLI dedicado, não do editor atual. Emite
+`system.define(model)` é capability do CLI dedicado e da bancada visual separada, não do console espacial. Emite
 um plano com uma única intenção `system.define`; não executa o sistema no SES.
 O SES é executado em subprocesso limitado por timeout (10 s) e heap V8 de 128 MiB; o host recebe
 somente dados clonáveis. O CLI não fornece rede, filesystem, DOM ou geometry à
@@ -98,7 +98,7 @@ clínica humana independente antes de uso educacional real.
 
 ## Limites e continuidade
 
-Integração de `system.define` ao console/editor e persistência do modelo no
+Integração de `system.define` ao console espacial e persistência do modelo no
 projeto, associação de entidades abstratas a ocorrências geométricas, portas,
 portais, ocupação, projeções 2D/3D, prontuário e facilitadora, execução conjunta
 dos oito pacientes no relógio compartilhado, campanha e progressão ainda não
@@ -106,3 +106,6 @@ implementados. O complexo hospitalar deve permanecer caso de aceitação de
 integração. Não criar outro motor de jogo ou subsistema clínico especializado.
 Benchmark antes/depois deve usar a mesma carga existente; o sistema novo recebe
 baseline próprio (sem atribuir speedup a uma API que antes não existia).
+
+## P4C — bancada visual e documento único
+No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.

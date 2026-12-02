@@ -63,3 +63,7 @@ população, fila e oito modelos clínicos originais Gamebras. Consulte
 `docs/authoring/DYNAMIC_SYSTEMS.md`. Integração gráfica e persistência no
 projeto pendentes; não promover a versão pública ou alterar WebRTC. Aplique no
 mesmo checkout, compare benchmarks, não crie clone ou bundle intermediário.
+
+## P4C — sistemas dinâmicos e bancada visual
+Checkpoint Termux confirmado: `8f2d6354cecf46cebb0ef035e23d80ea616d5dcd`, branch `experiment/distributed-worlds-p4b3`, 37/37 gates, 11 trajetórias/81 comparações com SES real. Benchmark ARM64: lote 32 campos 1,755396 → 0,054240 ms; consulta 200 objetos 7,132899 → 7,157934 ms; WorldDelta 10000 729,809010 → 748,434427 ms; 10000 operadores ativos 147,643750 → 140,403959 ms. Baseline 11 rotas: preparação 191,55 ms; execução 177,11 ms; RSS final 193634304 bytes, não pico.
+Bancada visual candidata: botão Sistemas no editor, Worker SES e DynamicSystem compartilhados; exportação Markdown consolidada. Sem persistência conjunta no projeto, sem geometria associada ao personagem e sem stage completo. Validação humana pendente. Nenhuma publicação. Para continuidade, consultar também AGENTS.md e os contratos de autoria.

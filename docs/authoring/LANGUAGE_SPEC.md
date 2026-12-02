@@ -31,7 +31,7 @@ Referências de detalhe: `../project/MANUAL_PROCEDIMENTOS_P2.md`, `../project/PR
 
 ## Sistemas dinâmicos experimentais — P4C (CLI headless)
 
-A extensão `system.define` está disponível exclusivamente no CLI dedicado
+A extensão `system.define` está disponível na bancada visual e no CLI dedicado
 `tools/system_cli.mjs`, mediante capability explícita, no mesmo WorkerKernel e
 SES. Ela emite uma intenção portátil revisável; a definição não executa o modelo
 nem concede acesso ao host. A execução do plano utiliza `DynamicSystem`,
@@ -43,3 +43,6 @@ prefixo `program` permanecem. Não misturar planos espaciais com `system.define`
 a integração com o documento/editor, personagem geométrico, estágio e projeções
 é uma etapa posterior. A versão/build web permanece P4B3; a disponibilidade do
 CLI é identificada pelo contrato e pelo commit P4C local.
+
+## P4C — bancada visual e documento único
+No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.

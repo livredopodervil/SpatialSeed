@@ -31,7 +31,7 @@ def collect_files() -> list[str]:
                 continue
             if (
                 path.is_file()
-                and path.suffix in ALLOWED_SUFFIXES
+                and (path.suffix in ALLOWED_SUFFIXES or path == ROOT / "apps/web/systems/agent-handbook.md")
                 and path not in EXCLUDED
             ):
                 files.add(path.relative_to(ROOT).as_posix())

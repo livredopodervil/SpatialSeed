@@ -14,3 +14,6 @@ Não tratar mobiliário `solid` como corpo dinâmico; papéis/tags são dados, n
 Para sistemas dinâmicos sem gráficos, o fluxo distinto (mesma linguagem SES) é
 `system_cli.mjs prepare` → revisão do plano JSON → `system_cli.mjs run`.
 Leia `DYNAMIC_SYSTEMS.md` e execute os exemplos em `examples/systems`.
+
+## P4C — bancada visual e documento único
+No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.
