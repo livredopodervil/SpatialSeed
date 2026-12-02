@@ -109,3 +109,39 @@ baseline próprio (sem atribuir speedup a uma API que antes não existia).
 
 ## P4C — bancada visual e documento único
 No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.
+
+## Projeções dinâmicas e experimento de Wilson (P4C)
+
+O exemplo `examples/systems/wilson.ss` descreve três partículas abstratas em um
+campo magnético uniforme, no plano x-z. `system.define` permanece inalterado.
+Cada passo usa uma rotação Cayley/Boris do vetor velocidade; a posição avança
+pela média da velocidade anterior e da rotacionada, com perda fenomenológica
+por fator multiplicativo. A trajetória para ao sair do círculo ou ao cair
+abaixo do limiar de velocidade. A razão carga/massa relativa diferencia alfa,
+elétron e pósitron; o campo é uma entidade independente. As unidades são
+escaladas, dt=0,025 por passo, e não representam medidas calibradas.
+O exemplo não modela produção estocástica, decaimento nuclear, interação
+microscópica, supersaturação, condensação, difusão de gotículas, relatividade,
+nem o detector real. Os rastros são histórico de posições calculadas.
+
+No botão Sistemas, escolha Câmara de Wilson — dinâmica, prepare/revise e inicie.
+Reproduza ou avance em passos; pause antes de emitir `field.increase`,
+`field.decrease`, `field.reverse`, `field.off` ou `field.reset`. `field.reset`
+redefine apenas o campo; Reiniciar sessão restaura todas as condições iniciais.
+Contexto JSON opcional `{ "B": 0, "loss": false }` (campo entre -8 e 8,
+sem amortecimento). O roteiro padrão avança 120 passos. A reprodução é apenas
+um controle visual (passos explícitos), não usa o tempo de parede como física.
+
+A projeção XY da bancada é genérica: selecione dois nomes de campos numéricos
+na mesma entidade (inclusive derivadas). A escala é isotrópica, automática ou
+centrada em zero com semiextensão manual; guia circular opcional é visual,
+não limite físico. Até 32 trajetórias, 300 amostras e 512 campos registrados;
+os traços mostram a janela recente. O exemplo tem preset x/z e semiextensão
+1,35. Outros sistemas podem usar a projeção sem adotar física de partículas.
+Não existe ainda vínculo automático entre essas posições e geometrias 3D do
+projeto: o cenário estático do laboratório é um documento independente.
+
+Teste: `node tools/test_wilson_dynamic.mjs --ses`; verifica conservação de
+norma sem perda, rotação analítica discreta, sinais opostos, reversão do campo,
+linha reta sem campo, dissipação e permanência dentro do círculo. Não é uma
+validação experimental quantitativa da câmara física.

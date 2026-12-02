@@ -164,3 +164,9 @@ avatares físicos ou o CLI headless com integração ao editor.
 
 ## Bancada e documento de autoria
 A cada alteração de capacidade, atualizar os contratos e executar `python tools/generate_authoring_handbook.py` e `--check`. Manter o documento único autocontido, distinguir API implementada, validada e planejada, preservar histórico e não incluir dados privados. Reutilizar o Worker SES e DynamicSystem; UI é projeção, não autoridade. Testar visualmente em retrato e paisagem; benchmarks antes/depois no mesmo checkout. Mudança de escopo substancial requer aprovação explícita.
+
+- P4C projeções: manter exemplos científicos no nível de autoria (`wilson.ss`),
+  sem regras específicas no motor. A projeção de estado é observação, não fonte
+  de verdade. Preservar os testes de física simplificada e clínicas, medir
+  antes/depois, documentar limites e regenerar o handbook. Não declarar
+  integração 3D ou validação quantitativa sem testes próprios.

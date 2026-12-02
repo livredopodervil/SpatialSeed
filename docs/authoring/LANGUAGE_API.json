@@ -244,7 +244,8 @@
     "examples": [
       "examples/systems/population.ss",
       "examples/systems/queue.ss",
-      "examples/systems/diabetes-pbl.ss"
+      "examples/systems/diabetes-pbl.ss",
+      "examples/systems/wilson.ss"
     ],
     "validation": [
       "tools/test_p4c_dynamic.mjs --ses",
@@ -267,6 +268,15 @@
     "reviewRequired": true,
     "snapshotIndependentOf3D": true,
     "maxStepsPerCommand": 1000,
-    "maxStepsPerSession": 10000
+    "maxStepsPerSession": 10000,
+    "projection": {
+      "type": "paired-numeric-fields",
+      "maxEntities": 32,
+      "maxSamples": 300,
+      "maxFields": 512,
+      "circleGuideOptional": true,
+      "updatesState": false
+    },
+    "playPause": true
   }
 }

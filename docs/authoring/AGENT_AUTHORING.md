@@ -14,3 +14,10 @@ esperados e casos de erro. Não atribua execução à mera geração do plano. U
 
 ## P4C — bancada visual e documento único
 No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.
+
+Para experimentos físicos, prefira estados, derivadas e operadores declarativos
+com unidades explícitas, testes de invariantes e condições de término. O
+exemplo `wilson.ss` mostra o plano x-z na bancada e não requer 3D. Não confunda
+histórico de posição com simulação de condensação, nem declare calibração
+experimental. Use o mesmo contrato para outros sistemas; não invente novos
+comandos de renderização ou vínculos ao documento 3D.

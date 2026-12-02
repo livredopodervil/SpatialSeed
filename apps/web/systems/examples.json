@@ -79,5 +79,17 @@
         "steps": 1
       }
     ]
+  },
+  "wilson": {
+    "source": "program\n// Demonstration of charged-particle motion in a uniform transverse field.\n// Scaled dimensionless quantities, not an apparatus design or calibrated detector.\nconst get = k => ['get', k];\nconst add = (a,b) => ['add',a,b], sub = (a,b) => ['sub',a,b];\nconst mul = (a,b) => ['mul',a,b], div = (a,b) => ['div',a,b];\nconst sq = a => mul(a,a);\nconst dt = 0.025, radius = 1.35;\nconst B = typeof snapshot?.B === 'number' ? snapshot.B : 2;\nif (!(B >= -8 && B <= 8)) throw Error('B fora de [-8,8]');\nconst loss = snapshot?.loss !== false;\nconst entities = [{id:'field',name:'Campo (unidades escaladas)',state:{B,dt,radius}}];\nconst derived = [], operators = [], relations = [];\nconst particles = [\n  {id:'alpha',name:'Alfa (+2e)',x:-1.08,z:-0.28,vx:0.85,vz:0.10,qm:2/7344,damping:0.965},\n  {id:'electron',name:'Elétron (-e)',x:-0.55,z:0.16,vx:0.90,vz:0.0,qm:-1,damping:0.997},\n  {id:'positron',name:'Pósitron (+e)',x:0.15,z:-0.45,vx:0.85,vz:0.0,qm:1,damping:0.987}\n];\nfor (const p of particles) {\n  const {id,name,x,z,vx,vz,qm,damping}=p;\n  entities.push({id,name,state:{x,z,vx,vz,qm,damping:loss?damping:1,active:true}});\n  relations.push({from:id,to:'field',type:'in-field'});\n  const d=(field,expr)=>derived.push({entity:id,field,expr});\n  // Cayley/Boris rotation in the x-z plane for B along +y.\n  d('k',mul(0.5,mul(get('field.dt'),mul(get('qm'),get('field.B')))));\n  d('c',div(sub(1,sq(get('k'))),add(1,sq(get('k')))));\n  d('s',div(mul(2,get('k')),add(1,sq(get('k')))));\n  d('ux',sub(mul(get('c'),get('vx')),mul(get('s'),get('vz'))));\n  d('uz',add(mul(get('s'),get('vx')),mul(get('c'),get('vz'))));\n  d('nextX',add(get('x'),mul(mul(0.5,get('field.dt')),add(get('vx'),get('ux')))));\n  d('nextZ',add(get('z'),mul(mul(0.5,get('field.dt')),add(get('vz'),get('uz')))));\n  d('speed2',add(sq(get('vx')),sq(get('vz'))));\n  d('insideNext',['lte',add(sq(get('nextX')),sq(get('nextZ'))),sq(get('field.radius'))]);\n  operators.push({id:`move-${id}`,entity:id,when:get('active'),set:{\n    x:['if',get('insideNext'),get('nextX'),get('x')],\n    z:['if',get('insideNext'),get('nextZ'),get('z')],\n    vx:mul(get('ux'),get('damping')),vz:mul(get('uz'),get('damping')),\n    active:['and',get('insideNext'),['gte',mul(get('speed2'),sq(get('damping'))),0.0025]]\n  }});\n}\nconst event=(id,expr)=>({id,entity:'field',rules:[{set:{B:expr}}]});\nsystem.define({version:'spatialseed.system/1',id:'wilson',timeUnit:'step',entities,relations,derived,operators,events:[\n  event('field.increase',['min',8,add(get('B'),0.5)]),\n  event('field.decrease',['max',-8,sub(get('B'),0.5)]),\n  event('field.reverse',mul(-1,get('B'))),event('field.off',0),event('field.reset',2)\n]});\n",
+    "scenario": [
+      {
+        "steps": 120
+      }
+    ],
+    "view": {
+      "extent": 1.35,
+      "circle": true
+    }
   }
 }

@@ -67,3 +67,23 @@ mesmo checkout, compare benchmarks, não crie clone ou bundle intermediário.
 ## P4C — sistemas dinâmicos e bancada visual
 Checkpoint Termux confirmado: `8f2d6354cecf46cebb0ef035e23d80ea616d5dcd`, branch `experiment/distributed-worlds-p4b3`, 37/37 gates, 11 trajetórias/81 comparações com SES real. Benchmark ARM64: lote 32 campos 1,755396 → 0,054240 ms; consulta 200 objetos 7,132899 → 7,157934 ms; WorldDelta 10000 729,809010 → 748,434427 ms; 10000 operadores ativos 147,643750 → 140,403959 ms. Baseline 11 rotas: preparação 191,55 ms; execução 177,11 ms; RSS final 193634304 bytes, não pico.
 Bancada visual candidata: botão Sistemas no editor, Worker SES e DynamicSystem compartilhados; exportação Markdown consolidada. Sem persistência conjunta no projeto, sem geometria associada ao personagem e sem stage completo. Validação humana pendente. Nenhuma publicação. Para continuidade, consultar também AGENTS.md e os contratos de autoria.
+
+## P4C — projeções dinâmicas e Wilson
+
+Base confirmada em relatório Termux: `1878f40a80b6101bee0f5489fa8ca7a5bb23805d`,
+32/32 gates, branch experimental existente, árvore limpa. Bancada anterior:
+preparação clínica 177,78 → 176,06 ms; execução 172,35 → 173,21 ms; lote de
+32 campos 0,053948 → 0,050927 ms. O usuário confirmou renderização da câmara
+estática de autoria externa, não seus testes de contenção/persistência.
+PWA local falhou ao abrir sem servidor e voltou a funcionar com servidor;
+não houve diagnóstico de causa nem teste offline completo. Usar nova porta
+8939 para prévia, sem limpar caches ou dados do usuário. Não publicar.
+
+Incremento candidato: `examples/systems/wilson.ss`, projeção genérica de
+histórico e controle de reprodução/pausa na bancada. Nenhuma mudança no núcleo
+matemático ou no contrato system.define. Testar com SES real e verificar no
+navegador. Próxima convergência: vincular propriedades evolutivas a ocorrências
+geométricas por projeções declarativas, persistir a associação no documento
+canônico, testar hospital/diabetes e Wilson. Não criar outro grafo de cena.
+A autoria de um modelo científico mais quantitativo exige referência física,
+unidades, parâmetros e critérios de validação; manter isso fora da engine.

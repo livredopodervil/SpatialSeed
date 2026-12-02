@@ -1,6 +1,6 @@
 # SpatialSeed — capacidades, autoria e continuidade (P4C experimental)
 
-Documento único gerado de fontes versionadas. Base confirmada no Termux: `8f2d6354cecf46cebb0ef035e23d80ea616d5dcd`; camada visual P4C candidata. Build web legado: 20261202-p4b3-authoring-r1. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. Geometria e sistemas são dois fluxos separados; ainda não há stage integrado, avatar vinculável, portal funcional ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
+Documento único gerado de fontes versionadas. Base confirmada no Termux: `1878f40a80b6101bee0f5489fa8ca7a5bb23805d`; projeções dinâmicas P4C candidatas. Build web legado: 20261202-p4b3-authoring-r1. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. Geometria e sistemas são dois fluxos separados; ainda não há stage integrado, avatar vinculável, portal funcional ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
 
 ## Como usar este documento
 - Geometria: console do editor, `program`, `plan status`, `plan commit` explícito.
@@ -180,6 +180,12 @@ avatares físicos ou o CLI headless com integração ao editor.
 ## Bancada e documento de autoria
 A cada alteração de capacidade, atualizar os contratos e executar `python tools/generate_authoring_handbook.py` e `--check`. Manter o documento único autocontido, distinguir API implementada, validada e planejada, preservar histórico e não incluir dados privados. Reutilizar o Worker SES e DynamicSystem; UI é projeção, não autoridade. Testar visualmente em retrato e paisagem; benchmarks antes/depois no mesmo checkout. Mudança de escopo substancial requer aprovação explícita.
 
+- P4C projeções: manter exemplos científicos no nível de autoria (`wilson.ss`),
+  sem regras específicas no motor. A projeção de estado é observação, não fonte
+  de verdade. Preservar os testes de física simplificada e clínicas, medir
+  antes/depois, documentar limites e regenerar o handbook. Não declarar
+  integração 3D ou validação quantitativa sem testes próprios.
+
 
 ---
 
@@ -201,6 +207,13 @@ esperados e casos de erro. Não atribua execução à mera geração do plano. U
 
 ## P4C — bancada visual e documento único
 No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.
+
+Para experimentos físicos, prefira estados, derivadas e operadores declarativos
+com unidades explícitas, testes de invariantes e condições de término. O
+exemplo `wilson.ss` mostra o plano x-z na bancada e não requer 3D. Não confunda
+histórico de posição com simulação de condensação, nem declare calibração
+experimental. Use o mesmo contrato para outros sistemas; não invente novos
+comandos de renderização ou vínculos ao documento 3D.
 
 
 ---
@@ -255,6 +268,13 @@ CLI é identificada pelo contrato e pelo commit P4C local.
 
 ## P4C — bancada visual e documento único
 No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.
+
+### Observação planar de sistemas dinâmicos
+A bancada visual projeta dois campos numéricos da mesma entidade em eixos
+ortogonais, com histórico limitado; não é uma instrução adicional de autoria
+nem vinculação a uma geometria. Exemplo `examples/systems/wilson.ss` usa a
+API `system.define` já existente. Consulte `DYNAMIC_SYSTEMS.md` para equações,
+controle do campo, limites e testes. A simulação pode rodar sem gráfico.
 
 
 ---
@@ -508,7 +528,8 @@ No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um 
     "examples": [
       "examples/systems/population.ss",
       "examples/systems/queue.ss",
-      "examples/systems/diabetes-pbl.ss"
+      "examples/systems/diabetes-pbl.ss",
+      "examples/systems/wilson.ss"
     ],
     "validation": [
       "tools/test_p4c_dynamic.mjs --ses",
@@ -531,7 +552,16 @@ No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um 
     "reviewRequired": true,
     "snapshotIndependentOf3D": true,
     "maxStepsPerCommand": 1000,
-    "maxStepsPerSession": 10000
+    "maxStepsPerSession": 10000,
+    "projection": {
+      "type": "paired-numeric-fields",
+      "maxEntities": 32,
+      "maxSamples": 300,
+      "maxFields": 512,
+      "circleGuideOptional": true,
+      "updatesState": false
+    },
+    "playPause": true
   }
 }
 ```
@@ -653,6 +683,42 @@ baseline próprio (sem atribuir speedup a uma API que antes não existia).
 ## P4C — bancada visual e documento único
 No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.
 
+## Projeções dinâmicas e experimento de Wilson (P4C)
+
+O exemplo `examples/systems/wilson.ss` descreve três partículas abstratas em um
+campo magnético uniforme, no plano x-z. `system.define` permanece inalterado.
+Cada passo usa uma rotação Cayley/Boris do vetor velocidade; a posição avança
+pela média da velocidade anterior e da rotacionada, com perda fenomenológica
+por fator multiplicativo. A trajetória para ao sair do círculo ou ao cair
+abaixo do limiar de velocidade. A razão carga/massa relativa diferencia alfa,
+elétron e pósitron; o campo é uma entidade independente. As unidades são
+escaladas, dt=0,025 por passo, e não representam medidas calibradas.
+O exemplo não modela produção estocástica, decaimento nuclear, interação
+microscópica, supersaturação, condensação, difusão de gotículas, relatividade,
+nem o detector real. Os rastros são histórico de posições calculadas.
+
+No botão Sistemas, escolha Câmara de Wilson — dinâmica, prepare/revise e inicie.
+Reproduza ou avance em passos; pause antes de emitir `field.increase`,
+`field.decrease`, `field.reverse`, `field.off` ou `field.reset`. `field.reset`
+redefine apenas o campo; Reiniciar sessão restaura todas as condições iniciais.
+Contexto JSON opcional `{ "B": 0, "loss": false }` (campo entre -8 e 8,
+sem amortecimento). O roteiro padrão avança 120 passos. A reprodução é apenas
+um controle visual (passos explícitos), não usa o tempo de parede como física.
+
+A projeção XY da bancada é genérica: selecione dois nomes de campos numéricos
+na mesma entidade (inclusive derivadas). A escala é isotrópica, automática ou
+centrada em zero com semiextensão manual; guia circular opcional é visual,
+não limite físico. Até 32 trajetórias, 300 amostras e 512 campos registrados;
+os traços mostram a janela recente. O exemplo tem preset x/z e semiextensão
+1,35. Outros sistemas podem usar a projeção sem adotar física de partículas.
+Não existe ainda vínculo automático entre essas posições e geometrias 3D do
+projeto: o cenário estático do laboratório é um documento independente.
+
+Teste: `node tools/test_wilson_dynamic.mjs --ses`; verifica conservação de
+norma sem perda, rotação analítica discreta, sinais opostos, reversão do campo,
+linha reta sem campo, dissipação e permanência dentro do círculo. Não é uma
+validação experimental quantitativa da câmara física.
+
 
 ---
 
@@ -677,6 +743,13 @@ Leia `DYNAMIC_SYSTEMS.md` e execute os exemplos em `examples/systems`.
 
 ## P4C — bancada visual e documento único
 No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.
+
+A bancada agora oferece reprodução/pausa e projeção de dois campos numéricos.
+Para o exemplo Wilson, selecione-o, prepare/revise/inicie, execute o roteiro
+ou reproduza, pause e altere `field.B` por eventos. Os eixos x/z e o guia
+circular são apenas configuração de visualização. Para outro sistema, escolha
+os campos de sua própria entidade. A interface não executa código gráfico do
+agente e não modifica o documento do editor.
 
 
 ---
@@ -1134,6 +1207,14 @@ Ver `../authoring/DYNAMIC_SYSTEMS.md`. Sem integração gráfica implícita.
 ## Convergência P4C: apresentação
 A bancada `apps/web/systems/` é uma projeção da sessão dinâmica existente. Preparação SES e revisão explícita continuam obrigatórias; nenhuma regra de diabetes no núcleo. A integração 3D e persistência no projeto são marcos seguintes.
 
+### Projeções de sistemas dinâmicos (P4C)
+
+O exemplo Wilson demonstra a mesma evolução abstrata usada por populações e
+casos clínicos; a projeção planar é uma observação de histórico, não um novo
+simulador. Ela não modifica estados nem adiciona uma hierarquia de objetos.
+A integração futura ao documento 3D deve conservar a autoridade de estado e
+usar adaptadores incrementais; evitar duplicação da geometria por passo.
+
 
 ---
 
@@ -1208,6 +1289,26 @@ mesmo checkout, compare benchmarks, não crie clone ou bundle intermediário.
 ## P4C — sistemas dinâmicos e bancada visual
 Checkpoint Termux confirmado: `8f2d6354cecf46cebb0ef035e23d80ea616d5dcd`, branch `experiment/distributed-worlds-p4b3`, 37/37 gates, 11 trajetórias/81 comparações com SES real. Benchmark ARM64: lote 32 campos 1,755396 → 0,054240 ms; consulta 200 objetos 7,132899 → 7,157934 ms; WorldDelta 10000 729,809010 → 748,434427 ms; 10000 operadores ativos 147,643750 → 140,403959 ms. Baseline 11 rotas: preparação 191,55 ms; execução 177,11 ms; RSS final 193634304 bytes, não pico.
 Bancada visual candidata: botão Sistemas no editor, Worker SES e DynamicSystem compartilhados; exportação Markdown consolidada. Sem persistência conjunta no projeto, sem geometria associada ao personagem e sem stage completo. Validação humana pendente. Nenhuma publicação. Para continuidade, consultar também AGENTS.md e os contratos de autoria.
+
+## P4C — projeções dinâmicas e Wilson
+
+Base confirmada em relatório Termux: `1878f40a80b6101bee0f5489fa8ca7a5bb23805d`,
+32/32 gates, branch experimental existente, árvore limpa. Bancada anterior:
+preparação clínica 177,78 → 176,06 ms; execução 172,35 → 173,21 ms; lote de
+32 campos 0,053948 → 0,050927 ms. O usuário confirmou renderização da câmara
+estática de autoria externa, não seus testes de contenção/persistência.
+PWA local falhou ao abrir sem servidor e voltou a funcionar com servidor;
+não houve diagnóstico de causa nem teste offline completo. Usar nova porta
+8939 para prévia, sem limpar caches ou dados do usuário. Não publicar.
+
+Incremento candidato: `examples/systems/wilson.ss`, projeção genérica de
+histórico e controle de reprodução/pausa na bancada. Nenhuma mudança no núcleo
+matemático ou no contrato system.define. Testar com SES real e verificar no
+navegador. Próxima convergência: vincular propriedades evolutivas a ocorrências
+geométricas por projeções declarativas, persistir a associação no documento
+canônico, testar hospital/diabetes e Wilson. Não criar outro grafo de cena.
+A autoria de um modelo científico mais quantitativo exige referência física,
+unidades, parâmetros e critérios de validação; manter isso fora da engine.
 
 
 ---
@@ -3317,6 +3418,69 @@ system.define({version:"spatialseed.system/1",id:"diabetes-"+c.id,timeUnit:"minu
     "steps": 1
   }
 ]
+```
+
+
+---
+
+## Fonte: `examples/systems/wilson.ss`
+
+```javascript
+program
+// Demonstration of charged-particle motion in a uniform transverse field.
+// Scaled dimensionless quantities, not an apparatus design or calibrated detector.
+const get = k => ['get', k];
+const add = (a,b) => ['add',a,b], sub = (a,b) => ['sub',a,b];
+const mul = (a,b) => ['mul',a,b], div = (a,b) => ['div',a,b];
+const sq = a => mul(a,a);
+const dt = 0.025, radius = 1.35;
+const B = typeof snapshot?.B === 'number' ? snapshot.B : 2;
+if (!(B >= -8 && B <= 8)) throw Error('B fora de [-8,8]');
+const loss = snapshot?.loss !== false;
+const entities = [{id:'field',name:'Campo (unidades escaladas)',state:{B,dt,radius}}];
+const derived = [], operators = [], relations = [];
+const particles = [
+  {id:'alpha',name:'Alfa (+2e)',x:-1.08,z:-0.28,vx:0.85,vz:0.10,qm:2/7344,damping:0.965},
+  {id:'electron',name:'Elétron (-e)',x:-0.55,z:0.16,vx:0.90,vz:0.0,qm:-1,damping:0.997},
+  {id:'positron',name:'Pósitron (+e)',x:0.15,z:-0.45,vx:0.85,vz:0.0,qm:1,damping:0.987}
+];
+for (const p of particles) {
+  const {id,name,x,z,vx,vz,qm,damping}=p;
+  entities.push({id,name,state:{x,z,vx,vz,qm,damping:loss?damping:1,active:true}});
+  relations.push({from:id,to:'field',type:'in-field'});
+  const d=(field,expr)=>derived.push({entity:id,field,expr});
+  // Cayley/Boris rotation in the x-z plane for B along +y.
+  d('k',mul(0.5,mul(get('field.dt'),mul(get('qm'),get('field.B')))));
+  d('c',div(sub(1,sq(get('k'))),add(1,sq(get('k')))));
+  d('s',div(mul(2,get('k')),add(1,sq(get('k')))));
+  d('ux',sub(mul(get('c'),get('vx')),mul(get('s'),get('vz'))));
+  d('uz',add(mul(get('s'),get('vx')),mul(get('c'),get('vz'))));
+  d('nextX',add(get('x'),mul(mul(0.5,get('field.dt')),add(get('vx'),get('ux')))));
+  d('nextZ',add(get('z'),mul(mul(0.5,get('field.dt')),add(get('vz'),get('uz')))));
+  d('speed2',add(sq(get('vx')),sq(get('vz'))));
+  d('insideNext',['lte',add(sq(get('nextX')),sq(get('nextZ'))),sq(get('field.radius'))]);
+  operators.push({id:`move-${id}`,entity:id,when:get('active'),set:{
+    x:['if',get('insideNext'),get('nextX'),get('x')],
+    z:['if',get('insideNext'),get('nextZ'),get('z')],
+    vx:mul(get('ux'),get('damping')),vz:mul(get('uz'),get('damping')),
+    active:['and',get('insideNext'),['gte',mul(get('speed2'),sq(get('damping'))),0.0025]]
+  }});
+}
+const event=(id,expr)=>({id,entity:'field',rules:[{set:{B:expr}}]});
+system.define({version:'spatialseed.system/1',id:'wilson',timeUnit:'step',entities,relations,derived,operators,events:[
+  event('field.increase',['min',8,add(get('B'),0.5)]),
+  event('field.decrease',['max',-8,sub(get('B'),0.5)]),
+  event('field.reverse',mul(-1,get('B'))),event('field.off',0),event('field.reset',2)
+]});
+```
+
+
+---
+
+## Fonte: `examples/systems/wilson-scenario.json`
+
+```json
+[{"steps":120}]
 ```
 
 

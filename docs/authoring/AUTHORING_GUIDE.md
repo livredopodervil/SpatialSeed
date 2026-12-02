@@ -17,3 +17,10 @@ Leia `DYNAMIC_SYSTEMS.md` e execute os exemplos em `examples/systems`.
 
 ## P4C — bancada visual e documento único
 No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.
+
+A bancada agora oferece reprodução/pausa e projeção de dois campos numéricos.
+Para o exemplo Wilson, selecione-o, prepare/revise/inicie, execute o roteiro
+ou reproduza, pause e altere `field.B` por eventos. Os eixos x/z e o guia
+circular são apenas configuração de visualização. Para outro sistema, escolha
+os campos de sua própria entidade. A interface não executa código gráfico do
+agente e não modifica o documento do editor.

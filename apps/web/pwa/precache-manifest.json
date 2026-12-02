@@ -66,6 +66,7 @@
     "apps/web/systems/index.html",
     "apps/web/systems/lab.css",
     "apps/web/systems/lab.js",
+    "apps/web/systems/projection.js",
     "apps/web/workspace.css",
     "packages/animation-panel/src/AnimationPanel.js",
     "packages/animation-panel/src/index.js",

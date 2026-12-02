@@ -46,3 +46,10 @@ CLI é identificada pelo contrato e pelo commit P4C local.
 
 ## P4C — bancada visual e documento único
 No editor, botão **Sistemas** abre `apps/web/systems/` em nova aba. Escolha um exemplo ou carregue .ss, prepare pelo Worker SES existente, revise o plano e inicie explicitamente. Avance passos, emita eventos ou execute roteiro JSON; observe o estado, derivadas e curva numérica amostrada. A sessão é independente do documento 3D, sem associação geométrica ou campanha. Não confundir curva de estado interno com observações clínicas registradas. O botão **Exportar capacidades** baixa um Markdown autocontido com contratos, exemplos e evolução; não exporta projetos ou dados do usuário. O CLI anterior continua compatível. A versão web pública continua inalterada.
+
+### Observação planar de sistemas dinâmicos
+A bancada visual projeta dois campos numéricos da mesma entidade em eixos
+ortogonais, com histórico limitado; não é uma instrução adicional de autoria
+nem vinculação a uma geometria. Exemplo `examples/systems/wilson.ss` usa a
+API `system.define` já existente. Consulte `DYNAMIC_SYSTEMS.md` para equações,
+controle do campo, limites e testes. A simulação pode rodar sem gráfico.

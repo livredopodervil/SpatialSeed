@@ -169,3 +169,11 @@ Ver `../authoring/DYNAMIC_SYSTEMS.md`. Sem integração gráfica implícita.
 
 ## Convergência P4C: apresentação
 A bancada `apps/web/systems/` é uma projeção da sessão dinâmica existente. Preparação SES e revisão explícita continuam obrigatórias; nenhuma regra de diabetes no núcleo. A integração 3D e persistência no projeto são marcos seguintes.
+
+### Projeções de sistemas dinâmicos (P4C)
+
+O exemplo Wilson demonstra a mesma evolução abstrata usada por populações e
+casos clínicos; a projeção planar é uma observação de histórico, não um novo
+simulador. Ela não modifica estados nem adiciona uma hierarquia de objetos.
+A integração futura ao documento 3D deve conservar a autoridade de estado e
+usar adaptadores incrementais; evitar duplicação da geometria por passo.
