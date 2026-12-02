@@ -28,3 +28,5 @@ export {
   persistentObjectUpdateAt,
   persistentObjectUpdateMany
 } from "./PersistentObjectArray.js";
+
+export { SimulationSessionState, GAME_SESSION_STATE_VERSION } from "./SimulationSessionState.js";

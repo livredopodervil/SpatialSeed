@@ -158,3 +158,11 @@ Um índice reverso `DependencyIndex` foi extraído para o módulo de versões de
 ### Evidência isolada (Node 22.16.0, fontes reconstruídas, x86)
 
 Comparação da mediana de microbenchmarks sintéticos antes/depois: consulta de 200 itens 11.918 → 1.028 ms; despertar de uma dependência em 10.000 operações em repouso 0.133186 → 0.000494 ms; alteração WorldDelta com 10.000 instâncias 113.494 → 87.364 ms. Ciclo temporal completo com 10.000 operadores ativos 14.983 → 14.702 ms. O grafo incremental com 10.000 pares 0.559 → 0.699 µs: pequeno custo absoluto, sem alegar melhoria geral. Medições independentes, sem controle de GC/temperatura, não são benchmarks de FPS nem da rede. No Termux repetir no mesmo checkout antes/depois. O teste `tools/test_p4c_foundation.mjs` cobre índice compartilhado, ciclo de vida, estados, Unicode, limites e execução headless real com o controlador existente. Nenhuma capacidade nova do SES é anunciada neste incremento.
+
+### Convergência P4C
+
+A evolução funcional deve aproximar os subsistemas de primitivas compartilhadas
+sem fundir responsabilidades legítimas. O contrato headless `spatialseed.system/1`
+reutiliza DataObjects, a classe de sessão comum, o runtime temporal, interações e
+o grafo incremental; o Gamebras Diabetes é caso de referência longitudinal.
+Ver `../authoring/DYNAMIC_SYSTEMS.md`. Sem integração gráfica implícita.

@@ -1,0 +1,108 @@
+# SpatialSeed — sistemas dinâmicos declarativos (P4C / primeiro marco headless)
+
+## Contrato e execução
+
+`system.define(model)` é capability do CLI dedicado, não do editor atual. Emite
+um plano com uma única intenção `system.define`; não executa o sistema no SES.
+O SES é executado em subprocesso limitado por timeout (10 s) e heap V8 de 128 MiB; o host recebe
+somente dados clonáveis. O CLI não fornece rede, filesystem, DOM ou geometry à
+fonte. `prepare` valida e cria um novo arquivo de plano (recusa sobrescrita);
+`run` valida novamente e cria uma sessão independente, sem Three.js, renderer,
+corpo físico, DOM ou relógio de parede. Não altera o documento SpatialSeed.
+
+```
+node tools/system_cli.mjs prepare examples/systems/population.ss /tmp/pop-plan.json
+node tools/system_cli.mjs run /tmp/pop-plan.json examples/systems/population-scenario.json
+```
+
+O formato tem prefixo `program`, JavaScript síncrono no SES e um modelo com
+`version:"spatialseed.system/1"`, `id`, `timeUnit` (`second`, `minute`, `step`),
+`entities`, `derived?`, `operators?`, `events?`, `relations?`. A unidade é um
+rótulo sem conversão automática. Cada passo é uma transição discreta de duração
+1 na unidade declarada; o operador fornece a equação de diferenças. Não há
+solver de EDO contínua ou adaptação de passo. Um exemplo de Euler explícito
+está em `population.ss`.
+
+- Entidade: `{id,name?,kind?:"entity"|"character",state:{field:scalar}}`.
+  Campo escalar é número finito, texto, booleano ou null; a escrita conserva o
+  tipo inicial. `character` é identificação sem corpo, posição ou controlador.
+  IDs de entidades e campos são tokens ASCII `^[A-Za-z][A-Za-z0-9_-]{0,63}$`;
+  `constructor`, `prototype` e `__proto__` são proibidos. Nomes não são IDs.
+- Derivada: `{entity,field,expr}`. Referências a campos existentes ou derivadas
+  anteriores. Recalcula pelo grafo incremental; sem dependência circular.
+- Operador: `{id,entity,when?:expr,set:{field:expr}}`. Avaliado uma vez por passo.
+  Todos os operadores observam o estado antes do passo. Escritores temporais
+  duplicados para o mesmo campo são recusados; não há ordem implícita de escrita.
+- Evento: `{id,entity,rules:[{when?:expr,set:{field:expr}}]}`. IDs minúsculos
+  separados por ponto/hífen; `InteractionRuntime` escolhe o binding por evento.
+  A primeira regra verdadeira é executada; nenhuma regra = sem alteração.
+  As expressões de uma regra observam o estado anterior. Evento não avança
+  implicitamente o relógio; faça passos explícitos após o evento. Não há
+  propagação recursiva de eventos ou ações arbitrárias do host.
+- Relação: `{from,to,type}` com IDs existentes. Descritor persistido no plano,
+  sem comportamento automático. Não implica contenção ou transformação.
+- Expressões: literais escalares ou arrays `[op,...args]`. `['get','field']`
+  referencia o campo da própria entidade, `['get','id.field']` outra entidade.
+  `add,sub,mul,div,min,max` são binários numéricos, `round` unário; `eq,ne`
+  igualdade estrita, `lt,lte,gt,gte` comparações numéricas (falso para não
+  números); `and,or,not` booleanizam com curto-circuito, `if` avalia apenas o ramo
+  escolhido, `concat` converte argumentos em texto. Não se aceitam strings de
+  código, eval, callbacks, propriedades arbitrárias ou resultados não finitos.
+  Validação estrutural na preparação; tipos/valores de resultados que dependem
+  de estado são validados durante execução, antes de publicar mudanças.
+- Roteiro JSON: lista de `{event:"id"}` ou `{steps:n}`. Até 1000 entradas,
+  10000 passos totais. `run` escreve o snapshot final em stdout; não há retomada
+  a partir desse snapshot nesta versão. O plano inicial é persistível em JSON.
+
+A implementação usa a mesma classe de estado do GameRuntime, com atualização
+em lote validada antes da publicação. O grafo incremental mantém o índice de
+campos escalares para observação e derivação. Não é um segundo estado persistente;
+ambos são atualizados no mesmo commit de passo/evento. O runtime temporal
+permanece a autoridade de avaliação; o contrato de expressões não é um segundo
+interpretador de scripts JavaScript. O CLI não lê comandos do shell dentro de
+scripts. Limites: 100000 caracteres de fonte, 256 entidades, 256 campos por
+entidade, 512 derivadas/operadores/eventos, 4096 relações, 100 regras por evento,
+24 níveis e 4096 nós por expressão; orçamento global 50000 nós de modelo.
+
+## Exemplo diabetes: proveniência e equivalência
+
+`diabetes-pbl.ss` contém os estados iniciais, equações de evolução, regras e
+durações de ações extraídos de `modules/diabetes/aventura_diabetes.json` do
+Gamebras, branch `feat/diabetes-pbl-v6.4.1`, HEAD
+`82299540e8617ef0380c4a339fe08c9a5965bb3c`. Fonte recuperada do HTML offline
+`gamebras-diabetes-offline.html`, SHA256
+`2cf3bdcdd76d025f85c833f5b74275f230a8eb12f81bf06fd7b2d11115ebe861`.
+O script converte as expressões e regras originais em primitivas genéricas;
+observações são campos escalares com presença explícita, pontuação positiva é
+atribuída uma vez por ação, desfecho e classificação são campos de estado.
+O adaptador fica no exemplo, nunca na engine. Não se importa a antiga engine.
+O seletor `snapshot.caseId` escolhe um caso por sessão (default `hypo`).
+
+```
+node tools/system_cli.mjs prepare examples/systems/diabetes-pbl.ss /tmp/diabetes-plan.json examples/systems/diabetes-hypo-context.json
+node tools/system_cli.mjs run /tmp/diabetes-plan.json examples/systems/diabetes-hypo-scenario.json
+node tools/test_p4c_dynamic.mjs --ses
+```
+
+Os 16 testes clínicos originais foram reexecutados no material de referência.
+`diabetes-oracle.json` contém as saídas do runtime original após cada ação e
+seu avanço de tempo, nas oito rotas adequadas e três rotas adicionais de erro/
+atraso (81 comparações). O teste novo compara estado fisiológico, observações
+realizadas, duração, pontuação, feedback, classificação e desfecho; não compara
+UI, logs completos, traçado dos grafos, histórico, aula, facilitação, animação,
+multiplayer, equipe ou localização. A lógica de regras é equivalente às rotas
+exercitadas, não prova equivalência universal das 50 ações. O modelo permanece
+uma aproximação educacional, não ferramenta de decisão clínica. Não altera nem
+atualiza os critérios médicos originais. Os testes originais exigem revisão
+clínica humana independente antes de uso educacional real.
+
+## Limites e continuidade
+
+Integração de `system.define` ao console/editor e persistência do modelo no
+projeto, associação de entidades abstratas a ocorrências geométricas, portas,
+portais, ocupação, projeções 2D/3D, prontuário e facilitadora, execução conjunta
+dos oito pacientes no relógio compartilhado, campanha e progressão ainda não
+implementados. O complexo hospitalar deve permanecer caso de aceitação de
+integração. Não criar outro motor de jogo ou subsistema clínico especializado.
+Benchmark antes/depois deve usar a mesma carga existente; o sistema novo recebe
+baseline próprio (sem atribuir speedup a uma API que antes não existia).

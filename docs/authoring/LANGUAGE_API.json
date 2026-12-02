@@ -167,7 +167,7 @@
   },
   "notImplemented": [
     "stage",
-    "character authoring",
+    "geometric character authoring",
     "portal",
     "asset instantiation through procedure",
     "objective",
@@ -184,5 +184,80 @@
   "validation": [
     "tools/test_domain_language_p4b3.mjs",
     "tools/test_distributed_p4b.mjs"
-  ]
+  ],
+  "headlessSystem": {
+    "contract": "spatialseed.system/1",
+    "status": "implemented-experimental-cli",
+    "capability": "system.define",
+    "availableIn": "tools/system_cli.mjs prepare; not editor program session",
+    "prepare": "node tools/system_cli.mjs prepare source.ss plan.json [context.json]",
+    "execute": "node tools/system_cli.mjs run plan.json scenario.json",
+    "modelFields": [
+      "version",
+      "id",
+      "timeUnit",
+      "entities",
+      "derived",
+      "operators",
+      "events",
+      "relations"
+    ],
+    "entityKinds": [
+      "entity",
+      "character"
+    ],
+    "timeUnits": [
+      "second",
+      "minute",
+      "step"
+    ],
+    "expressionOperators": [
+      "get",
+      "add",
+      "sub",
+      "mul",
+      "div",
+      "min",
+      "max",
+      "round",
+      "eq",
+      "ne",
+      "lt",
+      "lte",
+      "gt",
+      "gte",
+      "not",
+      "and",
+      "or",
+      "if",
+      "concat"
+    ],
+    "limits": {
+      "entities": 256,
+      "fieldsPerEntity": 256,
+      "derived": 512,
+      "operators": 512,
+      "events": 512,
+      "relations": 4096,
+      "stepsPerRun": 10000
+    },
+    "examples": [
+      "examples/systems/population.ss",
+      "examples/systems/queue.ss",
+      "examples/systems/diabetes-pbl.ss"
+    ],
+    "validation": [
+      "tools/test_p4c_dynamic.mjs --ses",
+      "tools/test_system_cli.mjs"
+    ],
+    "notImplemented": [
+      "binding to geometry or game player",
+      "mixed spatial/dynamic plans",
+      "project embedding of dynamic system",
+      "session resume",
+      "stage progression",
+      "continuous integrator",
+      "GUI/3D/clinical PBL interface"
+    ]
+  }
 }

@@ -148,3 +148,16 @@ Leia `docs/project/DISTRIBUTED_WORLDS.md` e `docs/project/DISTRIBUTED_WORLDS_HAN
 ## Autoria de cenas por agentes (P4B3)
 
 Para gerar cenas `.ss`, leia [`docs/authoring/AGENT_AUTHORING.md`](docs/authoring/AGENT_AUTHORING.md), [`docs/authoring/LANGUAGE_SPEC.md`](docs/authoring/LANGUAGE_SPEC.md) e o catálogo de versão `docs/authoring/LANGUAGE_API.json`. Consulte os providers e contratos reais. Não invente APIs de stage, nem confunda domínio de contenção com a física multiescala Gamebras. Preserve a versão estável e mantenha publicação experimental isolada; leia `docs/project/DISTRIBUTED_WORLDS_HANDOFF.md` antes de integrar.
+
+## Convergência funcional e sistemas dinâmicos — P4C
+
+Cada avanço funcional deverá contribuir, quando tecnicamente justificável, para
+convergência dos subsistemas, generalização de primitivas, reutilização e redução
+do custo computacional. Esses critérios não são linhas separadas de trabalho.
+Mantenha especializações quando a generalização aumentar o custo sem benefício.
+Mudanças substanciais de escopo exigem análise de impacto, alternativas e aprovação
+explícita do autor. Compare benchmarks antes/depois com a mesma carga; capacidades
+novas têm baseline próprio. Prefira o checkout experimental existente, commits
+locais e backups nos marcos funcionais. Para sistemas sem gráficos, veja
+`docs/authoring/DYNAMIC_SYSTEMS.md`; não confunda personagens abstratos com
+avatares físicos ou o CLI headless com integração ao editor.

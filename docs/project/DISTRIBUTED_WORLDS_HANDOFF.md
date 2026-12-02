@@ -51,3 +51,15 @@ Publicação opcional separada: fonte em `experiment/distributed-worlds-p4b2` ou
 Base canônica confirmada: P4B3 `e7cd804febbaf4c6fbf6e7db7eca99388577f63e` (34 gates no relatório do Termux; validação visual não confirmada). Aplicar somente no checkout limpo existente, sem novo clone, bundle completo, publicação, push ou troca de branch. O commit local e o pequeno patch são suficientes para recuperar a alteração; conservar os backups anteriores. Não promover ou publicar o checkpoint isolado: conservar a identificação pública de P4B3 até o marco funcional P4C. Usar porta nova 8936 na eventual prévia local para não misturar caches de PWA da porta 8935. As medições antes/depois e todos os gates serão registrados pelo instalador. Se um gate falhar, manter a alteração staged e relatório; não repetir nem resetar automaticamente.
 
 Primitivas: `DependencyIndex` (adjacência reversa comum), `DependencyVersions`, `IncrementalPropertyGraph`, `EvolutionResult`, `TemporalRuntime`, `TemporalExecutionController.step(t)`, `WorldDelta`, `WorldSnapshot`. Teste `node tools/test_p4c_foundation.mjs`; verificar também `node tools/test_event_driven_temporal_runtime.mjs` e a suíte de regressão com vendor. Próximo passo dentro do mesmo marco: expor entidades abstratas e componentes opcionais, estado inicial e evolutivo, operadores descritos serializavelmente e eventos ao interpretador SES, com sessão independente de `game.start`. Identificar explicitamente papel e controlador de personagem quando existir. Critério P4C: modelos logístico e de filas pela linguagem sem renderer, e regressão do jogo com personagem. Não criar outra linguagem, scheduler ou esquema paralelo. WebRTC e publicação continuam suspensos. Mudanças grandes de escopo exigem decisão explícita do usuário com implicações. Kit de autoria atual não anuncia `system.*` ainda.
+
+### P4C — sistemas dinâmicos, CLI experimental
+
+Base real confirmada pelo autor: `5792067153146272a0a494306f751a7d197c0186`,
+branch `experiment/distributed-worlds-p4b3`, 30/30 gates; checkout limpo.
+Próximo checkpoint local: `system.define` autorizado no CLI SES dedicado,
+`SimulationSessionState` compartilhada com o GameRuntime e `DynamicSystem`
+como composição de temporal, interações e grafo incremental. Casos de aceitação:
+população, fila e oito modelos clínicos originais Gamebras. Consulte
+`docs/authoring/DYNAMIC_SYSTEMS.md`. Integração gráfica e persistência no
+projeto pendentes; não promover a versão pública ou alterar WebRTC. Aplique no
+mesmo checkout, compare benchmarks, não crie clone ou bundle intermediário.

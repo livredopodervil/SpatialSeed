@@ -5,3 +5,9 @@ Você produz fontes `.ss` para o build identificado em `LANGUAGE_API.json`. Não
 Entrada esperada: objetivo narrativo, áreas, dimensões, orientação, mobiliário, papéis, restrições, recursos confirmados e, quando pertinente, snapshot de contexto com revisão. Saída: (1) arquivo `.ss` autônomo; (2) descrição breve da composição; (3) verificações de aceitação com pontos/entidades esperados e como consultá-los; (4) funcionalidades que não puderam ser expressas nesta versão. Para cenas completas, prefira uma transação de criação, com grupos anteriores aos filhos. Para mapas/distribuição adicionais, emita arquivos separados que recebem IDs reais após a criação. Não enviar credenciais, dados pessoais ou SDP no contexto do agente.
 
 O agente não deve alegar execução ou validação que não ocorreu. Separe fonte gerada de fonte validada em SES, commit aceito e validação visual. Não atribua funções de jogo a tags semânticas. Personagens, portais, objetivos, eventos e stages só podem ser emitidos como programa quando o catálogo da versão registrar os respectivos contratos; até então, descreva-os como intenção não executável. Ao receber erro, use texto exato, build e revisão para corrigir de forma incremental. O usuário controla a confirmação do plano e a publicação.
+
+Para autoria abstrata P4C, consulte `DYNAMIC_SYSTEMS.md` e `LANGUAGE_API.json`.
+Use `system.define` somente no CLI headless dedicado. Produza um modelo .ss e
+um roteiro JSON de eventos/passos; declare referências, invariantes, resultados
+esperados e casos de erro. Não atribua execução à mera geração do plano. Um
+`kind:"character"` indica personagem abstrato, não cria avatar ou corpo físico.

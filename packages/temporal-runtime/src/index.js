@@ -30,3 +30,4 @@ export {
   TEMPORAL_TRANSFORM_GROUP_VERSION,
   createTemporalTransformGroupOperation
 } from "./TemporalTransformGroup.js?build=20260806-0050a1";
+export { DynamicSystem, DYNAMIC_SYSTEM_VERSION, createDynamicSystemFromPlan } from './DynamicSystem.js';

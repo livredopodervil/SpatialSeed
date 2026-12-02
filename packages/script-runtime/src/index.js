@@ -10,7 +10,7 @@ export {
   buildProgramSource,
   createCalculationEnvironment,
   createSeededRandom,
-  executeProgramRequest
+  executeProgramRequest, SYSTEM_DEFINE_COMMAND
 } from "./ProgramWorkerKernel.js";
 export {
   createBrowserProgramWorker

@@ -28,3 +28,18 @@ Arquivo `.ss`: texto iniciado por `program`, seguido por JavaScript síncrono. `
 P4B3 implementa volumes e contenção por ponto/origem; não implementa lista de ocupantes, proximidade global, portal funcional, instância criada por comando de procedimento ou mudança automática de escala. Instâncias existentes preservam domínios no roundtrip. P5A: expor GameRuntime e InteractionRuntime por contratos de personagens, câmera de jogo, áudio, eventos, ações, condições, estados, diálogo e objetivos; manter sessão separada do documento. P5B: contrato de stage, spawn, progressão, checkpoints, campanha e transições, teste de reconstrução da Estação R12 pela linguagem. Não usar `spatial.stage`, `spatial.character`, `spatial.portal`, `spatial.asset` ou `spatial.on` como se existissem. Criar schema de stage quando houver implementação real. Multiplayer, autoridade distribuída e sincronização P6 permanecem em suspensão; preservar interfaces existentes.
 
 Referências de detalhe: `../project/MANUAL_PROCEDIMENTOS_P2.md`, `../project/PROCEDURAL_LLM_P3.md`, `LANGUAGE_API.json`, `AUTHORING_GUIDE.md`, `AGENT_AUTHORING.md`, `../../examples/procedures/ubs-p4b3.ss` e código dos providers.
+
+## Sistemas dinâmicos experimentais — P4C (CLI headless)
+
+A extensão `system.define` está disponível exclusivamente no CLI dedicado
+`tools/system_cli.mjs`, mediante capability explícita, no mesmo WorkerKernel e
+SES. Ela emite uma intenção portátil revisável; a definição não executa o modelo
+nem concede acesso ao host. A execução do plano utiliza `DynamicSystem`,
+`SimulationSessionState` (mesma classe exportada como `GameSessionState`),
+`TemporalRuntime`, `TemporalExecutionController`, `IncrementalPropertyGraph` e
+`InteractionRuntime`. Leia [DYNAMIC_SYSTEMS.md](DYNAMIC_SYSTEMS.md) para o contrato,
+limites, exemplos e proveniência do módulo de diabetes. O formato `.ss` e o
+prefixo `program` permanecem. Não misturar planos espaciais com `system.define`;
+a integração com o documento/editor, personagem geométrico, estágio e projeções
+é uma etapa posterior. A versão/build web permanece P4B3; a disponibilidade do
+CLI é identificada pelo contrato e pelo commit P4C local.

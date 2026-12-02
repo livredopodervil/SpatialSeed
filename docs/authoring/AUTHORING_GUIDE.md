@@ -10,3 +10,7 @@
 Exemplo completo e testado com fixture: `../../examples/procedures/ubs-p4b3.ss`. Contém UBS com dois cômodos, mobiliário simples e marcador externo; o domínio pai tem rotação e escala. Testes de SES, projeto e reabertura no checkout completo são executados pelo instalador. Para verificar todos os exemplos, `node tools/test_domain_language_p4b3.mjs` (fixture) e `tools/test_distributed_p4b.mjs` com loader Three.js real e SES vendorizado.
 
 Não tratar mobiliário `solid` como corpo dinâmico; papéis/tags são dados, não regras executáveis. Não confundir o domínio deste documento com o sistema multiescala experimental já existente no Gamebras. Portais, lógica de progressão e sincronização continuam pendentes. Consulte `../project/DISTRIBUTED_WORLDS_HANDOFF.md` para checkpoint e recuperação.
+
+Para sistemas dinâmicos sem gráficos, o fluxo distinto (mesma linguagem SES) é
+`system_cli.mjs prepare` → revisão do plano JSON → `system_cli.mjs run`.
+Leia `DYNAMIC_SYSTEMS.md` e execute os exemplos em `examples/systems`.

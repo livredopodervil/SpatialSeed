@@ -13,6 +13,7 @@ import {
   createCameraPlanningFacade
 } from "./CameraPlanningFacade.js?build=20260730-0040e";
 
+export const SYSTEM_DEFINE_COMMAND = "system.define";
 const MAX_SOURCE_LENGTH = 100000;
 
 export function executeProgramRequest(
@@ -41,6 +42,9 @@ export function executeProgramRequest(
             allowMaterialMaps: normalized.allowedCommands.includes("appearance.maps.m2.set"),
             allowScatter: normalized.allowedCommands.includes("surface.scatter.s1.set")
           })
+        : null,
+      system: normalized.allowedCommands.includes(SYSTEM_DEFINE_COMMAND)
+        ? Object.freeze({ define(model) { run.emit(SYSTEM_DEFINE_COMMAND, { model }); return true; } })
         : null,
       camera: normalized.allowedCommands.some(command =>
         CAMERA_PLAN_COMMANDS.includes(command)
@@ -118,7 +122,8 @@ export function createCalculationEnvironment({
   snapshot = null,
   maxOutput = 100,
   spatial = null,
-  camera = null
+  camera = null,
+  system = null
 } = {}) {
   const outputLines = [];
   const randomSource = createSeededRandom(seed);
@@ -146,7 +151,8 @@ export function createCalculationEnvironment({
       print,
       snapshot: clone(snapshot),
       ...(spatial === null ? {} : { spatial }),
-      ...(camera === null ? {} : { camera })
+      ...(camera === null ? {} : { camera }),
+      ...(system === null ? {} : { system })
     },
     output() {
       return [...outputLines];
