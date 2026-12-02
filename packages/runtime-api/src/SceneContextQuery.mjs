@@ -1,5 +1,5 @@
 // Bounded read-only projections of the authoritative document; no renderer or network access.
-const FIELDS = ['identity','transform','geometry','appearance','hierarchy'];
+const FIELDS = ['identity','transform','geometry','appearance','hierarchy','semantic'];
 const MAX_BYTES=65536, MAX_VISITS=10000;
 const bytes=x=>new TextEncoder().encode(JSON.stringify(x)).length;
 const bounded=(x,d,min,max)=>{const v=x??d;if(!Number.isInteger(v)||v<min||v>max)throw Error('Limite de consulta inválido.');return v;};
@@ -35,6 +35,7 @@ export class SceneContextQuery {
       if(fields.includes('identity'))Object.assign(item,{name:o.name??null,kind:o.kind,definitionId:o.definitionId??null});
       if(fields.includes('transform'))item.transform=clean({position:o.position,rotation:o.rotation,scale:o.scale});
       if(fields.includes('hierarchy'))Object.assign(item,{parentId:o.parentId??null,childCount:this.sandbox.listObjectChildren(o.id,{offset:0,limit:0}).total});
+      if(fields.includes('semantic'))item.semantic=clean(o.semantic??null);
       if(fields.includes('geometry'))item.geometry=clean(o.geometry??{type:o.kind});
       if(fields.includes('appearance')){const mat=o.appearanceId||o.material?this.appearanceRuntime.projectObject(o).material:null;item.appearance=clean({id:o.appearanceId??null,material:mat,binding:o.appearanceBinding??null});}
       if(bytes(item)>16000)throw Error('Projeção individual excede orçamento; selecione menos campos.');

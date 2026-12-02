@@ -32,3 +32,13 @@ const peer='a'.repeat(32),own='b'.repeat(32),session='c'.repeat(32),world='d'.re
 const envelope={v:V,world,session,from:peer,to:own,seq:2,type:'pose',payload:pose};const read=m=>decodePresence(JSON.stringify(m),ctx);assert.deepEqual(read(envelope).payload,pose);for(const bad of [{...envelope,seq:1},{...envelope,world:'e'.repeat(64)},{...envelope,from:own},{...envelope,type:'execute'},{...envelope,payload:{...pose,position:[100,0,0]}},{...envelope,session:own}])assert.throws(()=>read(bad));
 const sample={scene:{objects:[{id:'medico',position:[1,0,0]},{id:'wall',position:[0,0,0]}]}};const alternate=structuredClone(sample);alternate.scene.objects[0].position=[-1,0,0];assert.equal(await worldFingerprint(sample,webcrypto.subtle),await worldFingerprint(alternate,webcrypto.subtle));alternate.scene.objects[1].position=[1,0,0];assert.notEqual(await worldFingerprint(sample,webcrypto.subtle),await worldFingerprint(alternate,webcrypto.subtle));
 console.log('PASS P4B: atomic hierarchy, local/world transforms, collision metadata, stale/missing parent rejection, project validation, peer pose and identity, scene fingerprint');
+
+// P4B2: run the compound room constructor under actual SES, reducer and project serializer.
+const roomPlan=plan('const room=spatial.room({name:"Consultório",position:[20,0,0],size:[6,3,5],door:{width:1,height:2}});spatial.create("box",{parent:room,name:"Mesa",size:[1,.75,.6],position:[1,.375,0],semantic:{role:"table",tags:["clinical"]}});');
+const roomResult=service.commit(roomPlan);assert.equal(roomResult.createdIds.length,9);
+const roomTable=sandbox.getObject(roomResult.createdIds.at(-1));assert.deepEqual(roomTable.semantic,{role:'table',tags:['clinical']});
+const roomDocument=new ProjectValidator().validate(JSON.parse(JSON.stringify(serializer.serialize())));
+const roomObjects=projectInstanceGraphScene(roomDocument.scene).objects;
+const persistedTable=roomObjects.find(o=>o.semantic?.role==='table');assert.ok(persistedTable);assert.deepEqual(persistedTable.semantic,roomTable.semantic);assert.deepEqual(new TransformHierarchyKernel(roomObjects).worldPointOf(persistedTable.id),[21,.375,0]);
+assert.equal(roomObjects.filter(o=>o.semantic?.role==='wall').length,6);
+console.log('PASS P4B2: real SES, atomic commit, project validation and semantic room roundtrip');

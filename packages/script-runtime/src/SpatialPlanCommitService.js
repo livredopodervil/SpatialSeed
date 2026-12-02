@@ -9,7 +9,7 @@ import {
   PROGRAM_PLAN_VERSION
 } from "./DisposableProgramRun.js";
 import {
-  SPATIAL_CREATE_COMMAND
+  SPATIAL_CREATE_COMMAND, normalizeSpatialSemantic
 } from "./SpatialPlanningFacade.js";
 
 export class SpatialPlanCommitService {
@@ -86,7 +86,7 @@ export class SpatialPlanCommitService {
       if (args.nodeKind !== undefined && args.nodeKind !== "group") throw Error("Tipo de nó inválido.");
       const group = args.nodeKind === "group";
       if (args.parent != null && args.placement !== undefined) throw Error("Posição de filho deve ser local.");
-      if (group && (args.geometry !== undefined || args.materialMaps !== undefined || args.collisionMode !== undefined || args.placement !== undefined || args.color !== undefined)) throw Error("Grupo não possui geometria ou colisão.");
+      if (group && (args.geometry !== undefined || args.materialMaps !== undefined || args.collisionMode !== undefined || args.placement !== undefined || args.color !== undefined || args.semantic !== undefined)) throw Error("Grupo não possui geometria ou colisão.");
       if (args.collisionMode !== undefined && !["solid","sensor","none"].includes(args.collisionMode)) throw Error("collisionMode inválido.");
       const geometry = group ? null : this.geometryRegistry.normalize(args.geometry);
       const frame = args.placement === undefined
@@ -117,6 +117,7 @@ export class SpatialPlanCommitService {
         kind: group ? "group" : geometry.type,
         parent: args.parent ?? null,
         collisionMode: args.collisionMode,
+        semantic: args.semantic === undefined ? undefined : normalizeSpatialSemantic(args.semantic),
         name,
         position: [...position],
         rotation: [...rotation],
@@ -160,6 +161,7 @@ export class SpatialPlanCommitService {
         ...(parentId === null ? {} : {parentId}),
         ...(group ? {anchor:[0,0,0],anchorPolicy:"explicit",pivot:[0,0,0],pivotPolicy:"explicit"} : {
           geometry:draft.geometry,material:draft.material,instanceState:draft.instanceState,
+          ...(draft.semantic === undefined ? {} : {semantic:draft.semantic}),
           ...(draft.collisionMode === undefined ? {} : {game:{collisionMode:draft.collisionMode}})
         })
       };

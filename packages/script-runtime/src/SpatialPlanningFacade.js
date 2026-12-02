@@ -9,7 +9,8 @@ const CREATION_KEYS = new Set([
   "materialMaps",
   "scale",
   "parent",
-  "collisionMode"
+  "collisionMode",
+  "semantic"
 ]);
 
 export function createSpatialPlanningFacade({
@@ -68,6 +69,46 @@ export function createSpatialPlanningFacade({
       return handle;
     },
 
+    // Compound constructor: expands to ordinary, reviewable creation intents.
+    room(options = {}) {
+      const source = clone(options, "Cômodo");
+      const keys = ["name", "parent", "position", "rotation", "scale", "size", "thickness", "door", "wallColor", "floorColor"];
+      if (!source || typeof source !== "object" || Array.isArray(source) || Object.keys(source).some(k => !keys.includes(k))) throw Error("Opções de cômodo inválidas.");
+      if (!supportedSet.has("box")) throw Error("Cômodo exige geometria box autorizada.");
+      const [w,h,d] = finiteVector(source.size ?? [6,3,5], 3, "size");
+      const t = source.thickness ?? 0.15;
+      if (![w,h,d,t].every(v => typeof v === "number" && Number.isFinite(v) && v >= 0.001 && v <= 10000)) throw Error("Dimensões do cômodo inválidas.");
+      const door = source.door ?? false;
+      let opening = null;
+      if (door !== false) {
+        if (!door || typeof door !== "object" || Array.isArray(door) || Object.keys(door).some(k => !["width","height"].includes(k))) throw Error("Porta inválida.");
+        const dw=door.width, dh=door.height;
+        if (![dw,dh].every(v=>typeof v === "number" && Number.isFinite(v) && v >= 0.001) || (w-dw)/2 < 0.001 || h-dh < 0.001) throw Error("Abertura deve caber na parede.");
+        opening = [dw,dh];
+      }
+      const name = nonEmptyString(source.name ?? "Cômodo", "name");
+      const wallColor=nonEmptyString(source.wallColor ?? "#b7c5d2", "wallColor");
+      const floorColor=nonEmptyString(source.floorColor ?? "#777d82", "floorColor");
+      const count = opening ? 8 : 6;
+      if (run.commandCount + count > run.maxCommands) throw Error("Cômodo excede limite de comandos.");
+      const groupOptions = {name};
+      for (const key of ["parent","position","rotation","scale"]) if (source[key] !== undefined) groupOptions[key]=source[key];
+      const group = facade.group(groupOptions);
+      const part = (label,role,size,position,color) => facade.create("box", {parent:group,name:`${name} / ${label}`,size,position,color,collisionMode:"solid",semantic:{role,tags:["room-part"]}});
+      part("Piso","floor",[w+2*t,t,d+2*t],[0,-t/2,0],floorColor);
+      part("Oeste","wall",[t,h,d+2*t],[-(w+t)/2,h/2,0],wallColor);
+      part("Leste","wall",[t,h,d+2*t],[(w+t)/2,h/2,0],wallColor);
+      part("Fundo","wall",[w,h,t],[0,h/2,-(d+t)/2],wallColor);
+      const z=(d+t)/2;
+      if (opening) {
+        const [dw,dh]=opening, side=(w-dw)/2;
+        part("Frente esquerda","wall",[side,h,t],[-(w+dw)/4,h/2,z],wallColor);
+        part("Frente direita","wall",[side,h,t],[(w+dw)/4,h/2,z],wallColor);
+        part("Verga","wall",[dw,h-dh,t],[0,(h+dh)/2,z],wallColor);
+      } else part("Frente","wall",[w,h,t],[0,h/2,z],wallColor);
+      return group;
+    },
+
     stats() {
       return Object.freeze({
         commandCount: run.commandCount,
@@ -116,6 +157,7 @@ function normalizeCreationOptions(type, options) {
     type
   };
   const result = { geometry };
+  if (source.semantic !== undefined) result.semantic = normalizeSpatialSemantic(source.semantic);
   if (source.parent !== undefined) result.parent = clone(source.parent, "Pai");
   if (source.collisionMode !== undefined) {
     if (!["solid","sensor","none"].includes(source.collisionMode)) throw Error("collisionMode inválido.");
@@ -190,4 +232,16 @@ function clone(value, label) {
       { cause: error }
     );
   }
+}
+
+// Data only: no executable behavior, authority, or implicit references.
+export function normalizeSpatialSemantic(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) || Object.keys(value).some(k => !["role","tags"].includes(k))) throw Error("Semântica inválida.");
+  const token = v => {
+    if (typeof v !== "string" || !/^[a-z][a-z0-9._-]{0,63}$/.test(v)) throw Error("Identificador semântico inválido.");
+    return v;
+  };
+  const tags = value.tags ?? [];
+  if (!Array.isArray(tags) || tags.length > 16) throw Error("Tags semânticas inválidas.");
+  return {role: token(value.role), tags: [...new Set(tags.map(token))].sort()};
 }
