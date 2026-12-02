@@ -144,3 +144,7 @@ permanecem preservados.
 ## Continuidade — mundos distribuídos (P4–P6)
 
 Leia `docs/project/DISTRIBUTED_WORLDS.md` e `docs/project/DISTRIBUTED_WORLDS_HANDOFF.md` antes de retomar linguagem, simuladores ou P2P. Preserve a base R12/P3; não conceda acesso de rede ao sandbox de procedimentos.
+
+## Autoria de cenas por agentes (P4B3)
+
+Para gerar cenas `.ss`, leia [`docs/authoring/AGENT_AUTHORING.md`](docs/authoring/AGENT_AUTHORING.md), [`docs/authoring/LANGUAGE_SPEC.md`](docs/authoring/LANGUAGE_SPEC.md) e o catálogo de versão `docs/authoring/LANGUAGE_API.json`. Consulte os providers e contratos reais. Não invente APIs de stage, nem confunda domínio de contenção com a física multiescala Gamebras. Preserve a versão estável e mantenha publicação experimental isolada; leia `docs/project/DISTRIBUTED_WORLDS_HANDOFF.md` antes de integrar.

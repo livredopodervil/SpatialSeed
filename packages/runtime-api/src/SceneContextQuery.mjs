@@ -1,5 +1,6 @@
 // Bounded read-only projections of the authoritative document; no renderer or network access.
-const FIELDS = ['identity','transform','geometry','appearance','hierarchy','semantic'];
+import { invertAffineMatrix } from "../../math-affine/src/index.js";
+const FIELDS = ['identity','transform','geometry','appearance','hierarchy','semantic','domain'];
 const MAX_BYTES=65536, MAX_VISITS=10000;
 const bytes=x=>new TextEncoder().encode(JSON.stringify(x)).length;
 const bounded=(x,d,min,max)=>{const v=x??d;if(!Number.isInteger(v)||v<min||v>max)throw Error('Limite de consulta inválido.');return v;};
@@ -35,6 +36,7 @@ export class SceneContextQuery {
       if(fields.includes('identity'))Object.assign(item,{name:o.name??null,kind:o.kind,definitionId:o.definitionId??null});
       if(fields.includes('transform'))item.transform=clean({position:o.position,rotation:o.rotation,scale:o.scale});
       if(fields.includes('hierarchy'))Object.assign(item,{parentId:o.parentId??null,childCount:this.sandbox.listObjectChildren(o.id,{offset:0,limit:0}).total});
+      if(fields.includes('domain'))item.domain=clean(o.domain??null);
       if(fields.includes('semantic'))item.semantic=clean(o.semantic??null);
       if(fields.includes('geometry'))item.geometry=clean(o.geometry??{type:o.kind});
       if(fields.includes('appearance')){const mat=o.appearanceId||o.material?this.appearanceRuntime.projectObject(o).material:null;item.appearance=clean({id:o.appearanceId??null,material:mat,binding:o.appearanceBinding??null});}
@@ -44,6 +46,29 @@ export class SceneContextQuery {
     }
     const result={version:1,revision,selector,items,missing,visited:Math.min(visited,MAX_VISITS),nextOffset:more?offset+items.length:null,truncated:more||stopped,scanLimitReached:stopped};
     if(bytes(result)>MAX_BYTES)throw Error('Projeção excede 64 KiB; subdivida a consulta.');return result;
+  }
+  contains({domainId,point,entityId,expectedRevision}={}) {
+    const revision=this.sandbox.revision;
+    if(expectedRevision!==undefined&&expectedRevision!==revision)throw Error('Cena mudou; reinicie a consulta.');
+    const validId=x=>typeof x==='string'&&x.length>0&&x.length<=2048;
+    if(!validId(domainId)||((point===undefined)===(entityId===undefined)))throw Error('Informe domainId e exatamente um point ou entityId.');
+    const domain=this.sandbox.getObject(domainId)?.domain;
+    if(!domain)throw Error('Domínio inexistente.');
+    const {min,max}=domain;
+    const vector=v=>Array.isArray(v)&&v.length===3&&Array.from(v).every(x=>typeof x==='number'&&Number.isFinite(x));
+    if(!vector(min)||!vector(max)||min.some((x,i)=>x>=max[i]))throw Error('Limites de domínio inválidos.');
+    if(entityId!==undefined){
+      if(!validId(entityId)||!this.sandbox.getObject(entityId))throw Error('Entidade inexistente.');
+      const m=this.sandbox.getObjectWorldMatrix(entityId);if(!m)throw Error('Transformação de entidade inexistente.');
+      point=[m[12],m[13],m[14]];
+    }
+    if(!vector(point))throw Error('Ponto mundial inválido.');
+    const matrix=this.sandbox.getObjectWorldMatrix(domainId);if(!matrix)throw Error('Transformação de domínio inexistente.');
+    const m=invertAffineMatrix(matrix),[x,y,z]=point;
+    const local=[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
+    if(!vector(local))throw Error('Transformação de ponto inválida.');
+    const inside=local.every((v,i)=>v>=min[i]-1e-9&&v<=max[i]+1e-9);
+    return {version:1,revision,domainId,entityId:entityId??null,point:[...point],local,inside,mode:'point-origin'};
   }
   diff({before}={}) {
     if(!before||before.version!==1||!Array.isArray(before.items)||before.items.length>200||bytes(before)>MAX_BYTES||!before.selector)throw Error('Forneça a projeção anterior válida (scene.context.inspect).');

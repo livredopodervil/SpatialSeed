@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "build": "20261202-p4b3-authoring-r1",
+  "version": "0.2.3",
+  "status": "experimental",
+  "sourceFormat": {
+    "extension": ".ss",
+    "prefix": "program",
+    "language": "synchronous JavaScript in SES",
+    "commit": "plan commit",
+    "preview": "plan status",
+    "discard": "plan discard",
+    "maxSourceChars": 100000
+  },
+  "capabilities": [
+    {
+      "name": "spatial.create",
+      "returns": "object handle",
+      "args": [
+        "type",
+        "options"
+      ],
+      "options": [
+        "name",
+        "position",
+        "rotation",
+        "scale",
+        "parent",
+        "color",
+        "geometry",
+        "placement",
+        "materialMaps",
+        "collisionMode",
+        "semantic",
+        "provider-specific fields"
+      ],
+      "requirements": [
+        "authorized geometry provider",
+        "parent earlier ordinary group handle or existing ordinary group ID",
+        "materialMaps capability when used"
+      ],
+      "planFamily": "creation"
+    },
+    {
+      "name": "spatial.group",
+      "returns": "group handle",
+      "options": [
+        "name",
+        "parent",
+        "position",
+        "rotation",
+        "scale",
+        "domain"
+      ],
+      "planFamily": "creation"
+    },
+    {
+      "name": "spatial.domain",
+      "returns": "group handle",
+      "options": [
+        "name",
+        "parent",
+        "position",
+        "rotation",
+        "scale",
+        "bounds"
+      ],
+      "required": [
+        "bounds"
+      ],
+      "planFamily": "creation"
+    },
+    {
+      "name": "spatial.room",
+      "returns": "group handle",
+      "options": [
+        "name",
+        "parent",
+        "position",
+        "rotation",
+        "scale",
+        "size",
+        "thickness",
+        "door",
+        "wallColor",
+        "floorColor"
+      ],
+      "planFamily": "creation"
+    },
+    {
+      "name": "spatial.stats",
+      "returns": "stats"
+    },
+    {
+      "name": "spatial.map",
+      "requiresCapability": "appearance.maps.m2.set",
+      "planFamily": "maps",
+      "target": "existing IDs"
+    },
+    {
+      "name": "spatial.scatter",
+      "requiresCapability": "surface.scatter.s1.set",
+      "planFamily": "scatter",
+      "target": "existing IDs"
+    }
+  ],
+  "geometryCatalogQuery": "runtime query geometry.catalog {}",
+  "capabilityCatalogQuery": "runtime query scene.context.contracts {}",
+  "queries": [
+    {
+      "id": "scene.context.inspect",
+      "fields": [
+        "identity",
+        "transform",
+        "geometry",
+        "appearance",
+        "hierarchy",
+        "semantic",
+        "domain"
+      ],
+      "maxItems": 200,
+      "maxBytes": 65536
+    },
+    {
+      "id": "scene.context.diff",
+      "args": [
+        "before"
+      ]
+    },
+    {
+      "id": "scene.domain.contains",
+      "required": [
+        "domainId"
+      ],
+      "oneOf": [
+        "point",
+        "entityId"
+      ],
+      "optional": [
+        "expectedRevision"
+      ],
+      "returns": [
+        "version",
+        "revision",
+        "domainId",
+        "entityId",
+        "point",
+        "local",
+        "inside",
+        "mode"
+      ]
+    }
+  ],
+  "bounds": {
+    "min": "finite numeric vector3",
+    "max": "finite numeric vector3",
+    "constraints": [
+      "abs(component)<=1e9",
+      "min_i<max_i"
+    ],
+    "boundaryToleranceLocal": 1e-09
+  },
+  "coordinateConvention": {
+    "vertical": "Y",
+    "rotation": "quaternion xyzw",
+    "roomFront": "+Z"
+  },
+  "notImplemented": [
+    "stage",
+    "character authoring",
+    "portal",
+    "asset instantiation through procedure",
+    "objective",
+    "dialogue",
+    "stage transitions",
+    "domain occupancy enumeration",
+    "full object volume containment",
+    "domain-runtime transfer",
+    "automatic multiplayer discovery"
+  ],
+  "examples": [
+    "examples/procedures/ubs-p4b3.ss"
+  ],
+  "validation": [
+    "tools/test_domain_language_p4b3.mjs",
+    "tools/test_distributed_p4b.mjs"
+  ]
+}

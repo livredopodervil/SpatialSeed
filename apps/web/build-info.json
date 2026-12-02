@@ -1,7 +1,7 @@
 {
-  "version": "0.2.2",
-  "build": "20261202-p4b2-language-r1",
-  "channel": "experiment/distributed-worlds-p4b2",
-  "revision": "20261202-p4b2-language-r1",
-  "base_commit": "ac10d048579b26f4e63cd43a60b0d9f1b149a777"
+  "version": "0.2.3",
+  "build": "20261202-p4b3-authoring-r1",
+  "channel": "experiment/distributed-worlds-p4b3",
+  "revision": "20261202-p4b3-authoring-r1",
+  "base_commit": "83cb0edf490d7370323bbd23506e4212d55de282"
 }

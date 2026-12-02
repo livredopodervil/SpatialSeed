@@ -11,6 +11,7 @@ import {
 import {
   isInstanceNode,
   normalizeInstanceGraph,
+  normalizeDomainBounds,
   validateInstanceGraph
 } from "../../instance-graph/src/index.js?build=20260807-0052b";
 import {
@@ -137,6 +138,10 @@ export class ProjectValidator {
           throw new Error(`Instância de definição exige schema 4: ${id}.`);
         }
 
+        if (object.domain !== undefined) {
+          if (object.kind !== "group") throw Error(`Domínio exige grupo: ${id}.`);
+          normalizeDomainBounds(object.domain);
+        }
         return structuredClone(object);
       }
     );

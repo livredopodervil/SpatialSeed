@@ -42,3 +42,26 @@ const roomObjects=projectInstanceGraphScene(roomDocument.scene).objects;
 const persistedTable=roomObjects.find(o=>o.semantic?.role==='table');assert.ok(persistedTable);assert.deepEqual(persistedTable.semantic,roomTable.semantic);assert.deepEqual(new TransformHierarchyKernel(roomObjects).worldPointOf(persistedTable.id),[21,.375,0]);
 assert.equal(roomObjects.filter(o=>o.semantic?.role==='wall').length,6);
 console.log('PASS P4B2: real SES, atomic commit, project validation and semantic room roundtrip');
+
+// P4B3: validate the actual authoring example and reload the compact document.
+const {readFileSync}=await import('node:fs');
+const {SceneContextQuery}=await import('../packages/runtime-api/src/SceneContextQuery.mjs');
+const authorSource=readFileSync(new URL('../examples/procedures/ubs-p4b3.ss',import.meta.url),'utf8').replace(/^program\s+/,'');
+const authored=service.commit(plan(authorSource));
+const ubs=authored.createdIds.map(id=>sandbox.getObject(id)).find(o=>o.name==='UBS');
+assert.deepEqual(ubs.domain,{min:[-10,0,-8],max:[10,4,8]});
+const consult=authored.createdIds.map(id=>sandbox.getObject(id)).find(o=>o.parentId===ubs.id&&o.name==='Consultório');
+const authoredTable=authored.createdIds.map(id=>sandbox.getObject(id)).find(o=>o.parentId===consult.id&&o.name==='Mesa');
+const query3=new SceneContextQuery({sandbox,selection:()=>({members:[]})});
+assert.equal(query3.contains({domainId:consult.id,entityId:authoredTable.id}).inside,true);
+const document3=new ProjectValidator().validate(JSON.parse(JSON.stringify(serializer.serialize())));
+const restored=new Sandbox(new Region({id:'reloaded',name:'Reloaded',type:'box-region'},document3.scene),boxRegionReducer);
+const projected3=projectInstanceGraphScene(document3.scene).objects;
+const consult3=projected3.find(o=>o.instanceRootId===ubs.id&&o.name==='Consultório');
+const table3=projected3.find(o=>o.parentId===consult3.id&&o.name==='Mesa');
+const restoredQuery=new SceneContextQuery({sandbox:restored,selection:()=>({members:[]})});
+assert.deepEqual(restored.getObject(ubs.id).domain,ubs.domain);
+assert.deepEqual(restoredQuery.inspect({scope:'ids',ids:[consult3.id],fields:['domain']}).items[0].domain,consult.domain);
+assert.equal(restoredQuery.contains({domainId:consult3.id,entityId:table3.id}).inside,true);
+const invalid3=JSON.parse(JSON.stringify(document3));Object.values(invalid3.scene.instanceGraph.definitions).find(d=>d.domain).domain.min=[10,10,10];assert.throws(()=>new ProjectValidator().validate(invalid3),/Domínio/);
+console.log('PASS P4B3: actual authoring example in SES, canonical transaction, validated compact project and reopened Sandbox containment.');

@@ -1,3 +1,4 @@
+import { normalizeDomainBounds } from "../../instance-graph/src/index.js";
 import { applyMaterialMapList, sameMapsM2 } from "../../appearance-binding/src/index.js";
 import {
   normalizeHexColor
@@ -87,6 +88,8 @@ export class SpatialPlanCommitService {
       const group = args.nodeKind === "group";
       if (args.parent != null && args.placement !== undefined) throw Error("Posição de filho deve ser local.");
       if (group && (args.geometry !== undefined || args.materialMaps !== undefined || args.collisionMode !== undefined || args.placement !== undefined || args.color !== undefined || args.semantic !== undefined)) throw Error("Grupo não possui geometria ou colisão.");
+      if (!group && args.domain !== undefined) throw Error("Domínio exige grupo.");
+      const domain = args.domain === undefined ? undefined : normalizeDomainBounds(args.domain);
       if (args.collisionMode !== undefined && !["solid","sensor","none"].includes(args.collisionMode)) throw Error("collisionMode inválido.");
       const geometry = group ? null : this.geometryRegistry.normalize(args.geometry);
       const frame = args.placement === undefined
@@ -118,6 +121,7 @@ export class SpatialPlanCommitService {
         parent: args.parent ?? null,
         collisionMode: args.collisionMode,
         semantic: args.semantic === undefined ? undefined : normalizeSpatialSemantic(args.semantic),
+        domain,
         name,
         position: [...position],
         rotation: [...rotation],
@@ -159,7 +163,7 @@ export class SpatialPlanCommitService {
         rotation: draft.rotation,
         scale: draft.scale,
         ...(parentId === null ? {} : {parentId}),
-        ...(group ? {anchor:[0,0,0],anchorPolicy:"explicit",pivot:[0,0,0],pivotPolicy:"explicit"} : {
+        ...(group ? {anchor:[0,0,0],anchorPolicy:"explicit",pivot:[0,0,0],pivotPolicy:"explicit",...(draft.domain === undefined ? {} : {domain:draft.domain})} : {
           geometry:draft.geometry,material:draft.material,instanceState:draft.instanceState,
           ...(draft.semantic === undefined ? {} : {semantic:draft.semantic}),
           ...(draft.collisionMode === undefined ? {} : {game:{collisionMode:draft.collisionMode}})

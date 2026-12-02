@@ -1,3 +1,5 @@
+import { normalizeDomainBounds } from "../../instance-graph/src/index.js";
+
 export const SPATIAL_CREATE_COMMAND = "object.create.geometry";
 
 const CREATION_KEYS = new Set([
@@ -10,7 +12,8 @@ const CREATION_KEYS = new Set([
   "scale",
   "parent",
   "collisionMode",
-  "semantic"
+  "semantic",
+  "domain"
 ]);
 
 export function createSpatialPlanningFacade({
@@ -45,6 +48,7 @@ export function createSpatialPlanningFacade({
       }
 
       if(Object.hasOwn(options,"materialMaps")&&!allowMaterialMaps)throw Error("Mapas não autorizados neste programa.");
+      if (Object.hasOwn(options,"domain")) throw Error("Use spatial.domain para definir um volume.");
       const normalized = normalizeCreationOptions(
         normalizedType,
         options
@@ -61,12 +65,20 @@ export function createSpatialPlanningFacade({
 
     group(options = {}) {
       const source = clone(options, "Grupo");
-      if (!source || typeof source !== "object" || Array.isArray(source) || Object.keys(source).some(k=>!["name","position","rotation","scale","parent"].includes(k))) throw Error("Opções de grupo inválidas.");
+      if (!source || typeof source !== "object" || Array.isArray(source) || Object.keys(source).some(k=>!["name","position","rotation","scale","parent","domain"].includes(k))) throw Error("Opções de grupo inválidas.");
       const normalized = normalizeCreationOptions("group", source);
       delete normalized.geometry;
+      if (source.domain !== undefined) normalized.domain = normalizeDomainBounds(source.domain);
       const handle = run.createHandle("object");
       run.emit(SPATIAL_CREATE_COMMAND, {handle, nodeKind:"group", ...normalized});
       return handle;
+    },
+
+    domain(options = {}) {
+      const source = clone(options, "Domínio");
+      if (!source || typeof source !== "object" || Array.isArray(source) || Object.keys(source).some(k=>!["name","parent","position","rotation","scale","bounds"].includes(k))) throw Error("Opções de domínio inválidas.");
+      const {bounds, ...groupOptions} = source;
+      return facade.group({...groupOptions, domain:normalizeDomainBounds(bounds)});
     },
 
     // Compound constructor: expands to ordinary, reviewable creation intents.
@@ -93,7 +105,7 @@ export function createSpatialPlanningFacade({
       if (run.commandCount + count > run.maxCommands) throw Error("Cômodo excede limite de comandos.");
       const groupOptions = {name};
       for (const key of ["parent","position","rotation","scale"]) if (source[key] !== undefined) groupOptions[key]=source[key];
-      const group = facade.group(groupOptions);
+      const group = facade.domain({...groupOptions,bounds:{min:[-w/2,0,-d/2],max:[w/2,h,d/2]}});
       const part = (label,role,size,position,color) => facade.create("box", {parent:group,name:`${name} / ${label}`,size,position,color,collisionMode:"solid",semantic:{role,tags:["room-part"]}});
       part("Piso","floor",[w+2*t,t,d+2*t],[0,-t/2,0],floorColor);
       part("Oeste","wall",[t,h,d+2*t],[-(w+t)/2,h/2,0],wallColor);

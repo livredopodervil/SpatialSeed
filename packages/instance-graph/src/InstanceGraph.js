@@ -22,6 +22,17 @@ const COMPILED_PROJECTION_DIAGNOSTICS = {
   replicaNodesMaterialized: 0
 };
 
+// Domain bounds are expressed in the assembly's local coordinates, not its mesh.
+export function normalizeDomainBounds(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).some(k => !["min", "max"].includes(k))) throw Error("Limites do domínio inválidos.");
+  const vectors = [value.min, value.max];
+  if (vectors.some(v => !Array.isArray(v) || v.length !== 3 ||
+      Array.from(v).some(x => typeof x !== "number" || !Number.isFinite(x) || Math.abs(x) > 1e9))) throw Error("Limites do domínio inválidos.");
+  if (value.min.some((x,i) => !(x < value.max[i]))) throw Error("Domínio exige volume positivo.");
+  return Object.freeze({min: Object.freeze([...value.min]), max: Object.freeze([...value.max])});
+}
+
 export function emptyInstanceGraph() {
   return Object.freeze({
     version: INSTANCE_GRAPH_VERSION,
@@ -92,7 +103,8 @@ export function resolveInstanceNode(scene, node) {
       kind: "group",
       instanceKind: "assembly",
       pivot: node.pivot ?? definition.pivot ?? IDENTITY_POSITION,
-      definitionId: definition.id
+      definitionId: definition.id,
+      ...(definition.domain === undefined ? {} : {domain: definition.domain})
     });
   }
   const override = ownInstanceOverride(node);
@@ -190,7 +202,8 @@ export function compactHierarchyRoots(scene, rootIds = []) {
           pivot: interned.pivot ?? child.pivot ?? null
         });
       });
-      const signature = assemblySignature(childEdges, node.pivot ?? null);
+      const domain = node.domain === undefined ? undefined : normalizeDomainBounds(node.domain);
+      const signature = assemblySignature(childEdges, node.pivot ?? null, domain);
       const preferredId = `assembly:${String(node.prototypeId ?? node.id)}`;
       const definitionId = reusableDefinitionId(
         definitions,
@@ -205,7 +218,8 @@ export function compactHierarchyRoots(scene, rootIds = []) {
           signature,
           prototypeId: String(node.prototypeId ?? node.id),
           pivot: node.pivot ?? IDENTITY_POSITION,
-          children: childEdges
+          children: childEdges,
+          ...(domain === undefined ? {} : {domain})
         });
         createdDefinitionIds.add(definitionId);
       }
@@ -633,6 +647,7 @@ function projectCompiledAssemblyRoot(graph, definition, rootInstance, knownIds) 
         instanceRootId: rootId,
         instancePath: Object.freeze([...template.path]),
         definitionId: template.definitionId,
+        ...(template.domain === undefined ? {} : {domain: template.domain}),
         projectedInstance: true
       }));
     } else {
@@ -683,6 +698,7 @@ function compiledDefinitionTemplates(graph, definitionId) {
           parentPath: Object.freeze([...path]),
           definitionId: childDefinition.id,
           transform,
+          ...(childDefinition.domain === undefined ? {} : {domain: childDefinition.domain}),
           pivot: freezeVector(
             child.pivot ?? childDefinition.pivot,
             3,
@@ -742,6 +758,7 @@ function projectAssemblyRoot(definition, instance, parentId = null) {
     instanceRootId: String(instance.id),
     instancePath: Object.freeze([]),
     definitionId: definition.id,
+    ...(definition.domain === undefined ? {} : {domain: definition.domain}),
     projectedInstance: true
   });
 }
@@ -834,6 +851,7 @@ export function resolveInstanceOccurrence(scene, value, { rootInstance = null } 
             instanceRootId: String(root.id),
             instancePath: Object.freeze(childPath),
             definitionId: childDefinition.id,
+            ...(childDefinition.domain === undefined ? {} : {domain: childDefinition.domain}),
             projectedInstance: true
           })
         : projectLeaf(childDefinition, root, {
@@ -1091,6 +1109,7 @@ function projectAssemblyChildren({
         instanceRootId: rootId,
         instancePath: Object.freeze(childPath),
         definitionId: childDefinition.id,
+        ...(childDefinition.domain === undefined ? {} : {domain: childDefinition.domain}),
         projectedInstance: true
       }));
       projectAssemblyChildren({
@@ -1240,7 +1259,8 @@ function freezeDefinition(value) {
       signature: String(value.signature ?? ''),
       prototypeId: String(value.prototypeId ?? id),
       pivot: freezeVector(value.pivot, 3, IDENTITY_POSITION),
-      children: Object.freeze((value.children ?? []).map(freezeChildEdge))
+      children: Object.freeze((value.children ?? []).map(freezeChildEdge)),
+      ...(value.domain === undefined ? {} : {domain: normalizeDomainBounds(value.domain)})
     });
   }
   throw new Error(`Tipo de definição inválido: ${value.type}.`);
@@ -1357,7 +1377,7 @@ function objectDefinitionSignature(node, payload) {
   ]);
 }
 
-function assemblySignature(children, pivot) {
+function assemblySignature(children, pivot, domain) {
   return JSON.stringify([
     pivot ?? null,
     children.map(child => [
@@ -1366,7 +1386,8 @@ function assemblySignature(children, pivot) {
       child.transform.rotation,
       child.transform.scale,
       child.overrides ?? null
-    ])
+    ]),
+    ...(domain === undefined ? [] : [domain])
   ]);
 }
 

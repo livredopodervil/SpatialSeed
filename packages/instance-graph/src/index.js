@@ -3,6 +3,7 @@ export {
   INSTANCE_NODE_KIND,
   INSTANCE_OCCURRENCE_ID_PREFIX,
   emptyInstanceGraph,
+  normalizeDomainBounds,
   normalizeInstanceGraph,
   hasInstanceGraph,
   isInstanceNode,
