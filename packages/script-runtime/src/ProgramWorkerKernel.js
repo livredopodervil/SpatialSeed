@@ -37,7 +37,9 @@ export function executeProgramRequest(
       )
         ? createSpatialPlanningFacade({
             run,
-            geometryTypes: normalized.geometryTypes
+            geometryTypes: normalized.geometryTypes,
+            allowMaterialMaps: normalized.allowedCommands.includes("appearance.maps.m2.set"),
+            allowScatter: normalized.allowedCommands.includes("surface.scatter.s1.set")
           })
         : null,
       camera: normalized.allowedCommands.some(command =>

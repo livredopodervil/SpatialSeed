@@ -11,7 +11,7 @@ import {spatialDelta} from "./spatial-delta-s143.mjs";
 import {streamFiles} from "./file-stream-s140.mjs";
 import {streamRooms} from "./procedural-stream-s133.mjs";
 import {attachShared} from "./shared-appearance-s124.mjs";
-import {attachStaticVisual} from "./static-visual-s118.js";
+import { ScaleWindow } from "../../../packages/spatial-frames/src/index.js";
 import { Region } from "../../../packages/core/src/Region.js?build=20260808-0053f";
 import { Sandbox } from "../../../packages/core/src/Sandbox.js?build=20260819-0054na";
 import {
@@ -31,7 +31,7 @@ import {
   REGION_BOX_REDUCER_CONTRIBUTION_ID,
   regionBoxModule
 } from "../../../packages/region-box/src/index.js?build=20260819-0054na";
-import { ThreeRegionRenderer } from "../../../packages/renderer-three/src/index.js?build=20260818-0054my&revision=20260820-0054nd2";
+import { ThreeRegionRenderer, readScatterTimeS2, createSurfaceScatterS1, attachStaticVisual } from "../../../packages/renderer-three/src/index.js?build=20260818-0054my&revision=20260820-0054nd2";
 import { OutlineRenderer } from "../../../packages/renderer-outline/src/OutlineRenderer.js?build=20260808-0053f";
 import {
   createVirtualResourceTree,
@@ -66,7 +66,7 @@ import {
 } from "../../../packages/platform-web/src/index.js?build=20260910-0054nf1";
 import { AppearanceRuntime } from "../../../packages/appearance-runtime/src/index.js?build=20260818-0054mx";
 import {
-  AppearanceBindingService
+  AppearanceBindingService, MaterialMapBatch, MATERIAL_MAP_COMMAND
 } from "../../../packages/appearance-binding/src/index.js?build=20260808-0053f";
 import {
   classifyChanges,
@@ -85,7 +85,7 @@ import {
   SKETCH_DESCRIPTOR_VERSION
 } from "../../../packages/sketch-descriptor/src/index.js?build=20260808-0053f";
 import {
-  SpatialSeedRuntime,
+  SpatialSeedRuntime, SceneContextQuery,
   RuntimeQueryRegistry,
   RuntimeEvents,
   RuntimeCapabilities,
@@ -93,7 +93,7 @@ import {
   resolveRuntimeProfile
 } from "../../../packages/runtime-api/src/index.js?build=20260808-0053f";
 import {
-  CAMERA_PLAN_COMMANDS,
+  CAMERA_PLAN_COMMANDS, SCATTER_PLAN_COMMAND, scatterPlanOperations,
   CameraPlanCommitService,
   ProcedureCatalog,
   ProgramSessionController,
@@ -352,10 +352,12 @@ export async function createWebRuntime({
     dependencies: temporalDependencies
   });
   let temporalExecution = null;
+  let scatterTimeChangedS2 = () => {};
   const rescheduleTemporalRuntime = changed => {
     if (!changed) return false;
     temporalRuntime.wakeAll();
     temporalExecution?.reconcile();
+    scatterTimeChangedS2();
     return true;
   };
   const updateTemporalDomain = (id, update) => {
@@ -1340,7 +1342,7 @@ export async function createWebRuntime({
       sandbox.getObject(objectId)?.game?.collisionMode ?? "solid"
   });
   const captureScaleVisual157=typeof renderer.attachRuntimeVisual==='function'?captureVisual157(renderer):()=>{throw Error('Interface visual nativa indisponível');};
-  const scaleWindow160=createWindowNative({renderer,sandbox,gameRuntime,visualFactory:captureScaleVisual157,pathTools,geometryRegistry});
+  const scaleWindow160=createWindowNative({renderer,sandbox,gameRuntime,visualFactory:captureScaleVisual157,pathTools,geometryRegistry,createScaleWindow:options=>new ScaleWindow(options)});
   const regionalPilot179=createRegionalPilot179({sandbox,reader:baseSandbox,readWindow:()=>scaleWindow160.status(),readFrame:id=>scaleWindow160.frame179(id),canMutate:()=>{viewerCoordinator.requireAuthority("alterar amostra regional");if(gameRuntime.state!=="running"||!["inativo","transferido","cancelado"].includes(gameRuntime.scaleJumpStatus157().phase))throw Error("Aguarde o fim da transição de escala");}});
   const domains182=installDomains182({renderer,sandbox,reader:baseSandbox,gameRuntime,readWindow:()=>scaleWindow160.status(),readFrame:id=>scaleWindow160.frame179(id),authority:()=>viewerCoordinator.requireAuthority("simular ambientes S182")});
   const cameraNavigation168=createGameCameraNavigation168({renderer,gameRuntime,cameraController});
@@ -2283,6 +2285,9 @@ export async function createWebRuntime({
     },
     { category: "appearance", mutates: true }
   );
+  const materialMapBatch = new MaterialMapBatch({sandbox,appearanceRuntime,geometryRegistry,
+    selection:()=>editor.selection.snapshot(),authority:()=>{viewerCoordinator.requireAuthority("editar mapas de material");requireNoMeshEdit("editar mapas de material");}});
+  commands.register(MATERIAL_MAP_COMMAND,args=>materialMapBatch.set(args),{category:"appearance",mutates:true,procedure:true});
   commands.register(
     "appearance.material.bind",
     ({ targetIds = null, appearanceId = undefined, materialPatch = null,
@@ -2612,6 +2617,16 @@ export async function createWebRuntime({
     const hasCamera = planCommands.some(intent =>
       CAMERA_PLAN_COMMANDS.includes(intent?.command)
     );
+    const hasScatter = planCommands.some(intent=>intent?.command===SCATTER_PLAN_COMMAND);
+    if (hasScatter) {
+      const operations = scatterPlanOperations(plan,sandbox.revision);
+      return surfaceScatterS1.apply(operations,{baseVersion:plan.baseVersion});
+    }
+    const hasMaps = planCommands.some(intent=>intent?.command===MATERIAL_MAP_COMMAND);
+    if(hasMaps){
+      if(plan?.planVersion!=="spatial-seed-program-plan-v1" || !Number.isInteger(plan.baseVersion) || !plan.runId || planCommands.some((intent,index)=>intent.sequence!==index||intent.command!==MATERIAL_MAP_COMMAND||!Array.isArray(intent.args?.targetIds)))throw Error("Plano de mapas inválido ou misturado com outras operações. Use planos separados.");
+      return materialMapBatch.apply(planCommands.map(i=>i.args),{baseVersion:plan.baseVersion});
+    }
     const hasSpatial = planCommands.some(intent =>
       intent?.command === SPATIAL_CREATE_COMMAND
     );
@@ -2637,11 +2652,18 @@ export async function createWebRuntime({
     timeoutMs: 5000,
     allowedCommands: [
       SPATIAL_CREATE_COMMAND,
+      MATERIAL_MAP_COMMAND,
+      SCATTER_PLAN_COMMAND,
       ...CAMERA_PLAN_COMMANDS
     ],
     geometryTypes: geometryRegistry.list(),
     maxCommands: 10000
   });
+  commands.register("program.plan.prepare",({source,seed=0,context=null}={})=>{
+    if(typeof source!=="string"||!source.trim())throw Error("Informe o código SpatialSeed em source.");
+    const baseVersion=sandbox.revision;
+    return programSession.run({runId:`program-context-${crypto.randomUUID()}`,baseVersion,seed,source,mode:"program",snapshot:context===null?null:{scene:sceneContext.inspect(context)}});
+  },{category:"procedures",mutates:false,asynchronous:true});
   const procedureCatalog = new ProcedureCatalog({
     storage: new BrowserProcedureCatalogStore()
   });
@@ -2676,13 +2698,14 @@ export async function createWebRuntime({
   );
   commands.register(
     "procedure.plan.prepare",
-    ({ name, parameters = {}, seed = 0 } = {}) =>
+    ({ name, parameters = {}, seed = 0, context = null } = {}) =>
       programSession.run({
         runId: `procedure-ui-${crypto.randomUUID()}`,
         baseVersion: sandbox.revision,
         seed,
         source: procedureCatalog.invocationSource(name, parameters),
-        mode: "program"
+        mode: "program",
+        snapshot: context===null?null:{scene:sceneContext.inspect(context)}
       }),
     {
       category: "procedures",
@@ -2900,7 +2923,19 @@ export async function createWebRuntime({
       }
     );
 
+  const surfaceScatterS1 = createSurfaceScatterS1({renderer,geometryRegistry,sandbox,
+    dispatch:dispatchRuntimeCommand,authority:()=>viewerCoordinator.requireAuthority("editar distribuição de superfície"),selection:()=>editor.selection.snapshot(),
+    readTime:id=>readScatterTimeS2(timeDomains,id)});
+  scatterTimeChangedS2=()=>{surfaceScatterS1.tick(true);renderer.invalidateRender("surface-scatter-domain-change");};
+  commands.register(SCATTER_PLAN_COMMAND,args=>surfaceScatterS1.set(args),{category:"appearance",mutates:true,procedure:true});
   const queries = new RuntimeQueryRegistry();
+  const sceneContext = new SceneContextQuery({sandbox,appearanceRuntime,selection:()=>editor.selection.snapshot()});
+  queries.register("appearance.maps.m4.inspect",args=>materialMapBatch.inspect(args));
+  queries.register("scene.context.inspect",args=>sceneContext.inspect(args));
+  queries.register("scene.context.diff",args=>sceneContext.diff(args));
+  queries.register("scene.context.contracts",({prefix="",offset=0,limit=60}={})=>{if(typeof prefix!=="string"||!Number.isInteger(offset)||offset<0||!Number.isInteger(limit)||limit<1||limit>100)throw Error("Paginação inválida.");const all=[...commands.describe().map(e=>({...e,type:"command"})),...queries.describe().map(e=>({...e,type:"query"}))].filter(e=>e.id.startsWith(prefix));return {version:1,entries:all.slice(offset,offset+limit),total:all.length,nextOffset:offset+limit<all.length?offset+limit:null,materialMap:{id:MATERIAL_MAP_COMMAND,args:{targetIds:"string[]",expandDescendants:"boolean, default false",slot:"string",descriptor:"texture descriptor or null",factors:"object",expectedRevision:"optional integer"},procedure:"spatial.map(args); material-only plan; plan commit; spatial.create(type,{...,materialMaps:[{slot,descriptor,factors}]})"},scatter:{id:SCATTER_PLAN_COMMAND,args:{targetIds:"string[] (existing objects)",rule:"S2 rule with expressions, density, sourceIds, etc.",remove:"boolean"},procedure:"spatial.scatter(args); scatter-only plan; plan commit"},creation:{scale:"[sx,sy,sz] positive"},context:{scope:["roots","selection","ids"],fields:["identity","transform","geometry","appearance","hierarchy"],limit:200}};});
+
+  queries.register("surface.scatter.s1.status",args=>surfaceScatterS1.status(args));
   queries
     .register("game.domains.status.s182",()=>domains182.status())
     .register("game.spatial.pilot.status.s179",()=>regionalPilot179.status())
@@ -3212,6 +3247,10 @@ export async function createWebRuntime({
     .register("selection.properties.transfer.describe", () =>
       propertyClipboard.describe()
     )
+    .register("appearance.maps.m2.read",({id}={})=>{
+      const object=sandbox.getObject(id);
+      return object ? {id:object.id,kind:object.kind,appearanceId:object.appearanceId,material:appearanceRuntime.projectObject(object).material??null} : null;
+    })
     .register("selection.appearance.inspect", ({
       targetIds = null
     } = {}) =>
@@ -3822,11 +3861,13 @@ export async function createWebRuntime({
       } else if (projection.changes.length) {
         renderer.applyChanges(projection.scene, projection.changes);
       }
+      surfaceScatterS1.sync(state);
       transformPreviews.projectionApplied(revision);
     },
     applyFull: (state, { revision = 0 } = {}) => {
       const projection = instanceGraphProjection.reset(state);
       renderer.update(projection.scene);
+      surfaceScatterS1.sync(state);
       transformPreviews.projectionApplied(revision);
     },
     interactionActive: () => Boolean(pathSketch.status().drawing)
@@ -3851,6 +3892,7 @@ export async function createWebRuntime({
         });
       }
 
+      if(classification.mode === "none") surfaceScatterS1.sync(state);
       runtime.emit("world.changed", {
         state,
         changes,
@@ -3913,6 +3955,7 @@ export async function createWebRuntime({
       viewerDirectory.announce();
     }
   );
+  runtime.onDispose(() => surfaceScatterS1.dispose());
   runtime.onDispose(() => sceneProjection.dispose());
 
   const unsubscribeSelection = editor.selection.subscribe(

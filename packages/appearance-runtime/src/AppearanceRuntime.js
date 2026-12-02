@@ -195,7 +195,7 @@ export class AppearanceRuntime {
   projectObject(object) {
     if (isLogicalSceneNode(object)) return object;
     const appearanceBinding = appearanceBindingForObject(object);
-    if (object.material) {
+    if (object.material && !(object.appearanceId && (object.projectedInstance || object.instanceKind === "object"))) {
       return { ...object, appearanceBinding };
     }
 
@@ -212,7 +212,7 @@ export class AppearanceRuntime {
       objects: (scene.objects ?? []).map(object => {
         if (isLogicalSceneNode(object)) return object;
         const appearanceBinding = appearanceBindingForObject(object);
-        if (object.material) return { ...object, appearanceBinding };
+        if (object.material && !(object.appearanceId && (object.projectedInstance || object.instanceKind === "object"))) return { ...object, appearanceBinding };
 
         return {
           ...object,

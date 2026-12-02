@@ -56,6 +56,42 @@ complementa, sem substituir:
   revisáveis e não acessam DOM, renderer ou sandbox.
 - Recursos equivalentes permanecem compartilhados enquanto a semântica permitir.
 
+## Paridade operacional da linguagem SpatialSeed
+
+- Toda operação de domínio oferecida pela GUI (inclusive gestos, lotes,
+  parâmetros de materiais, distribuição procedural e simulação) deve ter
+  equivalente na CLI nativa e em scripts/procedimentos SpatialSeed. Abrir o
+  console ou copiar uma string não é comprovação dessa paridade.
+- Use o registro público de comandos e consultas, schemas e serviços de
+  domínio compartilhados. A GUI é uma projeção desses contratos. Gestos
+  devem produzir parâmetros explícitos; scripts não podem depender de DOM,
+  estado de formulário ou renderer. Configurações de interface efêmeras
+  permanecem separadas do documento autoritativo.
+- Preserve o encapsulamento e dependências públicas dos módulos. Cada
+  capacidade deve ter fronteiras explícitas, testes e documentação que
+  permitam substituir um módulo independentemente; não duplique a lógica de
+  domínio na interface, no console ou em outro interpretador.
+- Não amplie permissões do sandbox de scripts por delegação arbitrária ao
+  runtime. Registre capacidades autorizadas, valide argumentos/planos,
+  mantenha revisão, histórico e atomicidade. Quando uma operação ainda não
+  tiver equivalente na linguagem, registre a lacuna como pendência; não a
+  apresente como concluída. Verifique execução real pela CLI e pelo caminho
+  de scripts/procedimentos, não somente presença em um menu ou registro.
+
+## Interação assistida por LLM
+
+- Consultas de contexto devem ser explícitas, limitadas por escopo, IDs, campos,
+  revisão e orçamento; não transmitir o documento completo automaticamente.
+- LLMs produzem comandos ou procedimentos nativos revisáveis. A execução de
+  scripts mantém o Worker SES, as capabilities autorizadas e a confirmação do
+  plano; não introduzir um segundo interpretador ou acesso direto ao DOM.
+- Grupos, subgrupos e ocorrências devem ser resolvidos pelos contratos de
+  hierarquia existentes. Alterações locais de aparência não modificam todas
+  as instâncias da definição sem autorização explícita.
+- A validação de um subconjunto da cena deve distinguir alterações observadas
+  de alterações fora do escopo. A integração não autoriza envio externo de
+  contexto, credenciais, comandos ou publicação remota.
+
 ## Forma de entrega
 
 - Para trabalho novo, use o `main` confirmado. Quando o pedido continuar um

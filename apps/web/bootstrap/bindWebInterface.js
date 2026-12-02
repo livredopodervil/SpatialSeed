@@ -1,4 +1,6 @@
-import { CommandPalette, FloatingPanelManager, SelectionMarquee, UiActionRegistry, UiRefreshCoordinator, WorkspaceShell, attachFormFieldHints, attachScrubbableFields, composeToolbar, createCommandPaletteEntries, createResourcePaletteEntries, formatConsoleEntry, formatRuntimeCommandForConsole } from "../../../packages/ui-widgets/src/index.js?build=20260818-0054mx";
+import {mountSurfaceScatterS1} from "./surface-scatter-inspector-s1.mjs";
+import {mountMaterialInspectorM2} from "./material-inspector-m2.mjs";
+import { mountMobileWorkspaceUi4, CommandPalette, FloatingPanelManager, SelectionMarquee, UiActionRegistry, UiRefreshCoordinator, WorkspaceShell, attachFormFieldHints, attachScrubbableFields, composeToolbar, createCommandPaletteEntries, createResourcePaletteEntries, formatConsoleEntry, formatRuntimeCommandForConsole } from "../../../packages/ui-widgets/src/index.js?build=20260818-0054mx";
 import {
   BrowserAssetFileGateway,
   BrowserProjectFileGateway
@@ -2026,6 +2028,26 @@ export function bindWebInterface({
   $("console-run").addEventListener("click", () => {
     runConsoleInput($("console-input").value);
   });
+  // Files and clipboard populate the existing native console, never auto-execute.
+  $("console-load-script").addEventListener("click", () => $("console-script-file").click());
+  $("console-script-file").addEventListener("change", async () => {
+    const input=$("console-script-file");
+    try {const file=input.files?.[0];if(!file)return;if(file.size>100000)throw Error("Script excede 100 KB.");
+      const text=await file.text();$("console-input").value=/\.js$/i.test(file.name)?"program "+text:text;$("console-input").focus();
+    }catch(error){$("console-output").value+=`\n${error.message}\n`;}finally{input.value="";}
+  });
+  $("console-paste-script").addEventListener("click",async()=>{
+    try{const text=await navigator.clipboard.readText();if(text.length>100000)throw Error("Texto excede 100 mil caracteres.");$("console-input").value=text;$("console-input").focus();}
+    catch(error){$("console-input").focus();$("console-output").value+="\nUse a opção Colar do teclado; o navegador bloqueou a leitura automática.\n";}
+  });
+  $("console-context-command").addEventListener("click",()=>{
+    $("console-input").value='runtime query scene.context.inspect {"scope":"selection","expandDescendants":true,"fields":["identity","transform","hierarchy","geometry","appearance"],"limit":30}';$("console-input").focus();
+  });
+  $("console-copy-context").addEventListener("click",async()=>{
+    try{const context=runtime.query("scene.context.inspect",{scope:"selection",expandDescendants:true,fields:["identity","transform","hierarchy","geometry","appearance"],limit:30});const text=JSON.stringify(context,null,2);$("console-output").value=text;await copyText(text,$("console-copy-context"));}
+    catch(error){$("console-output").value+=`\n${error.message}\n`;}
+  });
+
 
   $("status-console-form").addEventListener("submit", event => {
     event.preventDefault();
@@ -2731,6 +2753,37 @@ export function bindWebInterface({
   uiRefresh.flushNow("initial");
   refreshCameraObjects();
 
+  const disposeMaterialsM2=mountMaterialInspectorM2({runtime,root:$("inspector-form"),documentRoot});
+  const nativeMaterialRoot=documentRoot.querySelector("#mesh-edit-panel .edit-material-settings");
+  const disposeNativeMaterialsM3=nativeMaterialRoot ? mountMaterialInspectorM2({runtime,root:nativeMaterialRoot,documentRoot,native:true}) : ()=>{};
+  const openConsoleCommandUi4=(id,args,isQuery=false)=>{
+    const input=$("console-input");
+    const native=isQuery ? `runtime query ${id}` : formatRuntimeCommandForConsole(id);
+    // Reuse the native formatter. Replace only a recognized empty JSON argument.
+    const hasEmptyArgs=/\{\s*\}\s*$/.test(native);
+    input.value=!isQuery&&args&&hasEmptyArgs ? native.replace(/\{\s*\}\s*$/,JSON.stringify(args)) : native;
+    panelManager.show("#console-panel");
+    input.focus();
+    input.setSelectionRange?.(input.value.length,input.value.length);
+    if(!isQuery&&args&&!hasEmptyArgs) showNotice("Comando aberto; os argumentos JSON estão no painel de distribuição. Consulte help.");
+    return isQuery||hasEmptyArgs;
+  };
+  const scatterModelMemoryUi4={ids:[]};
+  const disposeScatterS1=mountSurfaceScatterS1({runtime,root:$("inspector-form"),documentRoot,openConsoleCommand:openConsoleCommandUi4,modelMemory:scatterModelMemoryUi4});
+  const disposeNativeScatterS1=nativeMaterialRoot ? mountSurfaceScatterS1({runtime,root:nativeMaterialRoot,documentRoot,openConsoleCommand:openConsoleCommandUi4,modelMemory:scatterModelMemoryUi4}) : ()=>{};
+  const openScatterUi4=()=>{
+    const selection=runtime.query("selection.snapshot");
+    if(!selection?.members?.length){showNotice("Selecione um objeto ou uma superfície primeiro.");return;}
+    const nativeMesh=Boolean(latestMeshEdit.active);
+    if(nativeMesh) openEditWorkspace();
+    else {panelManager.show("#inspector-panel");objectInspector.setActive(true);}
+    const target=(nativeMesh?nativeMaterialRoot:$("inspector-form"))?.querySelector("[data-surface-scatter-ui4]");
+    if(!target){showNotice("Distribuição procedural indisponível neste contexto.");return;}
+    for(let ancestor=target;ancestor;ancestor=ancestor.parentElement)if(ancestor.tagName==="DETAILS")ancestor.open=true;
+    browserWindow.requestAnimationFrame(()=>target.querySelector("summary")?.scrollIntoView({block:"start",inline:"nearest"}));
+  };
+  uiActions.register("surface.scatter.panel.open",openScatterUi4,{label:"Distribuição procedural de superfície",metadata:{category:"interface"}});
+  const disposeMobileWorkspaceUi4=mountMobileWorkspaceUi4({documentRoot,openScatter:openScatterUi4});
   const initialSelection = runtime.query("selection.snapshot");
   runtime.emit("selection.changed", initialSelection);
   runtime.emit("editor.changed", runtime.query("editor.snapshot"));
@@ -2747,6 +2800,11 @@ export function bindWebInterface({
       unsubscribeCharacterAnimation();
       unsubscribeMeasurement();
       unsubscribeSelection();
+      disposeMobileWorkspaceUi4();
+      disposeMaterialsM2();
+      disposeNativeMaterialsM3();
+      disposeScatterS1();
+      disposeNativeScatterS1();
       unsubscribeWorld();
       unsubscribeViewer();
       unsubscribeCameraObjects();

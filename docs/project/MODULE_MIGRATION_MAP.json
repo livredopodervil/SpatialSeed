@@ -332,6 +332,10 @@
       "target": "kernel",
       "disposition": "preserve-semantic-sketch-contract"
     },
+    "packages/spatial-frames": {
+      "target": "document",
+      "disposition": "preserve-relative-spatial-frames-and-multiscale-contracts"
+    },
     "packages/spatial-references": {
       "target": "authoring",
       "disposition": "preserve-reference-and-path-services"

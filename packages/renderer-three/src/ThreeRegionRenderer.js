@@ -1,3 +1,4 @@
+import {extractStaticAssetPartsS2} from "./SurfaceScatterAssetS2.mjs";
 import {staticMeshColliderJ27} from "./DemoMeshCollisionJ27.js";
 import * as THREE from "three";
 import { gameShadowFrame } from "./GameShadowFrameJ21.js";
@@ -240,6 +241,7 @@ export class ThreeRegionRenderer {
   #gameCollisionPoseRevisions = new Map();
   #animationBatchCulling = new Map();
   #runtimeVisuals = new Map();
+  #scatterAssetRevisionS2 = 0;
   #characterScales187 = new Map();
   #animationSurfaceDiagnostics = {
     captures: 0,
@@ -2330,6 +2332,7 @@ export class ThreeRegionRenderer {
       active: false
     };
     this.#runtimeVisuals.set(key, entry);
+    if (layer === "static-asset") this.#scatterAssetRevisionS2 += 1;
     this.#syncRuntimeVisualPose(entry);
     const handle = Object.freeze({ key, objectId: id, layerId: layer });
     this.setRuntimeVisualActive(handle, active);
@@ -2375,6 +2378,7 @@ export class ThreeRegionRenderer {
     const entry = this.#runtimeVisualEntry(handle);
     if (!entry) return false;
     const next = Boolean(active);
+    if (entry.layerId === "static-asset" && entry.active !== next) this.#scatterAssetRevisionS2 += 1;
     entry.active = next;
     entry.poseRoot.visible = next&&!entry.firstPerson190;
     if (entry.replaceBase) {
@@ -2408,8 +2412,23 @@ export class ThreeRegionRenderer {
     }
     entry.poseRoot.removeFromParent?.();
     this.#runtimeVisuals.delete(entry.key);
+    if (entry.layerId === "static-asset") this.#scatterAssetRevisionS2 += 1;
     this.invalidateRender(`runtime-visual-detach:${entry.key}`);
     return true;
+  }
+
+  // Geometry/material references only; ownership remains with the native asset layer.
+  readScatterAssetRevisionS2() { return this.#scatterAssetRevisionS2; }
+  readScatterSourceS2(objectId) {
+    const id = String(objectId);
+    const proxy = this.#meshes.get(id);
+    if (!proxy || proxy.userData.logicalOnly) return null;
+    proxy.updateMatrixWorld(true);
+    const entry = this.#runtimeVisuals.get(`static-asset:${id}`);
+    if (!entry?.active) return { worldMatrix: proxy.matrixWorld.clone(), parts: [] };
+    this.#syncRuntimeVisualPose(entry);
+    entry.poseRoot.updateMatrixWorld(true);
+    return extractStaticAssetPartsS2(proxy,entry.poseRoot,id);
   }
 
   #runtimeVisualEntry(handle) {
@@ -5014,6 +5033,14 @@ export class ThreeRegionRenderer {
     const proxy = this.#meshes.get(entry.objectId);
     if (!proxy || proxy.userData.logicalOnly) return false;
     proxy.updateMatrixWorld(true);
+    // Scatter is authored in the actual geometry's local frame, unlike character assets.
+    if (entry.layerId === "surface-scatter-s1") {
+      entry.poseRoot.matrixAutoUpdate = false;
+      entry.poseRoot.matrix.copy(proxy.matrixWorld);
+      entry.poseRoot.matrixWorldNeedsUpdate = true;
+      entry.poseRoot.updateMatrixWorld(true);
+      return true;
+    }
     const position = new THREE.Vector3();
     const quaternion = new THREE.Quaternion();
     const ignoredScale = new THREE.Vector3();

@@ -473,6 +473,20 @@ export class DevConsole {
   }
 
   #executeLine(line) {
+    const runtimeJson=/^runtime\s+(query|command|execute|exec)\s+(\S+)(?:\s+([\s\S]*))?$/i.exec(line);
+    if(runtimeJson){
+      const [,operation,id,body]=runtimeJson;
+      const args=body?.trim()?parseJson(body,"Argumentos do runtime"):{};
+      if(operation.toLowerCase()==="query")return this.queries.execute(id,args);
+      if(["program.plan.prepare","procedure.plan.prepare"].includes(id)){
+        if(this.pendingProgramPlan)throw Error("Existe plano pendente. Use plan commit ou plan discard.");
+        return Promise.resolve(this.commands.execute(id,args)).then(plan=>{
+          if(plan?.commands?.length)this.pendingProgramPlan=structuredClone(plan);
+          return plan;
+        });
+      }
+      return this.commands.execute(id,args);
+    }
     const tokens = this.#tokenize(line);
     const command = tokens.shift()?.toLowerCase();
 
@@ -1045,7 +1059,11 @@ export class DevConsole {
         "Arquivos JSON podem ser exportados e importados pelo menu Projeto.",
         "run aceita JSON e pode produzir um plano espacial ou de câmera.",
         "Planos não misturam mutações espaciais com câmera local.",
-        "merge rejeita conflitos; replace troca o catálogo atomicamente."
+        "merge rejeita conflitos; replace troca o catálogo atomicamente.",
+        "spatial.map({targetIds:[...],slot,descriptor,factors,expandDescendants}) produz plano de mapas sobre objetos existentes; não misture com criação/câmera.",
+        "spatial.create aceita scale:[sx,sy,sz] positivo e materialMaps:[{slot,descriptor,factors}] para novos objetos.",
+        "spatial.scatter({targetIds:[...],rule}) ou spatial.scatter({targetIds:[...],remove:true}); planos exclusivamente de distribuição, confirme com plan commit."
+
       ],
       examples: [
         "procedure define tower ({height=8}={}) => " +
@@ -3421,7 +3439,7 @@ function isProgramConsoleInput(source) {
 
 function isAsynchronousConsoleInput(source) {
   return isProgramConsoleInput(source) ||
-    /^runtime\s+test(?:\s|$)/i.test(String(source));
+    /^runtime\s+(?:test|(?:command|execute|exec)\s+(?:program|procedure)\.plan\.prepare)(?:\s|$)/i.test(String(source));
 }
 
 function splitAsynchronousConsoleInputs(source) {
@@ -3528,9 +3546,12 @@ function splitStatements(source) {
   let current = "";
   let quote = null;
 
+  let escaped = false;
   for (const character of String(source)) {
     if (quote) {
       current += character;
+      if (escaped) { escaped=false; continue; }
+      if (character === "\\") { escaped=true; continue; }
       if (character === quote) quote = null;
       continue;
     }

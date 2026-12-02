@@ -5,12 +5,16 @@ const CREATION_KEYS = new Set([
   "position",
   "rotation",
   "placement",
-  "color"
+  "color",
+  "materialMaps",
+  "scale"
 ]);
 
 export function createSpatialPlanningFacade({
   run,
-  geometryTypes = []
+  geometryTypes = [],
+  allowMaterialMaps = false,
+  allowScatter = false
 } = {}) {
   if (
     !run ||
@@ -37,6 +41,7 @@ export function createSpatialPlanningFacade({
         );
       }
 
+      if(Object.hasOwn(options,"materialMaps")&&!allowMaterialMaps)throw Error("Mapas não autorizados neste programa.");
       const normalized = normalizeCreationOptions(
         normalizedType,
         options
@@ -59,6 +64,17 @@ export function createSpatialPlanningFacade({
     }
   };
 
+  if(allowMaterialMaps)facade.map = (args={})=>{
+    if(!Array.isArray(args.targetIds)||!args.targetIds.length||args.targetIds.some(id=>typeof id!=="string"||!id))throw Error("spatial.map exige IDs explícitos de objetos existentes.");
+    if(!Object.hasOwn(args,"descriptor"))throw Error("spatial.map exige descriptor (null remove).");
+    return run.emit("appearance.maps.m2.set",clone(args,"Mapa de superfície"));
+  };
+  if (allowScatter) facade.scatter = (args = {}) => {
+    if (!Array.isArray(args.targetIds) || !args.targetIds.length || args.targetIds.some(id => typeof id !== "string" || !id.trim() || id !== id.trim())) throw Error("spatial.scatter exige IDs explícitos de objetos existentes.");
+    if (args.remove !== undefined && typeof args.remove !== "boolean") throw Error("remove deve ser booleano.");
+    if (!args.remove && (!args.rule || typeof args.rule !== "object" || Array.isArray(args.rule))) throw Error("spatial.scatter exige rule ou remove:true.");
+    return run.emit("surface.scatter.s1.set", clone(args, "Distribuição de superfície"));
+  };
   return Object.freeze(facade);
 }
 
@@ -95,6 +111,10 @@ function normalizeCreationOptions(type, options) {
   if (source.position !== undefined) {
     result.position = finiteVector(source.position, 3, "position");
   }
+  if (source.scale !== undefined) {
+    result.scale = finiteVector(source.scale, 3, "scale");
+    if (result.scale.some(v => v <= 0)) throw new RangeError("scale exige três valores positivos.");
+  }
   if (source.rotation !== undefined) {
     result.rotation = finiteVector(source.rotation, 4, "rotation");
   }
@@ -112,6 +132,10 @@ function normalizeCreationOptions(type, options) {
     result.color = nonEmptyString(source.color, "color");
   }
 
+  if(source.materialMaps!==undefined){
+    if(!Array.isArray(source.materialMaps)||source.materialMaps.length>16)throw Error("materialMaps deve ser uma lista de até 16 mapas.");
+    result.materialMaps=source.materialMaps;
+  }
   return clone(result, "Plano de criação");
 }
 

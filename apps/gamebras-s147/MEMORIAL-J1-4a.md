@@ -26,4 +26,4 @@ Manter a campanha e as duas caixas existentes; preparar uma área de entrada, ba
 
 ## Instalação
 
-`bash instalar-e-testar.sh` valida base, testes e hashes servidos, inicia servidor nativo S147 com parâmetros S1.91. `--only-open` verifica e reabre. Reversão local com `python -u instalar.py --rollback` no diretório extraído, após parar servidor. Nenhum push. `python inventariar-assets.py --output ~/storage/downloads/gamebras-assets-j14a.json` gera inventário para compartilhar depois de revisão. 
+`bash instalar-e-testar.sh` valida base, testes e hashes servidos, inicia servidor nativo S147 com parâmetros S1.91. `--only-open` verifica e reabre. Reversão local com `python -u instalar.py --rollback` no diretório extraído, após parar servidor. Nenhum push. `python inventariar-assets.py --output ~/storage/downloads/gamebras-assets-j14a.json` gera inventário para compartilhar depois de revisão.

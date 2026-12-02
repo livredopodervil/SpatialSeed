@@ -154,7 +154,7 @@ window.StudioRecorder={
   kind=type;commit=onFile;partIndex=0;skipResult=false;opening=false;closing=false;
   $('r35title').textContent=type==='video'?'Gravação de vídeo da cena':'Gravação de efeito sonoro' ;
   $('r35script').value=String(options?.script||'');$('r35scriptSection').hidden=!$('r35script').value.trim();
-  $('r35video').hidden=type!=='video';$('r35video').muted=true;$('r35video').controls=false; 
+  $('r35video').hidden=type!=='video';$('r35video').muted=true;$('r35video').controls=false;
   $('r35profile').value='natural';$('r35quality').value='160000';
   stat('Pronto. Toque em Gravar trecho. Nenhuma captura foi iniciada.');switchUI();d.showModal();focusParagraph();
  }

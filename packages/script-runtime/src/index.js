@@ -43,3 +43,4 @@ export {
   ProcedureCatalog,
   PROCEDURE_LIBRARY_SCHEMA_VERSION
 } from "./ProcedureCatalog.js";
+export { SCATTER_PLAN_COMMAND, scatterPlanOperations } from "./ScatterPlan.js";

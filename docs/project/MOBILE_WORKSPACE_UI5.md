@@ -1,0 +1,21 @@
+# UI5 — HUD compacto hierárquico
+
+Complementa UI4 instalada; não desfaz seus painéis roláveis nem a barra principal horizontal. Mantém `MobileWorkspaceUi4.mjs` como adaptador único de apresentação. O módulo continua montado pelo bootstrap existente. Nenhuma alteração no runtime, editor de malha, simuladores, renderer, formato do documento ou comandos existentes.
+
+## HUD
+
+A raiz é uma grade de ícones Unicode com duas colunas; cada ícone abre lateralmente o grupo nativo correspondente. Áreas identificadas por pequenos acentos de cor. Os ícones, cores, estados ativos, controles e ouvintes de ação das folhas continuam os do EditHud; não são duplicados. A ordem das categorias acompanha a ordem adaptativa dos grupos nativos. Preserva a visibilidade por contexto e preferências de grupo. Usa os três tamanhos nativos (26, 32, 42 pixels). O botão ▦ alterna grade original e hierarquia. O botão ‹ recolhe; ⁙ abre a distribuição existente. Há rolagem vertical e abertura por dois toques ou arrasto horizontal e soltura; a ação não é disparada ao soltar fora nem sobre controle desabilitado. Controles de valor (seletores, numéricos, cor, sliders) continuam acessíveis no grupo; não são transformados em botões sem parâmetros. Nenhum rótulo textual novo ocupa as células dos botões. Preferências nativas de tamanho, opacidade, dock e grupos não são substituídas. O layout radial permanece opção futura; nesta fatia a escolha lateral evita criar outro modelo de navegação.
+
+## Contrato CLI/linguagem
+
+O `AGENTS.md` reforça a equivalência operacional entre interface gráfica, CLI nativa e scripts/procedimentos SpatialSeed. Comandos públicos tipados, consultas e o documento são as fronteiras; não existe um interpretador extra de console ou persistência pelo DOM. Os controles nativos reutilizados mantêm as suas ações. Preferências efêmeras de UI não passam a integrar o documento por isso. Qualquer operação de domínio acessível por gesto deve ter uma representação paramétrica invocável sem DOM; a edição persistente passa por comando público, com validação, histórico e autorização apropriados.
+
+Auditoria inicial do snapshot UI4/S2: `createWebRuntime.js` registra `surface.scatter.s1.set` e a consulta `surface.scatter.s1.status`, e `appearance.maps.m2.set` e `appearance.maps.m2.read`. `DevConsole` delega `execute` e `query` ao runtime. Isso NÃO prova equivalência com programas/procedimentos: `ProgramSessionController` ainda recebe `allowedCommands: [SPATIAL_CREATE_COMMAND, ...CAMERA_PLAN_COMMANDS]` nesse ponto do bootstrap; existe uma sessão separada de animações sem comandos. O mecanismo de aprovação de planos também distingue criação espacial e câmera. É necessária uma auditoria do `script-runtime`, registros de capacidades, schemas, roteamento, aprovação e histórico antes de estender essa lista. Não liberar comandos por acesso arbitrário ao runtime/DOM, nem contornar autorização. Esta versão não altera a lista nem declara suportados em procedimentos os comandos M3/S2. O teste estático confirma apenas os pontos de integração encontrados. Não há auditoria integral de todos os botões/ações históricas.
+
+## Observação no dispositivo
+
+1. Abrir a nova origem e entrar no HUD compacto. Conferir barra principal horizontal e scroll vertical de painéis UI4.
+2. No ⚙, mudar Compacto/Normal/Ampliado. Confirmar dimensões das células e manutenção de ícones, cores e estados ativos; ocultar/mostrar grupos. Conferir seleção/mesh e mudança de ordem contextual.
+3. Pressionar ✥ e arrastar até ↔, ↻ ou ⤢; soltar, testar toque duplo em categoria/folha e o modo de ajuda ?. Deslizar para rolar categorias quando necessário; verificar que não aciona ao rolar ou cancelar. Testar grupos com selects e inputs, orientação/dock, teclado e paisagem. Usar ▦ para alternar sem perder preferências.
+4. Selecionar objeto, abrir ⁙, aplicar regra, consultar `runtime query surface.scatter.s1.status`. Aplicar/consultar mapas PBR. Salvar, recarregar e desfazer/refazer. Não interpretar a geração de um template de console como comprovação da execução de procedimentos.
+5. Antes de integração ao main, executar gates do AGENTS.md e registrar observação humana. CSS real e Android não foram testados no ambiente de criação; teste de navegador isolado usa HTML nativo recuperado e CSS fixture.

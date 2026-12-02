@@ -1,0 +1,19 @@
+// SpatialSeed: deterministic, periodic, data-only procedural textures, no scripts.
+export const FAMILIES = ['noise','stone','marble','wood','weave','brick','cellular','checker','gradient'];
+export const OUTPUTS = ['color','height','normal','orm'];
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const num=(x,d,a,b)=>x==null||!Number.isFinite(Number(x))?d:clamp(Number(x),a,b);
+const fract=x=>x-Math.floor(x), wrap=(x,n)=>((x%n)+n)%n;
+const rgb=s=>/^#[0-9a-f]{6}$/i.test(s??'')?s.toLowerCase():null;
+export function normalizeProceduralM2(p){
+ if(!p||typeof p!=='object'||!FAMILIES.includes(p.family))throw new TypeError('Família procedural inválida');
+ if(p.version!=null&&p.version!==1)throw new TypeError('Versão procedural desconhecida');
+ return {version:1,family:p.family,output:OUTPUTS.includes(p.output)?p.output:'color',resolution:[128,256,512,1024].includes(Number(p.resolution))?Number(p.resolution):256,seed:Math.trunc(num(p.seed,1,0,2147483647)),frequency:Math.round(num(p.frequency,8,1,64)),octaves:Math.round(num(p.octaves,4,1,6)),persistence:num(p.persistence,.5,.1,.9),contrast:num(p.contrast,1,0,4),warp:num(p.warp,.6,0,3),strength:num(p.strength,1,0,8),colorA:rgb(p.colorA)??'#53483c',colorB:rgb(p.colorB)??'#d6bd91',ao:num(p.ao,.65,0,1),roughness:num(p.roughness,.8,0,1),metalness:num(p.metalness,0,0,1)};
+}
+function hash(x,y,s){let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(s,1274126177);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;}
+function noise(u,v,n,s){const x=u*n,y=v*n,i=Math.floor(x),j=Math.floor(y),a=fract(x),b=fract(y),f=a*a*(3-2*a),g=b*b*(3-2*b);const h=(i,j)=>hash(wrap(i,n),wrap(j,n),s);return (h(i,j)*(1-f)+h(i+1,j)*f)*(1-g)+(h(i,j+1)*(1-f)+h(i+1,j+1)*f)*g;}
+function fbm(u,v,p){let sum=0,w=1,total=0;for(let k=0;k<p.octaves;k++){sum+=w*noise(u,v,p.frequency*2**k,p.seed+k*101);total+=w;w*=p.persistence;}return sum/total;}
+function cell(u,v,n,s){const x=u*n,y=v*n,i=Math.floor(x),j=Math.floor(y);let d=Infinity;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const ix=i+a,iy=j+b,px=ix+hash(wrap(ix,n),wrap(iy,n),s),py=iy+hash(wrap(ix,n),wrap(iy,n),s+1);d=Math.min(d,(px-x)**2+(py-y)**2);}return clamp(Math.sqrt(d));}
+function height(u,v,p){const n=p.frequency,f=fbm(u,v,p),x=u*n,y=v*n;let h=f;switch(p.family){case 'stone':h=.62*f+.38*cell(u,v,n,p.seed);break;case 'marble':h=.5+.5*Math.sin(2*Math.PI*(u*n+p.warp*(f-.5)));break;case 'wood':h=.5+.5*Math.sin(2*Math.PI*(u*n+p.warp*(f-.5)+.10*Math.sin(2*Math.PI*v)));break;case 'weave':h=.5+.24*Math.sin(2*Math.PI*x)+.24*Math.sin(2*Math.PI*y);h+=.03*(f-.5);break;case 'brick':{const rows=2*Math.ceil(n/2),row=Math.floor(v*rows),xx=fract(x+(row%2)*.5),yy=fract(v*rows);h=Math.min(xx,1-xx,yy,1-yy)<.065?.08:.65+.3*f;break;}case 'cellular':h=cell(u,v,n,p.seed);break;case 'checker':h=(Math.floor(x*2)+Math.floor(y*2))%2?.85:.15;break;case 'gradient':h=.5+.5*Math.cos(2*Math.PI*u*n);break;}return clamp(.5+(h-.5)*p.contrast);}
+const bytes=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+export function generateProceduralM2(raw){const p=normalizeProceduralM2(raw),n=p.resolution,field=new Float32Array(n*n),data=new Uint8Array(n*n*4),a=bytes(p.colorA),b=bytes(p.colorB);for(let y=0;y<n;y++)for(let x=0;x<n;x++)field[y*n+x]=height((x+.5)/n,(y+.5)/n,p);const at=(x,y)=>field[wrap(y,n)*n+wrap(x,n)];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const h=at(x,y),i=(y*n+x)*4;let c;if(p.output==='normal'){const dx=(at(x+1,y)-at(x-1,y))*p.strength*n/64,dy=(at(x,y+1)-at(x,y-1))*p.strength*n/64,l=Math.hypot(dx,dy,1);c=[127.5*(1-dx/l),127.5*(1+dy/l),127.5*(1+1/l)];}else if(p.output==='orm')c=[255*(1-p.ao*(1-h)),255*clamp(p.roughness*(.5+h)),255*p.metalness];else if(p.output==='height')c=[255*h,255*h,255*h];else c=a.map((v,j)=>v+(b[j]-v)*h);data.set([...c.map(v=>Math.round(clamp(v,0,255))),255],i);}return {width:n,height:n,data};}

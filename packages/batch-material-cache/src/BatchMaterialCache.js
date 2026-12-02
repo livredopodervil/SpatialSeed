@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { normalizeSurfaceMapsM1, PHYSICAL_MAPS_M3, attachSurfaceMapsM1, attachTextureM1, disposeTexturesM1 } from "./SurfaceMapsM1.mjs";
 import { RefCountCache } from "../../renderer-resource-cache/src/RefCountCache.js";
 
 export class BatchMaterialCache {
@@ -21,11 +22,7 @@ export class BatchMaterialCache {
       create: (_, descriptor) => this.#createMaterial(descriptor),
 
       dispose: record => {
-        if (record.textureCacheKey) {
-          this.resourceCache.releaseTexture(record.textureCacheKey);
-        }
-
-        record.material.map = null;
+        disposeTexturesM1(record, this.resourceCache);
         record.material.dispose();
       }
     });
@@ -52,7 +49,7 @@ export class BatchMaterialCache {
     };
 
     return this.materials.acquire(
-      materialCacheKey(descriptor.appearanceId, descriptor.renderProfile),
+      materialCacheKey(descriptor.appearanceId, descriptor.renderProfile, descriptor.material.surfaceMaps),
       descriptor
     );
   }
@@ -76,6 +73,7 @@ export class BatchMaterialCache {
     const parameters = resolved.parameters;
     const usesPhysicalMaterial =
       resolved.model === "physical" ||
+      PHYSICAL_MAPS_M3.some(key => resolved.surfaceMaps?.maps[key]) ||
       parameters.transmission > 0 ||
       parameters.dispersion > 0 ||
       parameters.iridescence > 0 ||
@@ -121,36 +119,16 @@ export class BatchMaterialCache {
         parameters.clearcoatRoughness;
     }
 
-    const acquiredTexture =
-      this.resourceCache.acquireTexture(resolved.texture);
-
-    const record = {
-      material: threeMaterial,
-      textureCacheKey: acquiredTexture?.key ?? null
-    };
-
-    if (!acquiredTexture) {
+    const record = { material: threeMaterial, textureCacheKey: null, textureKeys: [], disposed: false };
+    try {
+      if(!resolved.surfaceMaps?.maps.base)attachTextureM1(record, "map", resolved.texture, this.resourceCache);
+      attachSurfaceMapsM1(record, resolved.surfaceMaps, this.resourceCache);
       return record;
+    } catch (error) {
+      disposeTexturesM1(record, this.resourceCache);
+      threeMaterial.dispose();
+      throw error;
     }
-
-    if (acquiredTexture.value) {
-      threeMaterial.map = acquiredTexture.value;
-      threeMaterial.needsUpdate = true;
-      return record;
-    }
-
-    acquiredTexture.promise?.then(texture => {
-      if (!texture) return;
-      threeMaterial.map = texture;
-      threeMaterial.needsUpdate = true;
-    }).catch(error => {
-      console.error(
-        "Falha ao preparar material compartilhado",
-        error
-      );
-    });
-
-    return record;
   }
 }
 
@@ -186,6 +164,7 @@ export function resolveViewerMaterial(
     opacity: source.opacity,
     transparent: source.transparent,
     texture: source.texture,
+    ...(source.surfaceMaps ? { surfaceMaps: source.surfaceMaps } : {}),
     parameters: Object.freeze(parameters)
   });
 }
@@ -215,6 +194,7 @@ function normalizeMaterial(material = {}) {
     opacity: bounded(material.opacity, 0, 1, 1),
     transparent: Boolean(material.transparent),
     texture: material.texture ?? null,
+    surfaceMaps: normalizeSurfaceMapsM1(material.parameters),
     parameters: structuredClone(material.parameters ?? {})
   };
 }
@@ -289,10 +269,9 @@ function normalizeRenderProfile(profile = null) {
   });
 }
 
-function materialCacheKey(appearanceId, profile) {
-  return profile.side === "front"
-    ? appearanceId
-    : `${appearanceId}|side:${profile.side}`;
+function materialCacheKey(appearanceId, profile, surfaceMaps) {
+  const base = profile.side === "front" ? appearanceId : `${appearanceId}|side:${profile.side}`;
+  return surfaceMaps ? `${base}|surface:${JSON.stringify(surfaceMaps)}` : base;
 }
 
 function threeSide(side) {

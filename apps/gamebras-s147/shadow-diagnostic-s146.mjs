@@ -11,4 +11,3 @@ select.onchange=async()=>{select.disabled=true;try{const api=window.gbS1?.api;if
 document.getElementById('diag-panel').insertBefore(panel,document.getElementById('diag-log'));
 let configuredApi=null,attempting=false;
 const initialTimer=setInterval(async()=>{const api=window.gbS1?.api;if(!api||api===configuredApi||attempting)return;attempting=true;try{select.value='follow';await select.onchange();if(select.value==='follow'){configuredApi=api;clearInterval(initialTimer);}}finally{attempting=false;}},500);
-

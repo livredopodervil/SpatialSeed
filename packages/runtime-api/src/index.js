@@ -8,3 +8,4 @@ export {
   describeRuntimeProfiles,
   resolveRuntimeProfile
 } from "./RuntimeProfile.js";
+export { SceneContextQuery } from "./SceneContextQuery.mjs";

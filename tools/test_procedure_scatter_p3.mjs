@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {executeProgramRequest} from '../packages/script-runtime/src/ProgramWorkerKernel.js';
+import {scatterPlanOperations,SCATTER_PLAN_COMMAND} from '../packages/script-runtime/src/ScatterPlan.js';
+import {prepareScatterBatch,buildPlans,updatePlanTime} from '../packages/renderer-three/src/SurfaceScatterCoreS1.mjs';
+import {compileAffineExpression,evaluateCompiledAffineExpression,createAffineEvaluationContext} from '../packages/selection-operations/src/AffineProgram.js';
+// This trusted evaluator is only for this fixed regression fixture; runtime uses SES.
+const evaluate=(source,endowments)=>Function(...Object.keys(endowments),'return ('+source+')')(...Object.values(endowments));
+const request=(source,allowedCommands=['object.create.geometry',SCATTER_PLAN_COMMAND])=>({runId:'p3',baseVersion:5,seed:42,source,mode:'program',geometryTypes:['box'],allowedCommands,maxCommands:100,maxOutput:10});
+const program=executeProgramRequest(request('spatial.scatter({targetIds:["a"],rule:{density:4,limit:8,mode:"cards",expressions:{bend:"0.1*sin(t+x)"}}});spatial.scatter({targetIds:["b"],rule:{density:2,limit:4}});'),{evaluate});
+assert.equal(program.type,'program.completed',JSON.stringify(program.error));
+const operations=scatterPlanOperations(program.plan,5);
+assert.throws(()=>scatterPlanOperations(program.plan,6));
+assert.throws(()=>scatterPlanOperations({...program.plan,commands:[...program.plan.commands,{sequence:2,command:'object.create.geometry',args:{}}]},5));
+assert.equal(executeProgramRequest(request('spatial.scatter({targetIds:["a"],rule:{}})',['object.create.geometry']),{evaluate}).type,'program.failed');
+const input={current:[],operations,readSelection:()=>{throw Error('seleção não permitida')},describe:id=>{if(!['a','b'].includes(id))throw Error('objeto inexistente')},hasObject:id=>['a','b'].includes(id)};
+const {next,targetIds}=prepareScatterBatch(input);assert.deepEqual(targetIds,['a','b']);assert.equal(next.length,2);
+assert.throws(()=>prepareScatterBatch({...input,operations:[...operations,{targetIds:['x'],rule:{}}]}));assert.equal(input.current.length,0);
+const surface={positions:[0,0,0,0,0,2,2,0,0]};const make=()=>buildPlans(next.map(e=>({...e,surface})),compileAffineExpression,evaluateCompiledAffineExpression,createAffineEvaluationContext,()=>0);
+const plans=make();assert.deepEqual(plans.map(p=>p.points),make().map(p=>p.points));assert(updatePlanTime(plans[0],.5));assert(!updatePlanTime(plans[0],.5));
+assert.deepEqual(prepareScatterBatch({...input,current:next,operations:[{targetIds:['a'],remove:true}]}).next.map(e=>e.id),['b']);
+console.log('PASS: procedimentos P3: permissões, revisão, lote, seleção independente, determinismo, tempo e remoção.');

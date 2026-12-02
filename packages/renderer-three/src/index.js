@@ -34,3 +34,6 @@ export {
   mirrorGeometryXInPlace,
   positiveInstanceMatrixForMirror
 } from "./MirroredGeometry.js?build=20260809-0053m";
+export { readScatterTimeS2 } from "./SurfaceScatterCoreS1.mjs";
+export { createSurfaceScatterS1 } from "./SurfaceScatterS1.mjs";
+export { attachStaticVisual } from "./StaticVisualS118.js";

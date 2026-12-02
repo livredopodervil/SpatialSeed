@@ -1,3 +1,4 @@
+import { applyMaterialMapList, sameMapsM2 } from "../../appearance-binding/src/index.js";
 import {
   normalizeHexColor
 } from "../../property-registry/src/ColorCodec.js";
@@ -95,6 +96,8 @@ export class SpatialPlanCommitService {
         4,
         "rotation"
       );
+      const scale = finiteVector(args.scale ?? [1, 1, 1], 3, "scale");
+      if (scale.some(v => v <= 0)) throw new RangeError("scale exige três valores positivos.");
       const color = normalizeHexColor(args.color ?? "#6699cc");
       const name = args.name === undefined
         ? `${this.geometryRegistry.label(geometry.type)} ${
@@ -109,8 +112,9 @@ export class SpatialPlanCommitService {
         name,
         position: [...position],
         rotation: [...rotation],
-        scale: [1, 1, 1],
+        scale,
         color,
+        material: args.materialMaps===undefined?{color}:applyMaterialMapList({color},args.materialMaps),
         instanceState: {}
       };
     });
@@ -132,7 +136,7 @@ export class SpatialPlanCommitService {
         rotation: draft.rotation,
         scale: draft.scale,
         geometry: draft.geometry,
-        material: { color: draft.color },
+        material: draft.material,
         instanceState: draft.instanceState
       };
     });
@@ -186,7 +190,7 @@ export class SpatialPlanCommitService {
     const assetsBefore = this.appearanceRuntime.exportAssets();
 
     try {
-      const appearances = internColors(
+      const appearances = internMaterials(
         this.appearanceRuntime,
         compiled.objects
       );
@@ -195,7 +199,7 @@ export class SpatialPlanCommitService {
         objects: compiled.objects.map(object => {
           const next = {
             ...structuredClone(object),
-            appearanceId: appearances.get(object.material.color)
+            appearanceId: appearances.get(JSON.stringify(object.material))
           };
           delete next.material;
           return next;
@@ -252,20 +256,15 @@ function normalizePlan(plan) {
   };
 }
 
-function internColors(runtime, objects) {
-  const counts = new Map();
-  for (const object of objects) {
-    const color = object.material.color;
-    counts.set(color, (counts.get(color) ?? 0) + 1);
-  }
-
-  const appearances = new Map();
-  for (const [color, count] of counts) {
-    const created = runtime.internLegacyMaterial({ color });
-    if (count > 1) {
-      runtime.retainAppearance(created.appearanceId, count - 1);
-    }
-    appearances.set(color, created.appearanceId);
+function internMaterials(runtime, objects) {
+  const groups=new Map();
+  for(const object of objects){const key=JSON.stringify(object.material);const entry=groups.get(key)??{material:object.material,count:0};entry.count++;groups.set(key,entry);}
+  const appearances=new Map();
+  for(const [key,{material,count}] of groups){
+    const created=runtime.internLegacyMaterial(material);
+    if(material.parameters?.surfaceMaps && !sameMapsM2(runtime.legacyMaterial(created.appearanceId).parameters?.surfaceMaps,material.parameters.surfaceMaps))throw Error("Catálogo não preservou mapas da criação.");
+    if(count>1)runtime.retainAppearance(created.appearanceId,count-1);
+    appearances.set(key,created.appearanceId);
   }
   return appearances;
 }

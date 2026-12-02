@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { normalizeProceduralM2, generateProceduralM2 } from "./ProceduralTextureM2.mjs";
 import { RefCountCache } from "./RefCountCache.js";
 
 export class ThreeResourceCache {
@@ -46,7 +47,7 @@ export class ThreeResourceCache {
 
   acquireTexture(textureState) {
     const descriptor = normalizeTextureState(textureState);
-    if (!descriptor.src) return null;
+    if (!descriptor.src && !descriptor.procedural) return null;
 
     const key = JSON.stringify(descriptor);
     return this.textures.acquire(key, descriptor);
@@ -72,7 +73,9 @@ export function normalizeTextureState(textureState = null) {
   const state = textureState ?? {};
 
   return {
-    src: String(state.src ?? ""),
+    src: state.procedural ? "" : String(state.src ?? ""),
+    ...(state.procedural ? {procedural: normalizeProceduralM2(state.procedural)} : {}),
+    ...(state.channel != null ? {channel: Math.max(0,Math.min(3,Math.trunc(finite(state.channel))))} : {}),
     colorSpace: String(state.colorSpace ?? "srgb"),
     flipY: Boolean(state.flipY ?? true),
     wrap: String(state.wrap ?? "repeat"),
@@ -83,6 +86,15 @@ export function normalizeTextureState(textureState = null) {
 }
 
 function loadTexture(loader, descriptor) {
+  if (descriptor.procedural) {
+    const {data,width,height}=generateProceduralM2(descriptor.procedural);
+    const texture=new THREE.DataTexture(data,width,height,THREE.RGBAFormat);
+    texture.generateMipmaps=true;
+    texture.minFilter=THREE.LinearMipmapLinearFilter;
+    texture.magFilter=THREE.LinearFilter;
+    configureTexture(texture,descriptor);
+    return texture;
+  }
   return new Promise((resolve, reject) => {
     loader.load(
       descriptor.src,
@@ -107,6 +119,7 @@ function configureTexture(texture, descriptor) {
     texture.colorSpace = THREE.SRGBColorSpace;
   }
 
+  if (descriptor.channel != null) texture.channel = descriptor.channel;
   texture.flipY = descriptor.flipY;
   texture.wrapS = wrapping;
   texture.wrapT = wrapping;

@@ -7,13 +7,13 @@ import {makeGrainTexture,hideGrid} from './world-visual-s165.mjs';
 import {createScene163} from "./scene-window-native-s163.mjs?v=172";
 import {ancestorColliders,floorSupport,safeGrowLocal,residentEdgeSpec} from '../../../packages/spatial-frames/src/scale-support-s161.mjs?v=172';
 import * as T from 'three';
-import {ScaleWindow,mapPoint} from '../../../packages/spatial-frames/src/scale-window.mjs';
+import {ScaleWindow,mapPoint} from '../../../packages/spatial-frames/src/index.js';
 import {parse,parentOf,childOf,edgeSpec} from '../../gamebras-s147/multiscale-model.mjs';
 import {ROOM_PARTS,levelColor} from '../../gamebras-s147/scale-visual-core.mjs';
 const PARTS=[...ROOM_PARTS,{name:'exit',p:[-2,.025,0],size:[.85,.05,.85]}];
 const oid=p=>`adj-0-${p.name==='floor'?'floor':p.name}-s160`;
 const LAYER='scale-window-s160';
-export function createWindowNative({renderer,sandbox,gameRuntime,visualFactory,pathTools,geometryRegistry}){
+export function createWindowNative({renderer,sandbox,gameRuntime,visualFactory,pathTools,geometryRegistry,createScaleWindow=options=>new ScaleWindow(options)}){
  let state=null;
  const objects=()=>sandbox.getSnapshot().objects;
  const n=()=>{if(!state)throw Error('Janela não inicializada');return state;};
@@ -38,12 +38,12 @@ export function createWindowNative({renderer,sandbox,gameRuntime,visualFactory,p
  function status(){if(!state)return {ready:false};const s=n(),w=s.window,g=support(),physics=gameRuntime.status(),guided=freeScaleMarker170(physics);if(g)s.lastSupport=g.id;
  const targets=['in','out'].flatMap(direction=>{const id=w.neighbor(direction),free=freeScaleMarker180(physics);if(!id||!scaleAccess170(direction)||(!free&&s.naturalExit))return [];
   const onParent=s.naturalExit&&direction==='out'&&g?.id===id;
-  
+
   const f=w.relative(id),marker=onParent?gameRuntime.status().position:direction==='in'?f.offset:[-2,.05,0];return [{window160:true,direction,sourceId:w.active,targetId:id,marker:free?.marker??marker,onParent,free170:!!free,guided180:!!guided}];});if(s.author&&guided)targets.push(...s.author.linkedTargets(targets).map(t=>({...t,free170:false})));if(s.target173&&!sandbox.getObject(s.target173))s.target173=null;if(s.target173&&guided){for(const t of targets.filter(t=>!t.linkId&&t.free170))targets.push({...t,linkId:'native173:'+s.target173});}return {scene163:s.author?.status()??null,ready:true,active:w.active,anchor:w.anchor,naturalExit:s.naturalExit,characterFrame:w.active,supportRoom:g?.id??null,lastSupportRoom:s.lastSupport??w.active,supportRelativeScale:g?.relativeScale??null,ancestorColliderCount:s.colliderAuditJ13d?.structural??0,colliderAuditJ13d:s.colliderAuditJ13d??null,physicalSupportRoomJ13d:(/^scale161\|(ms:[^|]+)\|/.exec(physics.supportColliderId??'')?.[1]??null),levels:w.records.map(r=>({id:r.id,scale:w.relative(r.id).scale})),targets,refills:w.refills,transfers:w.transfers,poolSize:s.nodes.size,boxes:s.nodes.size*PARTS.length,windowPoolAllocations:s.poolAllocations,windowRootUpdates:w.transfers,anchorAttached:!!s.mount.parent,lastRebaseMs:s.lastRebaseMs??null,lastRefillMs:s.lastRefillMs??null,needsRefill:w.needsRefill(),integrity191:s.integrity191??null};}
  function init({active,radius=4,naturalExit=false,authoring=false}={}){parse(active);if(state)throw Error('Janela já inicializada');if(authoring&&!naturalExit)throw Error('Autoria requer saída natural S1.61');if(naturalExit&&typeof gameRuntime.setScaleWindowColliders161!=='function')throw Error('Colisões multiescala não disponíveis');if(gameRuntime.status().state!=='running')throw Error('Jogo não iniciado');if(typeof renderer.attachRuntimeVisual!=='function'||typeof renderer.detachRuntimeVisual!=='function')throw Error('Camada visual nativa indisponível');
   // Only this canonical procedural prototype is supported; all levels share its immutable colliders.
   for(const p of ROOM_PARTS){const o=sandbox.getObject(oid(p));if(!o||o.geometry?.type!=='box'||o.game?.collisionMode!=='solid'||!o.position?.every((v,i)=>Math.abs(v-p.p[i])<1e-6)||!o.scale?.every((v,i)=>Math.abs(v*(o.geometry.size?.[i]??1)-p.size[i])<1e-6))throw Error('Colisor canônico divergente: '+oid(p));}
-  const window=new ScaleWindow({active,parent:parentOf,child:id=>childOf(id,5),edge:naturalExit?residentEdgeSpec:edgeSpec,radius,threshold:Math.min(3,radius-1)}),mount=new T.Group(),root=new T.Group(),geometry=new T.BoxGeometry(1,1,1),material=new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),nodes=new Map(),free=[];mount.add(root);
+  const window=createScaleWindow({active,parent:parentOf,child:id=>childOf(id,5),edge:naturalExit?residentEdgeSpec:edgeSpec,radius,threshold:Math.min(3,radius-1)}),mount=new T.Group(),root=new T.Group(),geometry=new T.BoxGeometry(1,1,1),material=new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),nodes=new Map(),free=[];mount.add(root);
   const tmp=new T.Object3D();for(let j=0;j<window.records.length;j++){const batch=new T.InstancedMesh(geometry,material,PARTS.length);batch.frustumCulled=false;batch.castShadow=true;batch.receiveShadow=true;batch.matrixAutoUpdate=false;for(let i=0;i<PARTS.length;i++){tmp.position.set(...PARTS[i].p);tmp.scale.set(...PARTS[i].size);tmp.updateMatrix();batch.setMatrixAt(i,tmp.matrix);}batch.instanceMatrix.needsUpdate=true;root.add(batch);free.push(batch);}
   const attached=[];try{for(const p of ROOM_PARTS){const id=oid(p),visual=p.name==='floor'?mount:new T.Group();renderer.attachRuntimeVisual(id,visual,{layerId:LAYER,replaceBase:true,active:true});attached.push(id);}
    if(!mount.parent)throw Error('Âncora visual não materializada');mount.parent.updateWorldMatrix(true,false);const m=mount.parent.matrixWorld;if(Math.abs(m.determinant())<1e-12)throw Error('Âncora singular');mount.matrixAutoUpdate=false;mount.matrix.copy(m).invert();mount.updateMatrixWorld(true);

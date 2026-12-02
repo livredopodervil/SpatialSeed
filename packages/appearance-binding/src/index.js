@@ -18,3 +18,5 @@ export {
 export {
   AppearanceBindingService
 } from "./AppearanceBindingService.js?build=20260730-0041b";
+export { MaterialMapBatch, MATERIAL_MAP_COMMAND, applyMaterialMapList } from "./MaterialMapBatch.mjs";
+export { sameMapsM2, materialMapsPatchM2, MAP_SLOTS } from "./MaterialSurfaceMaps.mjs";
