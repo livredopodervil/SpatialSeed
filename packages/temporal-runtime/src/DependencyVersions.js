@@ -55,3 +55,30 @@ function normalizeId(value) {
   if (!id) throw new TypeError("Identificador de dependência vazio.");
   return id;
 }
+
+// Reverse adjacency only: no scheduling policy, traversal or version semantics.
+// Both graph consumers and temporal operations use the same primitive.
+export class DependencyIndex {
+  #consumers = new Map();
+
+  add(dependencyId, consumerId) {
+    const key = normalizeId(dependencyId);
+    const consumer = normalizeId(consumerId);
+    const set = this.#consumers.get(key) ?? new Set();
+    set.add(consumer);
+    this.#consumers.set(key, set);
+  }
+
+  remove(dependencyId, consumerId) {
+    const key = normalizeId(dependencyId);
+    const consumer = normalizeId(consumerId);
+    const set = this.#consumers.get(key);
+    if (!set || !set.delete(consumer)) return false;
+    if (!set.size) this.#consumers.delete(key);
+    return true;
+  }
+
+  consumers(dependencyId) {
+    return (this.#consumers.get(normalizeId(dependencyId)) ?? []).values();
+  }
+}

@@ -3,7 +3,7 @@ import {
   EvolutionResult
 } from "./EvolutionResult.js?build=20260806-0050a1";
 import {
-  DependencyVersions
+  DependencyVersions, DependencyIndex
 } from "./DependencyVersions.js?build=20260806-0050a1";
 import {
   AnalyticTimeDomains
@@ -15,6 +15,7 @@ export class TemporalRuntime {
   #domains;
   #dependencies;
   #operations = new Map();
+  #dependencyIndex = new DependencyIndex();
   #listeners = new Set();
   #sequence = 0;
   #statistics = initialStatistics();
@@ -97,15 +98,23 @@ export class TemporalRuntime {
       skips: 0
     };
     this.#operations.set(key, operation);
+    for (const dependencyId of normalizedDependencies) {
+      this.#dependencyIndex.add(dependencyId, key);
+    }
     this.#notify("registered", { operationId: key });
     return this.describe(key);
   }
 
   unregister(id) {
     const key = normalizeId(id);
-    const changed = this.#operations.delete(key);
-    if (changed) this.#notify("unregistered", { operationId: key });
-    return changed;
+    const operation = this.#operations.get(key);
+    if (!operation) return false;
+    this.#operations.delete(key);
+    for (const dependencyId of operation.dependencyIds) {
+      this.#dependencyIndex.remove(dependencyId, key);
+    }
+    this.#notify("unregistered", { operationId: key });
+    return true;
   }
 
   enable(id, enabled = true) {
@@ -138,11 +147,7 @@ export class TemporalRuntime {
 
   wakeByDependency(dependencyId) {
     const id = normalizeId(dependencyId);
-    let count = 0;
-    for (const operation of this.#operations.values()) {
-      if (!operation.dependencyIds.includes(id)) continue;
-      if (this.#wakeOperation(operation)) count += 1;
-    }
+    const count = this.#wakeByDependencyInternal(id);
     if (count > 0) {
       this.#notify("dependency-wake", { dependencyId: id, count });
     }
@@ -168,8 +173,8 @@ export class TemporalRuntime {
     const affected = new Set();
     for (const id of ids) {
       versions[id] = this.#dependencies.bump(id);
-      for (const operation of this.#operations.values()) {
-        if (operation.dependencyIds.includes(id)) affected.add(operation);
+      for (const consumer of this.#dependencyIndex.consumers(id)) {
+        affected.add(this.#operations.get(consumer));
       }
     }
     let wakeCount = 0;
@@ -540,9 +545,8 @@ export class TemporalRuntime {
 
   #wakeByDependencyInternal(dependencyId) {
     let count = 0;
-    for (const operation of this.#operations.values()) {
-      if (!operation.dependencyIds.includes(dependencyId)) continue;
-      if (this.#wakeOperation(operation)) count += 1;
+    for (const consumer of this.#dependencyIndex.consumers(dependencyId)) {
+      if (this.#wakeOperation(this.#operations.get(consumer))) count += 1;
     }
     return count;
   }

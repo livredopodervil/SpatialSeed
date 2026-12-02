@@ -34,7 +34,7 @@ export class TemporalExecutionController {
 
   constructor({
     runtime,
-    surface,
+    surface = null,
     snapshot = () => null,
     apply = () => Object.freeze({ changed: false, applied: 0 }),
     publishEvents = () => 0,
@@ -65,7 +65,7 @@ export class TemporalExecutionController {
       "releaseFrameDemand",
       "invalidateRender"
     ]) {
-      if (typeof surface?.[method] !== "function") {
+      if (surface !== null && typeof surface[method] !== "function") {
         throw new TypeError(`Superfície temporal exige ${method}().`);
       }
     }
@@ -79,18 +79,20 @@ export class TemporalExecutionController {
     this.#setTimer = setTimer;
     this.#clearTimer = clearTimer;
 
-    this.#runtimeUnsubscribe = runtime.subscribe(event => {
-      if (event.reason !== "evaluated") this.#fault = null;
+    if (surface !== null) {
+      this.#runtimeUnsubscribe = runtime.subscribe(event => {
+        if (event.reason !== "evaluated") this.#fault = null;
+        this.reconcile();
+      });
+      this.#frameUnsubscribe = surface.subscribeFrame(
+        frame => this.#onFrame(frame)
+      );
       this.reconcile();
-    });
-    this.#frameUnsubscribe = surface.subscribeFrame(
-      frame => this.#onFrame(frame)
-    );
-    this.reconcile();
+    }
   }
 
   reconcile(globalTime = this.#runtime.domains.now()) {
-    if (this.#disposed) return this.status(globalTime);
+    if (this.#disposed || this.#surface === null) return this.status(globalTime);
     this.#statistics.reconciliations += 1;
     const readiness = this.#runtime.readiness(globalTime);
     this.#scheduleWake(readiness.nextWakeGlobalTime, globalTime);
@@ -101,6 +103,22 @@ export class TemporalExecutionController {
       this.#releaseFrameDemand();
     }
     return this.status(globalTime);
+  }
+
+  // Headless execution is explicit: the caller owns the simulation clock.
+  // The same evaluation/apply/event pipeline is used in visual mode.
+  step(globalTime = this.#runtime.domains.now()) {
+    if (this.#surface !== null) throw new Error("step() exige modo sem superfície.");
+    if (this.#disposed) throw new Error("Controlador temporal encerrado.");
+    if (this.#running !== null) throw new Error("Avaliação temporal em andamento.");
+    if (this.#fault) throw new Error("Controlador temporal em falha; use resetFault().");
+    if (!Number.isFinite(globalTime)) throw new RangeError("Tempo global inválido.");
+    this.#statistics.evaluationsStarted += 1;
+    // Reserve the running slot before calling user-supplied snapshot/evaluators.
+    this.#running = Promise.resolve().then(() => this.#evaluate(null, globalTime)).finally(() => {
+      this.#running = null;
+    });
+    return this.#running;
   }
 
   resetFault() {
@@ -166,9 +184,9 @@ export class TemporalExecutionController {
     return Object.freeze({ changed: false, continue: false });
   }
 
-  async #evaluate(frame) {
+  async #evaluate(frame, explicitTime) {
     try {
-      const globalTime = this.#runtime.domains.now();
+      const globalTime = explicitTime ?? this.#runtime.domains.now();
       const snapshot = this.#snapshot();
       const cycle = await this.#runtime.evaluateParallel({
         snapshot,
@@ -183,7 +201,7 @@ export class TemporalExecutionController {
       this.#statistics.appliedChanges += applyResult.applied;
       this.#statistics.publishedEvents += publishedEvents;
 
-      if (applyResult.changed) {
+      if (applyResult.changed && this.#surface !== null) {
         this.#surface.invalidateRender("temporal-commit");
         this.#statistics.renderInvalidations += 1;
       }

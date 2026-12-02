@@ -38,13 +38,11 @@ export class WorldDelta {
       );
     }
 
-    const prototypes = {
-      ...structuredClone(snapshot.prototypes)
-    };
-
-    const instances = {
-      ...structuredClone(snapshot.instances)
-    };
+    // applyChange only replaces entries and transform records. The final
+    // WorldSnapshot still deep-clones/freezes the complete result, so the
+    // previous deep clone of both collections is redundant.
+    const prototypes = { ...snapshot.prototypes };
+    const instances = { ...snapshot.instances };
 
     for (const change of this.changes) {
       applyChange(prototypes, instances, change);

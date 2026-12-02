@@ -6,7 +6,8 @@ export {
 } from "./EvolutionResult.js?build=20260806-0050a1";
 export {
   DEPENDENCY_VERSIONS_VERSION,
-  DependencyVersions
+  DependencyVersions,
+  DependencyIndex
 } from "./DependencyVersions.js?build=20260806-0050a1";
 export {
   ANALYTIC_TIME_DOMAINS_VERSION,

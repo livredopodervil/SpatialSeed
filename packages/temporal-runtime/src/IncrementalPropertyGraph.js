@@ -1,8 +1,10 @@
+import { DependencyIndex } from "./DependencyVersions.js?build=20260806-0050a1";
+
 export const INCREMENTAL_PROPERTY_GRAPH_VERSION = "incremental-property-graph-v1";
 
 export class IncrementalPropertyGraph {
   #nodes = new Map();
-  #consumers = new Map();
+  #consumers = new DependencyIndex();
   #statistics = {
     sourceWrites: 0,
     equalWrites: 0,
@@ -55,9 +57,7 @@ export class IncrementalPropertyGraph {
     };
     this.#nodes.set(key, node);
     for (const dependencyId of deps) {
-      const consumers = this.#consumers.get(dependencyId) ?? new Set();
-      consumers.add(key);
-      this.#consumers.set(dependencyId, consumers);
+      this.#consumers.add(dependencyId, key);
     }
     return this.describe(key);
   }
@@ -163,7 +163,7 @@ export class IncrementalPropertyGraph {
   }
 
   #invalidateConsumers(id) {
-    const pending = [...(this.#consumers.get(id) ?? [])];
+    const pending = [...(this.#consumers.consumers(id))];
     const visited = new Set();
     let count = 0;
     while (pending.length) {
@@ -176,7 +176,7 @@ export class IncrementalPropertyGraph {
         this.#statistics.invalidations += 1;
         count += 1;
       }
-      pending.push(...(this.#consumers.get(consumerId) ?? []));
+      pending.push(...(this.#consumers.consumers(consumerId)));
     }
     return count;
   }

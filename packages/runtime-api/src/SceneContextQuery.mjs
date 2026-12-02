@@ -2,7 +2,8 @@
 import { invertAffineMatrix } from "../../math-affine/src/index.js";
 const FIELDS = ['identity','transform','geometry','appearance','hierarchy','semantic','domain'];
 const MAX_BYTES=65536, MAX_VISITS=10000;
-const bytes=x=>new TextEncoder().encode(JSON.stringify(x)).length;
+const encoder=new TextEncoder();
+const bytes=x=>encoder.encode(JSON.stringify(x)).length;
 const bounded=(x,d,min,max)=>{const v=x??d;if(!Number.isInteger(v)||v<min||v>max)throw Error('Limite de consulta inválido.');return v;};
 const clean=(v,depth=0)=>{
   if(typeof v==='string')return v.startsWith('data:')?'[dados embutidos omitidos]':v.slice(0,512);
@@ -23,7 +24,7 @@ export class SceneContextQuery {
     if(kind!==null&&(typeof kind!=='string'||kind.length>256)||name!==null&&(typeof name!=='string'||name.length>256))throw Error('Filtro inválido.');
     offset=bounded(offset,0,0,MAX_VISITS);limit=bounded(limit,50,1,200);
     const roots=scope==='ids'?ids:scope==='selection'?this.selection().members.map(m=>m.objectId):null;
-    const missing=[],items=[],seen=new Set();let matched=0,visited=0,more=false,stopped=false;
+    const missing=[],items=[],seen=new Set();let matched=0,visited=0,more=false,stopped=false,itemsBytes=2;
     const selector={scope,ids:scope==='ids'?[...ids]:[],expandDescendants,fields:[...new Set(fields)],kind,name,offset,limit};
     if(bytes(selector)>8192)throw Error('Seletor excede 8 KiB; subdivida os IDs.');
     function* children(sandbox,parent){let start=0;while(true){const p=sandbox.listObjectChildren(parent,{offset:start,limit:128});yield* p.items;if(p.nextOffset==null)break;start=p.nextOffset;}}
@@ -40,8 +41,11 @@ export class SceneContextQuery {
       if(fields.includes('semantic'))item.semantic=clean(o.semantic??null);
       if(fields.includes('geometry'))item.geometry=clean(o.geometry??{type:o.kind});
       if(fields.includes('appearance')){const mat=o.appearanceId||o.material?this.appearanceRuntime.projectObject(o).material:null;item.appearance=clean({id:o.appearanceId??null,material:mat,binding:o.appearanceBinding??null});}
-      if(bytes(item)>16000)throw Error('Projeção individual excede orçamento; selecione menos campos.');
-      if(bytes(items)+bytes(item)>MAX_BYTES-8192){more=true;break;}
+      const itemBytes=bytes(item);
+      if(itemBytes>16000)throw Error('Projeção individual excede orçamento; selecione menos campos.');
+      // Preserve the original admission rule; account for commas in the next iteration.
+      if(itemsBytes+itemBytes>MAX_BYTES-8192){more=true;break;}
+      itemsBytes+=itemBytes+(items.length?1:0);
       items.push(item);
     }
     const result={version:1,revision,selector,items,missing,visited:Math.min(visited,MAX_VISITS),nextOffset:more?offset+items.length:null,truncated:more||stopped,scanLimitReached:stopped};
