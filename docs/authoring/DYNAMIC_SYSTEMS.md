@@ -155,3 +155,7 @@ chama os contratos `stage.*`, sem nova física. Persistência dos vínculos no p
 entradas analógicas, seleção de biblioteca e campanha ainda não implementadas.
 O estado do personagem e a simulação permanecem independentes; o avatar padrão
 é carregado pelo caminho nativo. A validação visual no dispositivo é pendente.
+
+### P5B-1: entradas tipadas (extensão aditiva)
+
+`inputs:[{ref:'input.x',kind:'axis'},{ref:'input.fire',kind:'button'}]` reserva campos iniciais neutros de entidades (0/false), sem escritores temporais ou de eventos. `sampleInputs({'input.x':0.5,'input.fire':true})` valida todas as entradas como lote atômico; rejeita campos desconhecidos, derivados, fora da faixa ou ausentes. A amostra precede o passo discreto. O mesmo mecanismo permite replay por agente/CLI JavaScript ou o adaptador do GameRuntime. Consulte `INTERACTIVE_STAGES.md` para vínculos, câmera e SVG. A evolução continua independente da projeção. Não presumir suporte de `inputs` em P5A.

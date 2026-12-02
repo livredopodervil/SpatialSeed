@@ -57,10 +57,10 @@ export function createDynamicSystemFromPlan(plan,{baseVersion=0}={}) {return new
 
 export class DynamicSystem {
   #state = new SimulationSessionState(); #graph = new IncrementalPropertyGraph(); #runtime; #controller; #interactions;
-  #time=0; #busy=false; #closed=false; #fault=null; #types=new Map(); #derived=new Set(); #entities=new Map(); #model; #eventIds=new Set();
+  #time=0; #busy=false; #closed=false; #fault=null; #types=new Map(); #derived=new Set(); #entities=new Map(); #model; #eventIds=new Set(); #inputs=new Map();
   constructor(input){
     bounded(input); const m=portableInteractionValue(input,'modelo');
-    keys(m,['version','id','timeUnit','entities','derived','operators','events','relations'],'Modelo');
+    keys(m,['version','id','timeUnit','entities','derived','operators','events','relations','inputs'],'Modelo');
     require(m.version===DYNAMIC_SYSTEM_VERSION && safe(m.id),'Versão/id de sistema inválido');require(['second','minute','step'].includes(m.timeUnit),'Unidade de tempo inválida');this.#model=m;
     const items=[];
     for(const e of list(m.entities,256,'entities')){
@@ -69,6 +69,12 @@ export class DynamicSystem {
       for(const [k,v] of Object.entries(e.state)){require(safe(k)&&scalar(v),'Campo de estado inválido');const ref=`${e.id}.${k}`;this.#types.set(ref,v);this.#graph.defineSource(ref,v);}
     }
     require(items.length>0,'Sistema sem entidades');this.#state.start({items});
+    // Explicit host-owned input slots; ordinary state cannot be overwritten by a controller.
+    for(const input of list(m.inputs??[],32,'inputs')){
+      keys(input,['ref','kind'],'Entrada');const {ref,kind}=input;
+      require(this.#types.has(ref)&&!this.#inputs.has(ref)&&['axis','button'].includes(kind),'Entrada inválida ou duplicada');
+      require(this.#types.get(ref)===(kind==='axis'?0:false),'Entrada deve começar neutra (0/false)');this.#inputs.set(ref,kind);
+    }
     const resolve=(id,ref)=>{const key=ref.includes('.')?ref:`${id}.${ref}`;require(this.#types.has(key)||this.#derived.has(key),`Referência inexistente: ${key}`);return key;};
     const getter=ref=>this.#graph.get(ref);
     for(const d of list(m.derived??[],512,'derived')){
@@ -79,7 +85,7 @@ export class DynamicSystem {
     const compileRule=(r,entity)=>{
       keys(r,['when','set'],'Regra');require(this.#entities.has(entity)&&record(r.set)&&Object.keys(r.set).length>0,'Regra sem estado');
       const condition=compile(r.when??true,x=>resolve(entity,x));
-      const setters=Object.entries(r.set).map(([k,v])=>{const ref=`${entity}.${k}`;require(safe(k)&&this.#types.has(ref),`Campo não gravável: ${ref}`);return [ref,compile(v,x=>resolve(entity,x))];});
+      const setters=Object.entries(r.set).map(([k,v])=>{const ref=`${entity}.${k}`;require(safe(k)&&this.#types.has(ref)&&!this.#inputs.has(ref),`Campo não gravável: ${ref}`);return [ref,compile(v,x=>resolve(entity,x))];});
       return {fields:setters.map(([ref])=>ref),evaluate:()=>{if(!condition.read(getter))return null;return setters.map(([ref,c])=>{const value=c.read(getter);require(scalar(value)&&sameType(this.#types.get(ref),value),`Tipo incompatível: ${ref}`);return {ref,value};});}};
     };
     this.#runtime=new TemporalRuntime({domains:new AnalyticTimeDomains({nowSeconds:()=>0})});
@@ -109,6 +115,11 @@ export class DynamicSystem {
   #enter(){if(this.#closed||this.#busy||this.#fault)throw Error('Sessão encerrada, ocupada ou em falha');this.#busy=true;}
   async advance(steps=1){require(Number.isSafeInteger(steps)&&steps>=0&&steps<=10000,'Passos fora do limite');this.#enter();try{for(let i=0;i<steps;i++){const result=await this.#controller.step(this.#time+1);if(result.error)throw result.error;this.#time++;}return this.status();}catch(e){this.#fault=String(e.message??e);throw e;}finally{this.#busy=false;}}
   async emit(id){require(this.#eventIds.has(id),'Evento desconhecido');this.#enter();try{return await this.#interactions.emit(id);}finally{this.#busy=false;}}
+  sampleInputs(values){
+    this.#enter();try{require(record(values),'Amostra de entrada inválida');const entries=Object.entries(values);require(entries.length===this.#inputs.size,'Amostra deve conter todas as entradas declaradas');
+      for(const [ref,value] of entries){const kind=this.#inputs.get(ref);require(kind==='axis'?typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<=1:kind==='button'&&typeof value==='boolean',`Entrada incompatível: ${ref}`);}
+      return this.#apply(entries.map(([ref,value])=>({ref,value})));}finally{this.#busy=false;}
+  }
   get(ref){require(!this.#closed,'Sessão encerrada');require(this.#types.has(ref)||this.#derived.has(ref),'Propriedade desconhecida');return this.#graph.get(ref);}
   status(){return {id:this.#model.id,time:this.#time,timeUnit:this.#model.timeUnit,characters:[...this.#entities.values()].filter(e=>e.kind==='character').map(e=>e.id),fault:this.#fault,closed:this.#closed,state:this.#state.status()};}
   snapshot(){if(this.#closed||this.#busy)throw Error('Sessão encerrada ou ocupada');return {model:this.#model,status:this.status(),state:this.#state.snapshot(),derived:Object.fromEntries([...this.#derived].map(ref=>[ref,this.get(ref)]))};}

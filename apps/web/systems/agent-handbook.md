@@ -1,10 +1,10 @@
-# SpatialSeed — capacidades, autoria e continuidade (P4C experimental)
+# SpatialSeed — capacidades, autoria e continuidade (P5B-1 candidato)
 
-Documento único gerado de fontes versionadas. Base confirmada no Termux: `3b6dd04d99c51e452c0b731431635a6ad14b07a5`; P4C Wilson aprovado (36 gates); primeira integração P5A candidata. Build web legado: 20261202-p4b3-authoring-r1. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
+Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 ainda requer gates no Android e aceitação visual. Build web legado: 20261202-p4b3-authoring-r1. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
 
 ## Como usar este documento
 - Geometria: console do editor, `program`, `plan status`, `plan commit` explícito.
-- Ambientes interativos P5A: botão Experimento 3D, pacote .stage.json, preparar, revisar, confirmar e jogar; consulte INTERACTIVE_STAGES.md.
+- Ambientes interativos P5A/P5B-1: botão Experimento 3D, pacote .stage.json, preparar, revisar, confirmar e jogar; consulte INTERACTIVE_STAGES.md.
 - Sistemas: botão Sistemas, carregar fonte, preparar/revisar/iniciar, avançar passos/eventos, exportar plano e snapshot. `system.define` não pertence ao console espacial.
 - Catálogo: as fontes dos providers registradas abaixo são referência concreta de parâmetros; o catálogo efetivamente autorizado depende da sessão (`runtime query geometry.catalog {}`). Nenhum asset externo é presumido disponível.
 - Continuidade: verificar HEAD, branch e estado real; preservar alterações. Não usar nomes de exemplos como IDs persistentes. Não há regra clínica no núcleo.
@@ -196,6 +196,10 @@ limitados. Não alegar persistência de vínculos, campanha, gestos ou teste Web
 sem evidência. Publique somente após aceitação do modo jogo integrado e
 confirmação do autor. Benchmarks antes/depois continuam obrigatórios.
 
+### P5B-1: projeções compartilhadas e controle direto
+
+Preserve autoridade do DynamicSystem, GUI/CLI e contratos prévios. Entrada normalizada deve escrever somente slots explicitamente declarados. O modo direto reutiliza GameRuntime e controles nativos sem física humanoide; regras de movimento/colisão analítica pertencem à fonte do autor. SVG é observador de buffers geométricos e estados existentes, com orçamento e desligamento; não implemente um segundo motor geométrico ou relógio. Compare as mesmas cargas antes/depois e faça aceitação visual Android antes de publicar. Não alegue exportação autônoma, colisão física móvel, interpolação ou persistência de vínculos nesta fatia. Base P5A publicada `b33c6c128cf5efe6bd7f78248a77062b2aacde61`; confirme HEAD real. Veja `docs/authoring/INTERACTIVE_STAGES.md`.
+
 
 ---
 
@@ -305,6 +309,10 @@ chama os contratos `stage.*`, sem nova física. Persistência dos vínculos no p
 entradas analógicas, seleção de biblioteca e campanha ainda não implementadas.
 O estado do personagem e a simulação permanecem independentes; o avatar padrão
 é carregado pelo caminho nativo. A validação visual no dispositivo é pendente.
+
+### Extensão experimental P5B-1
+
+`system.define` admite slots `inputs` tipados, reservados ao host; `spatialseed.stage-presentation/1` admite controle direto, bindings, câmera relativa e SVG derivado das malhas. Leia o contrato exato em `INTERACTIVE_STAGES.md`; esses campos são opcionais, não disponíveis no P5A publicado. Nenhum novo acesso a DOM, Three, rede ou execução arbitrária foi concedido ao SES.
 
 
 ---
@@ -594,7 +602,7 @@ O estado do personagem e a simulação permanecem independentes; o avatar padrã
     "playPause": true
   },
   "interactiveStage": {
-    "status": "experimental-candidate",
+    "status": "P5B-1-experimental-candidate",
     "contract": "spatialseed.stage/1",
     "presentation": "spatialseed.stage-presentation/1",
     "entry": "apps/web/ (Experimento 3D)",
@@ -606,7 +614,8 @@ O estado do personagem e a simulação permanecem independentes; o avatar padrã
       "stage.stop"
     ],
     "queries": [
-      "stage.status"
+      "stage.status",
+      "stage.svg"
     ],
     "sources": [
       "geometry",
@@ -624,18 +633,33 @@ O estado do personagem e a simulação permanecem independentes; o avatar padrã
       "track",
       "lamp",
       "needle",
-      "meter"
+      "meter",
+      "transform",
+      "visibility",
+      "native-mesh-svg"
     ],
     "documentation": "INTERACTIVE_STAGES.md",
     "example": "apps/web/systems/wilson.stage.json",
     "notImplemented": [
       "persistent stage links in project",
-      "analog input or dial drag",
+      "analog drag of physical dials",
+      "native orthographic WebGL and frame interpolation",
+      "physical collision response to projections",
       "campaign progression",
       "automatic gesture mapping",
       "library avatar chooser",
-      "physical collision response to projections"
-    ]
+      "arbitrary SVG widget authoring and standalone interactive SVG export"
+    ],
+    "direct": {
+      "player": "root handle; collisionMode none; no humanoid",
+      "inputs": "system.inputs [{ref,kind:axis|button}] plus presentation.inputs [{channel,ref}]; channels forward,strafe,jump,sprint,jumpPressed,sprintPressed",
+      "camera": "{eye,look,follow?,fov?}; offsets in world axes; perspective WebGL, orthographic SVG",
+      "bindings": "[{target,translate?,rotate?,scale?,visible?}]; translation world delta; rotation XYZ degrees and scale factor around canonical pivot",
+      "actionLabels": "optional {jump,sprint}",
+      "stopWhen": "boolean state ref",
+      "svgPreview": "optional boolean; stage.svg returns SVG string, triangles, omitted; native controls remain active",
+      "example": "apps/web/systems/orbital.stage.json"
+    }
   }
 }
 ```
@@ -803,6 +827,10 @@ entradas analógicas, seleção de biblioteca e campanha ainda não implementada
 O estado do personagem e a simulação permanecem independentes; o avatar padrão
 é carregado pelo caminho nativo. A validação visual no dispositivo é pendente.
 
+### P5B-1: entradas tipadas (extensão aditiva)
+
+`inputs:[{ref:'input.x',kind:'axis'},{ref:'input.fire',kind:'button'}]` reserva campos iniciais neutros de entidades (0/false), sem escritores temporais ou de eventos. `sampleInputs({'input.x':0.5,'input.fire':true})` valida todas as entradas como lote atômico; rejeita campos desconhecidos, derivados, fora da faixa ou ausentes. A amostra precede o passo discreto. O mesmo mecanismo permite replay por agente/CLI JavaScript ou o adaptador do GameRuntime. Consulte `INTERACTIVE_STAGES.md` para vínculos, câmera e SVG. A evolução continua independente da projeção. Não presumir suporte de `inputs` em P5A.
+
 
 ---
 
@@ -840,6 +868,25 @@ O exemplo é um laboratório aberto leve, sem o cenário completo de vidro da au
 ## Evolução e publicação
 
 Validações do incremento: `tools/test_stage_p5a.mjs` (fixture, `--ses`, `--vendor` com loader real), `tools/test_stage_projection_p5a.mjs` (Three real, adaptador de âncora sem WebGL). Comparar os mesmos benchmarks antes/depois incluindo Wilson, e medir a apresentação no dispositivo separadamente. O caminho de navegador e os gestos requerem confirmação humana. Persistência de modelo+vínculos em documento, seleção de biblioteca de personagens, controles analógicos, adaptação ao hospital e progressão ainda pendentes. A publicação experimental fica condicionada à aceitação do modo jogo integrado e não é autorizada implicitamente por este patch. Sem clone, bundle ou push; use o checkout existente. O documento de capacidades e evolução é regenerado junto do código.
+
+## P5B-1 — controle direto e representação vetorial (aditivo, candidato)
+
+Base publicada confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. Os contratos /1 anteriores são preservados; as opções abaixo exigem P5B-1. As afirmações anteriores de ausência de entrada analógica e transformações gerais referem-se a P5A. Não presumir suporte aos campos novos no editor P5A publicado. Não criar outro GameRuntime, física ou interpretador.
+
+**Entradas de sistema:** `system.define` aceita `inputs:[{ref:"input.x",kind:"axis"},{ref:"input.fire",kind:"button"}]`, até 32. Cada referência é um campo escalar inicial declarado (`0` para axis, `false` para button), reservado à entrada, não gravável por operadores/eventos. O host amostra todas as entradas atomicamente antes do passo com `DynamicSystem.sampleInputs({...})`; eixos finitos em [-1,1], botões booleanos. Sem escrita arbitrária sobre estado, sem callbacks do autor. A amostra pode ser reproduzida headless pela API, seguida de `advance(1)`. O novo contrato não modifica o formato de expressões. A execução usa a mesma fila temporal e o mesmo scheduler P5A; passo fixo, sem catch-up ou solver novo.
+
+**Apresentação:** opções aditivas de `spatialseed.stage-presentation/1`:
+
+- `direct:true` seleciona a geometria raiz `player` como entidade controlada sem corpo humanoide ou física gravitacional nativa. A geometria original permanece no documento; o GameRuntime mantém sessão, estado de input e saída. `player` exige um `binding` e `collisionMode:'none'`. `entry` continua variável explícita da fonte espacial; o exemplo orbital desloca o referencial da arena juntamente com a entrada.
+- `bindings` até 128, `{target,translate?,rotate?,scale?,visible?}`. Cada alvo único, geometria raiz criada na sessão com `collisionMode:'none'`. `translate`: vetor delta mundial relativo à origem original; `rotate`: XYZ em graus, delta ao redor do pivô canônico; `scale`: fatores relativos positivos [.001,100]; `visible`: booleano ou ref booleana. Vetores aceitam números ou refs numéricas. O runtime calcula uma amostra de pose, valida valores e aplica a sobreposição de animação já existente. Não cria colisores físicos móveis. Não vincular o proxy humanoide de P5A. Alterações editoriais durante controle direto encerram a sessão. Sem reescrever o documento a cada passo; parar remove o overlay e restaura visibilidade e câmera.
+- `inputs` mapeia cada ref declarada do modelo a `{channel,ref}` em modo direto. Canais `strafe` (lateral), `forward` (vertical no exemplo), `jump`/`sprint` (botões mantidos), `jumpPressed`/`sprintPressed` (pulso de borda ascendente, coalescido até a próxima amostra). Reutiliza `game.input.set`, joystick radial touch com zona morta, WASD/setas, Espaço e Shift, pointer capture e cancelamento existentes. O significado do canal é do autor. Não presume que forward seja locomoção terrestre. Pressões muito rápidas múltiplas no mesmo passo coalescem. Cancelamento de contexto, blur e pausa limpam a entrada. O reset mantém o jogo pausado e volta ao modelo inicial. `actionLabels:{jump:"Disparar",sprint:"..."}` renomeia os botões usados. Gamepad físico não conectado nesta fatia.
+- `camera:{eye:[x,y,z],look:[x,y,z],follow?:[bool,bool,bool],fov?:45}` em modo direto. Eye/look são offsets em eixos mundiais relativos à entidade; `follow` padrão [true,true,true]; `false` fixa aquele eixo no referencial de entrada. Fov 20–90 graus, direção não vertical. Permite câmera elevada oblíqua e câmera de perseguição/primeira pessoa por offsets, sem mudar regras. WebGL continua perspectiva; SVG usa projeção ortográfica na direção escolhida. Não há interpolação entre passos, colisão de câmera ou rotação da câmera com yaw da entidade nesta fatia.
+- `controls`: em modo direto, `target` omitido indica ação global no HUD; se presente, mantém regra P5A de alcance. `stopWhen` opcional ref booleana: pausa ao atingir condição terminal e impede retomar sem reset. Nenhuma regra de jogo no host.
+- `svgPreview:true`: habilita **Ver SVG ao vivo** e **Exportar SVG**. `runtime query stage.svg {}` devolve `{svg,triangles,omitted}`. Projeção vetorial de buffers geométricos residentes e suas matrizes transitórias, sem recriação de geometria; inclui rastros, indicadores e até seis valores do HUD. Projeta faces trianguladas com oclusão aproximada por ordenação de profundidade, não um z-buffer; transparências/texturas/GLB e avatar esquelético não são reproduzidos com fidelidade, picking SVG de objetos ainda não disponível. Limite 256 recursos de cena e 6000 triângulos; recursos acima do orçamento são omitidos e contados. Atualização sob demanda, até 10 Hz, nenhuma geração quando desligado. O SVG ao vivo mantém controles HUD/joystick nativos atuando na mesma sessão; exportação `.svg` é uma imagem estática, não um jogo autônomo. Não executa SVG/HTML arbitrário de agentes. O próximo contrato pode compor interfaces vetoriais declarativas com controles, widgets e ações; não criar outra autoridade nem misturar renderização com regras.
+
+**Exemplos:** `apps/web/systems/orbital.stage.json` (fontes `examples/stages/orbital-geometry.ss` e `examples/systems/orbital.ss`), um corredor de voo inspirado no gênero Zaxxon. A nave avança em -Z; joystick lateral/altitude, disparo por Espaço/touch, combustível, obstáculos altos/baixos/laterais, torres-alvo e reabastecimento. Modelo analítico simples, sem IA de inimigos, sem assets externos e sem fidelidade ao jogo comercial. As torres e pulso têm visibilidade ligada ao estado; colisão e pontuação na fonte do modelo. Todos os campos têm um único escritor temporal, incluindo combustível. Wilson mantém o modo personagem e passa a oferecer projeção vetorial de seus rastros/indicadores.
+
+**Aceitação:** abrir projeto novo na porta de teste, Experimento 3D → Corredor orbital → Preparar SES → Confirmar e jogar → Iniciar. Checar movimento lateral/vertical contínuo e simultâneo com disparo, liberação/cancelamento, câmera acompanhando o avanço, perda/reabastecimento, visibilidade de alvos, colisão, reset e saída. Alternar SVG e 3D durante voo; confirmar mesma fase e estado, exportar SVG, voltar ao 3D sem recarregar. Testar Wilson e personagem R12. O P5B-1 é candidato, não promoção automática. Gates `tools/test_stage_p5b.mjs` (fixture/SES/registry), `tools/test_stage_projection_p5b.mjs` (Three CPU), `tools/benchmark_stage_p5b.mjs` (novo baseline). Validar navegador Android, desempenho de frame e aparência antes da publicação. Interpolação, persistência, colisões nativas, progressão, interfaces SVG arbitrárias e export autônomo são próximos incrementos.
 
 
 ---
@@ -1359,6 +1406,10 @@ confundir teste de contrato com validação do modo jogo e gestos no navegador.
 Persistência de vínculos, hospital completo e campanhas são pendências. Regenerar
 handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.
 
+## P5B-1 — entidade controlada e projeção vetorial (candidato)
+
+P5A foi publicado em main no commit `b33c6c128cf5efe6bd7f78248a77062b2aacde61` e no prefixo separado do site. P5B-1 mantém o estado e evolução em DynamicSystem, com slots de entrada, controle direto no GameRuntime, overlay de transformações e SVG a partir dos buffers residentes. Corredor orbital é demonstração por autoria, não regra embutida. Publicação permanece pendente de gates e aceitação; interpolação, persistência de stage, colisões móveis e composição de interfaces SVG gerais permanecem abertas. Não altere as versões anteriores nem a main sem aprovação.
+
 
 ---
 
@@ -1465,6 +1516,10 @@ continua independente. Não alterar main, WebRTC ou publicação estável; não
 confundir teste de contrato com validação do modo jogo e gestos no navegador.
 Persistência de vínculos, hospital completo e campanhas são pendências. Regenerar
 handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.
+
+### P5B-1
+
+Base real informada e publicada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`, branch local `experiment/distributed-worlds-p4b3`, checkout `~/spatialseed-p4b3-20261202-111511-661176/candidato`. Patch incremental verifica HEAD, hashes e árvore limpa; sem clone, push ou merge. Teste na porta local 8942 para evitar confundir cache P5A. `apps/web/systems/orbital.stage.json` e Wilson demonstram controle direto e SVG. Verifique contrato `INTERACTIVE_STAGES.md`, regressões, medição antes/depois, `stage.svg` e touch no Android. Atualize documentação de capacidades e aceite visual antes de nova promoção. Estado candidato; não declarar validação de navegador.
 
 
 ---
@@ -3663,10 +3718,105 @@ ctl('more','Campo +',.31,'#426d95','event','field.increase');
 ctl('zero','Zerar B',.93,'#9a8353','event','field.off');
 ctl('reset','Reiniciar',1.55,'#9e6056','reset');
 const player=box('Jogador · entrada',entry,[.5,1.7,.5],'#93b5d0');
-return {version:'spatialseed.stage-presentation/1',player,intervalMs:40,controls,
+return {version:'spatialseed.stage-presentation/1',player,intervalMs:40,svgPreview:true,controls,
   tracks:[{anchor:disk,xyz:['alpha.x',.12,'alpha.z'],color:'#ffd17a',maxPoints:300},{anchor:disk,xyz:['electron.x',.13,'electron.z'],color:'#75c8ff',maxPoints:300},{anchor:disk,xyz:['positron.x',.14,'positron.z'],color:'#f2a6d7',maxPoints:300}],
   indicators:[{anchor:power,kind:'lamp',ref:'$playing',offset:[0,.16,0],size:.075,color:'#5ce8a3'},{anchor:dial,kind:'needle',ref:'field.B',offset:[0,.14,0],size:.19,color:'#f7f9fc',scale:.28}],
   meters:[{label:'Campo B (escalado)',ref:'field.B',graph:true},{label:'Velocidade² elétron',ref:'electron.speed2',graph:true},{label:'Partícula ativa',ref:'electron.active'}]};
+```
+
+
+---
+
+## Fonte: `examples/stages/orbital-geometry.ss`
+
+```javascript
+program
+// Independent authored demo: an orbital corridor, no special engine rules.
+// The entry is the reference origin of the entire example arena.
+const p=(x,y,z)=>[entry[0]+x,entry[1]+y-1.8,entry[2]+z];
+const box=(name,x,y,z,size,color)=>spatial.create('box',{name,position:p(x,y,z),size,color,collisionMode:'none'});
+// segmented floor improves both the depth-sorted SVG and perception of motion
+for(let i=0;i<12;i++){
+  box('Convés '+i,0,-.13,-i*6-2,[8.6,.18,5.96],i%2?'#354b58':'#405562');
+  for(const x of [-4.35,4.35])box('Lateral',x,.12,-i*6-2,[.24,.5,5.95],'#526d7a');
+  for(const x of [-3,0,3])box('Marca',x,-.025,-i*6,[.07,.015,1.5],'#7994a2');
+}
+box('Barreira alta a ultrapassar',0,.65,-12,[8.4,1.3,.35],'#ad5c49');
+box('Sinal superior',0,1.32,-12,[8.4,.05,.4],'#f1a078');
+box('Pórtico inferior',0,2.15,-28,[8.4,1.7,.35],'#447b8d');
+box('Sinal inferior',0,1.29,-28,[8.4,.05,.4],'#73d7ed');
+box('Barreira lateral esquerda',-2,.95,-46,[4.2,1.9,.35],'#ad5c49');
+const t1=box('Alvo A',-2,.5,-19,[.9,1,.9],'#c68f49');
+const t2=box('Alvo B',2,.5,-37,[.9,1,.9],'#c68f49');
+const depot=box('Reserva de combustível',0,.4,-55,[1,.8,1],'#42a579');
+const ship=box('Nave · fuselagem',0,1.8,0,[.50,.22,.85],'#d2e8ef');
+const nose=spatial.create('cone',{name:'Nave · proa',position:p(0,1.8,-.55),radius:.25,height:.65,radialSegments:4,rotation:[sin(-pi/4),0,0,cos(-pi/4)],color:'#83bed7',collisionMode:'none'});
+const wing=box('Nave · asas',0,1.77,.12,[1.22,.08,.43],'#8fc7dd');
+const cabin=box('Nave · cabine',0,1.95,-.05,[.26,.18,.38],'#305e84');
+const shadow=box('Sombra altimétrica',0,.035,0,[1.12,.025,.73],'#18252f');
+const laser=box('Pulso',0,1.8,0,[.07,.07,.65],'#ffea68');
+const motion=['ship.x','ship.dy','ship.z'];
+return {version:'spatialseed.stage-presentation/1',direct:true,player:ship,intervalMs:40,svgPreview:true,stopWhen:'game.over',
+  camera:{eye:[8,8,12],look:[0,-.6,-6],follow:[false,false,true],fov:42},
+  inputs:[{channel:'strafe',ref:'input.x'},{channel:'forward',ref:'input.y'},{channel:'jump',ref:'input.fire'},{channel:'jumpPressed',ref:'input.pulse'}],actionLabels:{jump:'Disparar'},
+  controls:[{id:'power',label:'Iniciar / pausar',action:'toggle'},{id:'reset',label:'Reiniciar missão',action:'reset'}],
+  bindings:[...([ship,nose,wing,cabin].map(target=>({target,translate:motion}))),{target:shadow,translate:['ship.x',0,'ship.z']},{target:laser,translate:['laser.x','laser.dy','laser.z'],visible:'laser.active'},{target:t1,visible:'t1.alive'},{target:t2,visible:'t2.alive'},{target:depot,visible:'depot.alive'}],
+  meters:[{label:'Combustível',ref:'ship.fuel'},{label:'Altitude',ref:'ship.altitude'},{label:'Pontos',ref:'game.score'},{label:'Missão',ref:'game.status'},{label:'Distância',ref:'game.distance'}]};
+```
+
+
+---
+
+## Fonte: `examples/systems/orbital.ss`
+
+```javascript
+program
+// Arcade example; all flight, fuel, laser and analytic hit rules are authored here.
+const g=k=>['get',k],add=(a,b)=>['add',a,b],sub=(a,b)=>['sub',a,b],mul=(a,b)=>['mul',a,b],min=(a,b)=>['min',a,b],max=(a,b)=>['max',a,b];
+const and=(...v)=>['and',...v],or=(...v)=>['or',...v],lt=(a,b)=>['lt',a,b],lte=(a,b)=>['lte',a,b],gte=(a,b)=>['gte',a,b],not=a=>['not',a],choose=(c,a,b)=>['if',c,a,b],abs=a=>choose(lt(a,0),mul(-1,a),a);
+const clamp=(a,l,h)=>min(h,max(l,a));
+const targets=[{id:'t1',x:-2,z:-19,r:.7,y:1,points:250},{id:'t2',x:2,z:-37,r:.7,y:1,points:250},{id:'depot',x:0,z:-55,r:.8,y:.8,points:500}];
+const entities=[{id:'input',state:{x:0,y:0,fire:false,pulse:false}},{id:'ship',state:{x:0,dy:0,z:0,fuel:100}},{id:'laser',state:{x:0,dy:0,z:0,active:false,cooldown:0}},{id:'game',state:{score:0,over:false,status:'EM VOO'}},...targets.map(t=>({id:t.id,state:{alive:true}}))];
+const derived=[];const d=(entity,field,expr)=>derived.push({entity,field,expr});
+d('ship','altitude',add(1.8,g('dy')));d('ship','nextX',clamp(add(g('x'),mul(.12,g('input.x'))),-3.45,3.45));d('ship','nextDY',clamp(add(g('dy'),mul(.075,g('input.y'))),-1.45,1.2));d('ship','nextZ',sub(g('z'),.12));d('ship','nextAltitude',add(1.8,g('nextDY')));
+const crosses=(old,next,z,r)=>and(gte(old,z-r),lte(next,z+r));
+const sCross=(z,r)=>crosses(g('ship.z'),g('ship.nextZ'),z,r);
+const lCross=(z,r)=>crosses(g('laser.z'),g('laser.nextZ'),z,r);
+d('laser','nextZ',sub(g('z'),.72));
+for(const t of targets){d('laser','hit_'+t.id,and(g('active'),g(t.id+'.alive'),lCross(t.z,t.r),lt(abs(sub(g('x'),t.x)),t.r),lte(add(1.8,g('dy')),t.y+.12)));}
+d('laser','hit',or(...targets.map(t=>g('hit_'+t.id))));
+d('ship','nextFuel',clamp(add(sub(g('fuel'),.14),choose(g('laser.hit_depot'),40,0)),0,100));
+d('game','wall',or(and(sCross(-12,.38),lt(g('ship.nextAltitude'),1.52)),and(sCross(-28,.38),gte(g('ship.nextAltitude'),1.08)),and(sCross(-46,.38),lt(g('ship.nextX'),.4),lt(g('ship.nextAltitude'),2.12))));
+for(const t of targets)d('game','hit_'+t.id,and(g(t.id+'.alive'),sCross(t.z,t.r),lt(abs(sub(g('ship.nextX'),t.x)),t.r+.45),lt(g('ship.nextAltitude'),t.y+.13)));
+d('game','crash',or(g('wall'),...targets.map(t=>g('hit_'+t.id))));d('game','empty',lte(g('ship.nextFuel'),0));d('game','finish',lte(g('ship.nextZ'),-69));d('game','distance',mul(-1,g('ship.z')));
+d('laser','launch',and(not(g('active')),lte(g('cooldown'),0),or(g('input.fire'),g('input.pulse'))));
+const running=not(g('game.over'));
+const score=targets.reduce((s,t)=>add(s,choose(g('laser.hit_'+t.id),t.points,0)),g('game.score'));
+const operators=[{id:'flight',entity:'ship',when:running,set:{x:g('nextX'),dy:g('nextDY'),z:g('nextZ'),fuel:g('nextFuel')}},
+{id:'pulse',entity:'laser',when:running,set:{x:choose(g('launch'),g('ship.x'),g('x')),dy:choose(g('launch'),g('ship.dy'),g('dy')),z:choose(g('launch'),sub(g('ship.z'),.65),choose(g('active'),g('nextZ'),g('z'))),active:choose(g('launch'),true,and(g('active'),not(g('hit')),gte(g('nextZ'),-72),gte(g('nextZ'),sub(g('ship.z'),19)))),cooldown:choose(g('launch'),8,max(0,sub(g('cooldown'),1)))}},
+...targets.map(t=>({id:'hit-'+t.id,entity:t.id,when:and(running,g('laser.hit_'+t.id)),set:{alive:false}})),
+{id:'mission',entity:'game',when:running,set:{score,over:or(g('crash'),g('empty'),g('finish')),status:choose(g('crash'),'COLISÃO',choose(g('empty'),'SEM COMBUSTÍVEL',choose(g('finish'),'MISSÃO COMPLETA','EM VOO')))}}];
+system.define({version:'spatialseed.system/1',id:'orbital-corridor',timeUnit:'step',entities,inputs:[{ref:'input.x',kind:'axis'},{ref:'input.y',kind:'axis'},{ref:'input.fire',kind:'button'},{ref:'input.pulse',kind:'button'}],derived,operators,events:[],relations:[]});
+```
+
+
+---
+
+## Fonte gerada: `apps/web/systems/orbital.stage.json`
+
+```json
+{
+  "version": "spatialseed.stage/1",
+  "title": "Corredor orbital · voo direto",
+  "entry": [
+    0,
+    1.8,
+    0
+  ],
+  "context": {},
+  "geometry": "program\n// Independent authored demo: an orbital corridor, no special engine rules.\n// The entry is the reference origin of the entire example arena.\nconst p=(x,y,z)=>[entry[0]+x,entry[1]+y-1.8,entry[2]+z];\nconst box=(name,x,y,z,size,color)=>spatial.create('box',{name,position:p(x,y,z),size,color,collisionMode:'none'});\n// segmented floor improves both the depth-sorted SVG and perception of motion\nfor(let i=0;i<12;i++){\n  box('Convés '+i,0,-.13,-i*6-2,[8.6,.18,5.96],i%2?'#354b58':'#405562');\n  for(const x of [-4.35,4.35])box('Lateral',x,.12,-i*6-2,[.24,.5,5.95],'#526d7a');\n  for(const x of [-3,0,3])box('Marca',x,-.025,-i*6,[.07,.015,1.5],'#7994a2');\n}\nbox('Barreira alta a ultrapassar',0,.65,-12,[8.4,1.3,.35],'#ad5c49');\nbox('Sinal superior',0,1.32,-12,[8.4,.05,.4],'#f1a078');\nbox('Pórtico inferior',0,2.15,-28,[8.4,1.7,.35],'#447b8d');\nbox('Sinal inferior',0,1.29,-28,[8.4,.05,.4],'#73d7ed');\nbox('Barreira lateral esquerda',-2,.95,-46,[4.2,1.9,.35],'#ad5c49');\nconst t1=box('Alvo A',-2,.5,-19,[.9,1,.9],'#c68f49');\nconst t2=box('Alvo B',2,.5,-37,[.9,1,.9],'#c68f49');\nconst depot=box('Reserva de combustível',0,.4,-55,[1,.8,1],'#42a579');\nconst ship=box('Nave · fuselagem',0,1.8,0,[.50,.22,.85],'#d2e8ef');\nconst nose=spatial.create('cone',{name:'Nave · proa',position:p(0,1.8,-.55),radius:.25,height:.65,radialSegments:4,rotation:[sin(-pi/4),0,0,cos(-pi/4)],color:'#83bed7',collisionMode:'none'});\nconst wing=box('Nave · asas',0,1.77,.12,[1.22,.08,.43],'#8fc7dd');\nconst cabin=box('Nave · cabine',0,1.95,-.05,[.26,.18,.38],'#305e84');\nconst shadow=box('Sombra altimétrica',0,.035,0,[1.12,.025,.73],'#18252f');\nconst laser=box('Pulso',0,1.8,0,[.07,.07,.65],'#ffea68');\nconst motion=['ship.x','ship.dy','ship.z'];\nreturn {version:'spatialseed.stage-presentation/1',direct:true,player:ship,intervalMs:40,svgPreview:true,stopWhen:'game.over',\n  camera:{eye:[8,8,12],look:[0,-.6,-6],follow:[false,false,true],fov:42},\n  inputs:[{channel:'strafe',ref:'input.x'},{channel:'forward',ref:'input.y'},{channel:'jump',ref:'input.fire'},{channel:'jumpPressed',ref:'input.pulse'}],actionLabels:{jump:'Disparar'},\n  controls:[{id:'power',label:'Iniciar / pausar',action:'toggle'},{id:'reset',label:'Reiniciar missão',action:'reset'}],\n  bindings:[...([ship,nose,wing,cabin].map(target=>({target,translate:motion}))),{target:shadow,translate:['ship.x',0,'ship.z']},{target:laser,translate:['laser.x','laser.dy','laser.z'],visible:'laser.active'},{target:t1,visible:'t1.alive'},{target:t2,visible:'t2.alive'},{target:depot,visible:'depot.alive'}],\n  meters:[{label:'Combustível',ref:'ship.fuel'},{label:'Altitude',ref:'ship.altitude'},{label:'Pontos',ref:'game.score'},{label:'Missão',ref:'game.status'},{label:'Distância',ref:'game.distance'}]};\n",
+  "system": "program\n// Arcade example; all flight, fuel, laser and analytic hit rules are authored here.\nconst g=k=>['get',k],add=(a,b)=>['add',a,b],sub=(a,b)=>['sub',a,b],mul=(a,b)=>['mul',a,b],min=(a,b)=>['min',a,b],max=(a,b)=>['max',a,b];\nconst and=(...v)=>['and',...v],or=(...v)=>['or',...v],lt=(a,b)=>['lt',a,b],lte=(a,b)=>['lte',a,b],gte=(a,b)=>['gte',a,b],not=a=>['not',a],choose=(c,a,b)=>['if',c,a,b],abs=a=>choose(lt(a,0),mul(-1,a),a);\nconst clamp=(a,l,h)=>min(h,max(l,a));\nconst targets=[{id:'t1',x:-2,z:-19,r:.7,y:1,points:250},{id:'t2',x:2,z:-37,r:.7,y:1,points:250},{id:'depot',x:0,z:-55,r:.8,y:.8,points:500}];\nconst entities=[{id:'input',state:{x:0,y:0,fire:false,pulse:false}},{id:'ship',state:{x:0,dy:0,z:0,fuel:100}},{id:'laser',state:{x:0,dy:0,z:0,active:false,cooldown:0}},{id:'game',state:{score:0,over:false,status:'EM VOO'}},...targets.map(t=>({id:t.id,state:{alive:true}}))];\nconst derived=[];const d=(entity,field,expr)=>derived.push({entity,field,expr});\nd('ship','altitude',add(1.8,g('dy')));d('ship','nextX',clamp(add(g('x'),mul(.12,g('input.x'))),-3.45,3.45));d('ship','nextDY',clamp(add(g('dy'),mul(.075,g('input.y'))),-1.45,1.2));d('ship','nextZ',sub(g('z'),.12));d('ship','nextAltitude',add(1.8,g('nextDY')));\nconst crosses=(old,next,z,r)=>and(gte(old,z-r),lte(next,z+r));\nconst sCross=(z,r)=>crosses(g('ship.z'),g('ship.nextZ'),z,r);\nconst lCross=(z,r)=>crosses(g('laser.z'),g('laser.nextZ'),z,r);\nd('laser','nextZ',sub(g('z'),.72));\nfor(const t of targets){d('laser','hit_'+t.id,and(g('active'),g(t.id+'.alive'),lCross(t.z,t.r),lt(abs(sub(g('x'),t.x)),t.r),lte(add(1.8,g('dy')),t.y+.12)));}\nd('laser','hit',or(...targets.map(t=>g('hit_'+t.id))));\nd('ship','nextFuel',clamp(add(sub(g('fuel'),.14),choose(g('laser.hit_depot'),40,0)),0,100));\nd('game','wall',or(and(sCross(-12,.38),lt(g('ship.nextAltitude'),1.52)),and(sCross(-28,.38),gte(g('ship.nextAltitude'),1.08)),and(sCross(-46,.38),lt(g('ship.nextX'),.4),lt(g('ship.nextAltitude'),2.12))));\nfor(const t of targets)d('game','hit_'+t.id,and(g(t.id+'.alive'),sCross(t.z,t.r),lt(abs(sub(g('ship.nextX'),t.x)),t.r+.45),lt(g('ship.nextAltitude'),t.y+.13)));\nd('game','crash',or(g('wall'),...targets.map(t=>g('hit_'+t.id))));d('game','empty',lte(g('ship.nextFuel'),0));d('game','finish',lte(g('ship.nextZ'),-69));d('game','distance',mul(-1,g('ship.z')));\nd('laser','launch',and(not(g('active')),lte(g('cooldown'),0),or(g('input.fire'),g('input.pulse'))));\nconst running=not(g('game.over'));\nconst score=targets.reduce((s,t)=>add(s,choose(g('laser.hit_'+t.id),t.points,0)),g('game.score'));\nconst operators=[{id:'flight',entity:'ship',when:running,set:{x:g('nextX'),dy:g('nextDY'),z:g('nextZ'),fuel:g('nextFuel')}},\n{id:'pulse',entity:'laser',when:running,set:{x:choose(g('launch'),g('ship.x'),g('x')),dy:choose(g('launch'),g('ship.dy'),g('dy')),z:choose(g('launch'),sub(g('ship.z'),.65),choose(g('active'),g('nextZ'),g('z'))),active:choose(g('launch'),true,and(g('active'),not(g('hit')),gte(g('nextZ'),-72),gte(g('nextZ'),sub(g('ship.z'),19)))),cooldown:choose(g('launch'),8,max(0,sub(g('cooldown'),1)))}},\n...targets.map(t=>({id:'hit-'+t.id,entity:t.id,when:and(running,g('laser.hit_'+t.id)),set:{alive:false}})),\n{id:'mission',entity:'game',when:running,set:{score,over:or(g('crash'),g('empty'),g('finish')),status:choose(g('crash'),'COLISÃO',choose(g('empty'),'SEM COMBUSTÍVEL',choose(g('finish'),'MISSÃO COMPLETA','EM VOO')))}}];\nsystem.define({version:'spatialseed.system/1',id:'orbital-corridor',timeUnit:'step',entities,inputs:[{ref:'input.x',kind:'axis'},{ref:'input.y',kind:'axis'},{ref:'input.fire',kind:'button'},{ref:'input.pulse',kind:'button'}],derived,operators,events:[],relations:[]});\n"
+}
 ```
 
 

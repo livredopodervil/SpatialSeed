@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {executeProgramRequest} from '../packages/script-runtime/src/index.js';
+import {SpatialPlanCommitService} from '../packages/script-runtime/src/SpatialPlanCommitService.js';
+import {GameRuntime,normalizeGameDirectionalInput} from '../packages/game-runtime/src/index.js';
+import {DynamicSystem,createDynamicSystemFromPlan} from '../packages/temporal-runtime/src/index.js';
+import {createStageRuntime} from '../apps/web/systems/stage-runtime.js';
+import {validateStagePresentation} from '../apps/web/systems/stage-contract.js';
+import {renderStageSvg} from '../packages/renderer-three/src/StageSvgProjection.js';
+const ses=process.argv.includes('--ses'),vendor=process.argv.includes('--vendor');
+let registry={list:()=>['box','cone','cylinder','torus'],normalize:g=>g,label:t=>t};
+if(vendor){const {createDefaultGeometryRegistry}=await import('../packages/geometry-registry/src/index.js');registry=createDefaultGeometryRegistry();}
+let evaluate;if(ses){await import('../vendor/ses/ses.umd.min.js');globalThis.lockdown({errorTaming:'safe',consoleTaming:'safe',overrideTaming:'severe'});evaluate=(src,e)=>new globalThis.Compartment(globalThis.harden(e)).evaluate(src);}else{const {runInNewContext}=await import('node:vm');evaluate=(src,e)=>runInNewContext(src,{...e},{timeout:5000});}
+const pkg=JSON.parse(readFileSync(new URL('../apps/web/systems/orbital.stage.json',import.meta.url),'utf8'));
+assert.equal(pkg.geometry,readFileSync(new URL('../examples/stages/orbital-geometry.ss',import.meta.url),'utf8'));
+assert.equal(pkg.system,readFileSync(new URL('../examples/systems/orbital.ss',import.meta.url),'utf8'));
+let serial=0,rev=0,objects=new Map(),commits=0,latestPoses=[],cameraCalls=[],reads={},disposed=false;
+const sandbox={get revision(){return rev;},getSnapshot:()=>({objects:[...objects.values()]}),getObject:id=>objects.get(id),getObjectWorldMatrix:id=>{const o=objects.get(id);return o?[1,0,0,0,0,1,0,0,0,0,1,0,...o.position,1]:null;},dispatch:()=>{throw Error('Fixture does not mutate real document');}};
+const service=new SpatialPlanCommitService({sandbox,editor:{selection:{replaceMany(){}}},regionId:'test',geometryRegistry:registry,appearanceRuntime:{internLegacyMaterial(){}},createId:()=>`object-${++serial}`});
+let mode='authoring',restored=0,physCalls=0,leases=0;
+const initial={position:[12,12,12],target:[0,0,0]};
+const cameraController={snapshot:()=>initial,execute(cmd){if(cmd==='viewer.camera.restore')restored++;}};
+const game=new GameRuntime({cameraController,surface:{subscribeFrame(){return()=>{};},acquireFrameDemand(){leases++;return 1;},releaseFrameDemand(){leases--;},readGameCollisionWorld(){physCalls++;throw Error('Direct mode must not call body physics');},captureAnimationTargets(){throw Error('Direct game must not capture character');},applyAnimationFrame(){throw Error('Unexpected character frame');},restoreAnimationTargets(){},setRuntimePresentationMode(m){mode=m;}}});
+const plan=(source,allowedCommands,snapshot=null,baseVersion=0)=>{const r=executeProgramRequest({runId:`run-${++serial}`,baseVersion,source,mode:'program',snapshot,geometryTypes:registry.list(),allowedCommands,maxCommands:1000},{evaluate});assert.equal(r.type,'program.completed',JSON.stringify(r.error));return r.plan;};
+const commands={async execute(id,args){switch(id){case 'program.plan.prepare':return plan(args.source,['object.create.geometry'],null,rev);case 'program.plan.commit':{const p=service.validate(args.plan);for(const o of p.objects)objects.set(o.id,o);rev++;commits++;return {handles:p.handles,createdIds:p.objects.map(o=>o.id)};}case 'game.start':assert.equal(args.direct,true);return game.startDirect({characterId:args.characterId,position:objects.get(args.characterId).position});case 'game.stop':return game.stop();default:throw Error(id);}}};
+const stage=createStageRuntime({commands,sandbox,gameRuntime:game,prepareSystem:(s,c)=>plan(s,['system.define'],c),validateGeometry:p=>service.validate(p),presentCamera:(eye,look,fov)=>cameraCalls.push({eye,look,fov}),createVisual:()=>({update(read,sample,poses){latestPoses=poses;reads=Object.fromEntries(['ship.x','ship.dy','ship.z','ship.fuel','ship.altitude','game.score','game.over','game.status','t1.alive','t2.alive','laser.active','laser.z','input.x','input.y','input.fire','input.pulse'].map(k=>[k,read(k)]));},reset(){},dispose(){disposed=true;},svg({title}){return {svg:`<svg>${title}</svg>`};}})});
+const p=await stage.prepare(pkg);assert.equal(commits,0);assert.equal(p.presentation.direct,true);assert.equal(p.presentation.bindings.length,9);assert.equal(p.presentation.inputs.length,4);
+const probe=createDynamicSystemFromPlan(p.model);const model=probe.snapshot().model;
+assert.throws(()=>new DynamicSystem({...model,operators:[...model.operators,{id:'bad',entity:'input',set:{x:0}}]}),/Campo não gravável/);
+const valid={'input.x':.25,'input.y':-.5,'input.fire':false,'input.pulse':true};probe.sampleInputs(valid);assert.equal(probe.get('input.x'),.25);assert.throws(()=>probe.sampleInputs({...valid,'input.x':1.1}));assert.equal(probe.get('input.x'),.25);assert.throws(()=>probe.sampleInputs({...valid,'ship.fuel':100}));assert.throws(()=>probe.sampleInputs({'input.x':0}));assert.equal(probe.get('input.y'),-.5);
+assert.throws(()=>validateStagePresentation({...p.geometry.result.value,inputs:[{channel:'jump',ref:'input.x'}]},p.geometry,probe));probe.dispose();
+await stage.start();assert.equal(game.status().controlMode,'direct');assert.equal(mode,'game');assert.equal(physCalls,0);assert.equal(leases,0);assert.equal(stage.status().time,0);assert.equal(latestPoses.find(x=>x.target===stage.status().player).position[1],1.8);assert.equal(reads['laser.active'],false);
+const orig=JSON.stringify([...objects.values()]);
+const directional=normalizeGameDirectionalInput({offsetX:60,offsetY:-40,radius:100});game.setInput(directional);await stage.advance(5);assert.ok(reads['ship.x']>0&&reads['ship.dy']>0);assert.equal(reads['input.x'],directional.strafe);assert.equal(game.status().position[0],reads['ship.x']);assert.equal(cameraCalls.at(-1).eye[0],8);assert.equal(cameraCalls.at(-1).eye[1],9.8);assert.ok(cameraCalls.at(-1).eye[2]<12);
+game.setInput({strafe:0,forward:0,jump:true});game.setInput({jump:false});await stage.advance(1);assert.equal(reads['input.pulse'],true);assert.equal(reads['laser.active'],true);await stage.advance(1);assert.equal(reads['input.pulse'],false);assert.equal(reads['input.fire'],false);game.setInput({jump:true});game.resetInput172();await stage.advance(1);assert.equal(reads['input.fire'],false);assert.equal(reads['input.pulse'],false);
+assert.equal(JSON.stringify([...objects.values()]),orig);assert.equal(rev,1);await stage.control('reset');assert.equal(stage.status().time,0);assert.equal(reads['ship.fuel'],100);assert.equal(reads['laser.active'],false);
+await stage.advance(100);await stage.advance(8);assert.equal(reads['game.over'],false);assert.ok(reads['ship.z']<-12.5);
+game.setInput({strafe:-1,forward:-1});await stage.advance(16);game.setInput({strafe:0,forward:0,jump:true});await stage.advance(13);game.setInput({jump:false});assert.equal(reads['t1.alive'],false);assert.equal(reads['game.score'],250);assert.equal(latestPoses.find(x=>x.target===[...objects.values()].find(o=>o.name==='Alvo A').id).visible,false);
+assert.ok(stage.svg().svg.includes('Corredor orbital'));
+await stage.control('reset');game.setInput({forward:-1});await stage.advance(20);game.setInput({forward:0});await stage.advance(100);assert.equal(reads['game.over'],true);assert.equal(reads['game.status'],'COLISÃO');assert.ok(stage.status().time<120);await stage.control('reset');assert.equal(reads['game.over'],false);assert.equal(reads['t1.alive'],true);
+game.sceneChanged([{type:'object-updated',objectId:'other'}]);assert.equal(stage.status().active,false);assert.equal(disposed,true);assert.equal(mode,'authoring');assert.equal(restored,1);assert.equal(physCalls,0);assert.equal(JSON.stringify([...objects.values()]),orig);stage.dispose();game.dispose();
+// SVG tests do not depend on WebGL. Actual Three buffers are separately tested on device.
+const attr={count:3,getX:i=>[0,1,0][i],getY:i=>[0,0,1][i],getZ:()=>0};const matrix=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+const svg=renderStageSvg({meshes:[{geometry:{attributes:{position:attr}},matrix,color:'#6699cc'}],title:'<script>alert(1)</script>',meters:[{label:'x&y',value:'<b>'}],tracks:[{points:[[0,0,0],[1,1,0]],color:'#ffaa00'}]});assert.equal(svg.triangles,1);assert.match(svg.svg,/<polygon/);assert.match(svg.svg,/<polyline/);assert.doesNotMatch(svg.svg,/<script>|<b>/);assert.match(svg.svg,/&lt;script&gt;/);assert.match(svg.svg,/x&amp;y/);assert.equal(renderStageSvg({meshes:[{geometry:{attributes:{position:{...attr,count:18003}}},matrix}]}).omitted,1);
+console.log('PASS P5B: declared inputs, atomic rejection, native GameRuntime direct lifecycle, diagonal/held/edge/reset, camera follow, geometry immutability, collision/score/reset, SVG escaping and triangle cap; '+(ses?'SES':'trusted fixture')+(vendor?' + actual registry':' + registry fixture')+'; no WebGL or DOM');

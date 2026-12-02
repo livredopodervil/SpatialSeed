@@ -280,7 +280,7 @@
     "playPause": true
   },
   "interactiveStage": {
-    "status": "experimental-candidate",
+    "status": "P5B-1-experimental-candidate",
     "contract": "spatialseed.stage/1",
     "presentation": "spatialseed.stage-presentation/1",
     "entry": "apps/web/ (Experimento 3D)",
@@ -292,7 +292,8 @@
       "stage.stop"
     ],
     "queries": [
-      "stage.status"
+      "stage.status",
+      "stage.svg"
     ],
     "sources": [
       "geometry",
@@ -310,17 +311,32 @@
       "track",
       "lamp",
       "needle",
-      "meter"
+      "meter",
+      "transform",
+      "visibility",
+      "native-mesh-svg"
     ],
     "documentation": "INTERACTIVE_STAGES.md",
     "example": "apps/web/systems/wilson.stage.json",
     "notImplemented": [
       "persistent stage links in project",
-      "analog input or dial drag",
+      "analog drag of physical dials",
+      "native orthographic WebGL and frame interpolation",
+      "physical collision response to projections",
       "campaign progression",
       "automatic gesture mapping",
       "library avatar chooser",
-      "physical collision response to projections"
-    ]
+      "arbitrary SVG widget authoring and standalone interactive SVG export"
+    ],
+    "direct": {
+      "player": "root handle; collisionMode none; no humanoid",
+      "inputs": "system.inputs [{ref,kind:axis|button}] plus presentation.inputs [{channel,ref}]; channels forward,strafe,jump,sprint,jumpPressed,sprintPressed",
+      "camera": "{eye,look,follow?,fov?}; offsets in world axes; perspective WebGL, orthographic SVG",
+      "bindings": "[{target,translate?,rotate?,scale?,visible?}]; translation world delta; rotation XYZ degrees and scale factor around canonical pivot",
+      "actionLabels": "optional {jump,sprint}",
+      "stopWhen": "boolean state ref",
+      "svgPreview": "optional boolean; stage.svg returns SVG string, triangles, omitted; native controls remain active",
+      "example": "apps/web/systems/orbital.stage.json"
+    }
   }
 }

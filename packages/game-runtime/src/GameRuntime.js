@@ -168,6 +168,8 @@ export class GameRuntime {
   #visualSurfaceOffsetY = 0;
   #visualFootPivot = null;
   #visualSupport = null;
+  #directPosition = null;
+  #directEdges = {jump:false,sprint:false};
   #input = initialInput();
   #jumpQueued = false;
   #collisionDebugEnabled = false;
@@ -308,6 +310,27 @@ export class GameRuntime {
       this.#resetSession();
       throw error;
     }
+  }
+
+  startDirect({characterId, position}={}) {
+    this.#assertActive();const id=String(characterId??'').trim();
+    if(!id||!Array.isArray(position)||position.length!==3||!position.every(Number.isFinite))throw Error('Entidade/posição direta inválida');
+    if(this.state==='running')this.stop('replaced');
+    this.characterId=id;this.#initialCamera=this.cameraController.snapshot();this.#directPosition=[...position];this.#inputLockedJ21=false;this.#input=initialInput();this.#directEdges={jump:false,sprint:false};
+    this.state='running';this.statistics.starts+=1;this.statistics.lastStopReason=null;
+    try{this.surface.setRuntimePresentationMode('game');this.#notify('started');this.#emitEvent('game.start',{objectId:id});return this.status();}
+    catch(e){this.stop('direct-start-failed');throw e;}
+  }
+
+  setDirectPosition(position){
+    if(!this.#directPosition||!Array.isArray(position)||position.length!==3||!position.every(Number.isFinite))throw Error('Pose direta inválida');
+    this.#directPosition=[...position];
+  }
+
+  takeDirectInput(){
+    if(!this.#directPosition)throw Error('Modo direto não está ativo');
+    const out={forward:this.#input.forward,strafe:this.#input.strafe,jump:this.#input.jump,sprint:this.#input.sprint,jumpPressed:this.#directEdges.jump,sprintPressed:this.#directEdges.sprint};
+    this.#directEdges={jump:false,sprint:false};return out;
   }
 
   stop(reason = "stopped", { restoreCamera = true } = {}) {
@@ -787,6 +810,7 @@ export class GameRuntime {
     this.#assertActive();
     if(this.#inputLockedJ21)return this.status();
     const next = normalizeInputPatch(patch, this.#input);
+    if(this.#directPosition){for(const k of ['jump','sprint'])if(next[k]&&!this.#input[k])this.#directEdges[k]=true;this.#input=next;return this.status();}
     if(this.#pickupJ24?.phase==="reach"||this.#seatJ22){next.forward=0;next.strafe=0;next.sprint=false;next.jump=false;}
     if(this.#crouchJ22){next.sprint=false;next.jump=false;}
     if (next.jump && !this.#input.jump) this.#jumpQueued = true;
@@ -879,6 +903,7 @@ export class GameRuntime {
   resetInput172() {
     if (this.state !== "running") return this.status();
     this.#input = initialInput();
+    this.#directEdges={jump:false,sprint:false};
     // Never cancel an already armed scale jump.
     if (["inativo","transferido","cancelado"].includes(this.scaleJumpStatus157().phase)) this.#jumpQueued = false;
     return this.status();
@@ -989,7 +1014,7 @@ export class GameRuntime {
   }
 
   refreshCollisionWorld() {
-    if (!this.characterId || this.state !== "running") return this.status();
+    if (this.#directPosition || !this.characterId || this.state !== "running") return this.status();
     const world = this.surface.readGameCollisionWorld(this.characterId);
     const collisionSets = this.#partitionCollisionWorld(world.colliders);
     this.#baseColliders = collisionSets.solids;
@@ -1015,7 +1040,7 @@ export class GameRuntime {
     const characterChanged = records.some(change =>
       String(change?.objectId ?? change?.object?.id ?? "") === this.characterId
     );
-    if (replaced || characterChanged) {
+    if (replaced || characterChanged || (this.#directPosition && records.length)) {
       this.stop(replaced ? "scene-replaced" : "character-changed");
       return true;
     }
@@ -1062,9 +1087,10 @@ export class GameRuntime {
     return Object.freeze({
       apiVersion: GAME_RUNTIME_VERSION,
       state: this.state,
+      controlMode: this.#directPosition?"direct":"character",
       characterId: this.characterId,
       animationState: physics?.animationState ?? "idle",
-      position: Object.freeze([...(physics?.position ?? [0, 0, 0])]),
+      position: Object.freeze([...(this.#directPosition ?? physics?.position ?? [0, 0, 0])]),
       velocity: Object.freeze([...(physics?.velocity ?? [0, 0, 0])]),
       yaw: Number(physics?.yaw ?? 0),
       visualYaw: Number(physics?.facingYaw ?? physics?.yaw ?? 0),
@@ -1640,6 +1666,7 @@ export class GameRuntime {
   }
 
   #resetSession() {
+    this.#directPosition=null;this.#directEdges={jump:false,sprint:false};
     this.#dragJ32=null;this.#furnitureJ32.clear();
     this.#enemyJ27=null;this.#punchJ27=null;this.#enemyBaseJ29=null;this.#enemySolidsJ29=Object.freeze([]);this.#enemyMergedJ29=null;
     this.#pickupJ24=null;this.#pickupMessageJ24=null;this.#looseBookJ25=null;

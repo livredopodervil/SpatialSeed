@@ -179,3 +179,7 @@ Controles físicos e HUD usam `stage.control`; projeções são efêmeras e buff
 limitados. Não alegar persistência de vínculos, campanha, gestos ou teste WebGL
 sem evidência. Publique somente após aceitação do modo jogo integrado e
 confirmação do autor. Benchmarks antes/depois continuam obrigatórios.
+
+### P5B-1: projeções compartilhadas e controle direto
+
+Preserve autoridade do DynamicSystem, GUI/CLI e contratos prévios. Entrada normalizada deve escrever somente slots explicitamente declarados. O modo direto reutiliza GameRuntime e controles nativos sem física humanoide; regras de movimento/colisão analítica pertencem à fonte do autor. SVG é observador de buffers geométricos e estados existentes, com orçamento e desligamento; não implemente um segundo motor geométrico ou relógio. Compare as mesmas cargas antes/depois e faça aceitação visual Android antes de publicar. Não alegue exportação autônoma, colisão física móvel, interpolação ou persistência de vínculos nesta fatia. Base P5A publicada `b33c6c128cf5efe6bd7f78248a77062b2aacde61`; confirme HEAD real. Veja `docs/authoring/INTERACTIVE_STAGES.md`.

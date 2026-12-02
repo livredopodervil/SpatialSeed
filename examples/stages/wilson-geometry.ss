@@ -16,7 +16,7 @@ ctl('more','Campo +',.31,'#426d95','event','field.increase');
 ctl('zero','Zerar B',.93,'#9a8353','event','field.off');
 ctl('reset','Reiniciar',1.55,'#9e6056','reset');
 const player=box('Jogador · entrada',entry,[.5,1.7,.5],'#93b5d0');
-return {version:'spatialseed.stage-presentation/1',player,intervalMs:40,controls,
+return {version:'spatialseed.stage-presentation/1',player,intervalMs:40,svgPreview:true,controls,
   tracks:[{anchor:disk,xyz:['alpha.x',.12,'alpha.z'],color:'#ffd17a',maxPoints:300},{anchor:disk,xyz:['electron.x',.13,'electron.z'],color:'#75c8ff',maxPoints:300},{anchor:disk,xyz:['positron.x',.14,'positron.z'],color:'#f2a6d7',maxPoints:300}],
   indicators:[{anchor:power,kind:'lamp',ref:'$playing',offset:[0,.16,0],size:.075,color:'#5ce8a3'},{anchor:dial,kind:'needle',ref:'field.B',offset:[0,.14,0],size:.19,color:'#f7f9fc',scale:.28}],
   meters:[{label:'Campo B (escalado)',ref:'field.B',graph:true},{label:'Velocidade² elétron',ref:'electron.speed2',graph:true},{label:'Partícula ativa',ref:'electron.active'}]};

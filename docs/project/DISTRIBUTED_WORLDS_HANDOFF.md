@@ -99,3 +99,7 @@ continua independente. Não alterar main, WebRTC ou publicação estável; não
 confundir teste de contrato com validação do modo jogo e gestos no navegador.
 Persistência de vínculos, hospital completo e campanhas são pendências. Regenerar
 handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.
+
+### P5B-1
+
+Base real informada e publicada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`, branch local `experiment/distributed-worlds-p4b3`, checkout `~/spatialseed-p4b3-20261202-111511-661176/candidato`. Patch incremental verifica HEAD, hashes e árvore limpa; sem clone, push ou merge. Teste na porta local 8942 para evitar confundir cache P5A. `apps/web/systems/orbital.stage.json` e Wilson demonstram controle direto e SVG. Verifique contrato `INTERACTIVE_STAGES.md`, regressões, medição antes/depois, `stage.svg` e touch no Android. Atualize documentação de capacidades e aceite visual antes de nova promoção. Estado candidato; não declarar validação de navegador.

@@ -2417,6 +2417,25 @@ export class ThreeRegionRenderer {
     return true;
   }
 
+  // Borrow the resident geometry buffers synchronously; no duplicate mesh creation.
+  readStageSvgMeshes(ids) {
+    const meshes=[];let omitted=0;
+    for(const id of ids){const o=this.#objectsById.get(id);if(!o||this.#meshEditVisibility.isHidden(id))continue;
+      if(meshes.length>=256){omitted++;continue;}
+      const resources=this.#renderResourcesForObject(id);
+      for(const r of resources){if(meshes.length>=256){omitted++;continue;}meshes.push({geometry:r.geometry,matrix:r.worldMatrix,color:o.material?.color??'#7896a6',doubleSide:false});}
+    }
+    return {meshes,omitted};
+  }
+
+  // Transient visibility, independent of mesh-edit and asset layers.
+  setStageProjectionVisible(objectId, visible) {
+    const id=String(objectId),proxy=this.#meshes.get(id);
+    if(!proxy||proxy.userData.logicalOnly)return false;
+    this.#meshEditVisibility.setHidden(id,!visible,this.#batchMatrixForProxy(proxy),{reason:'stage-projection'});
+    this.invalidateRender('stage-visibility');return true;
+  }
+
   // Geometry/material references only; ownership remains with the native asset layer.
   readScatterAssetRevisionS2() { return this.#scatterAssetRevisionS2; }
   readScatterSourceS2(objectId) {
@@ -4814,7 +4833,7 @@ export class ThreeRegionRenderer {
       const records=staticMeshColliderJ27(id,asset.poseRoot);
       if(records){asset.collisionJ27={matrix,records};return records;}
     }
-    const resources = this.#gameCollisionResourcesForObject(id);
+    const resources = this.#renderResourcesForObject(id);
     if (!resources.length) return Object.freeze([]);
     const broadBounds = this.#gameCollisionBroadBounds(resources);
     if (broadBounds.isEmpty()) return Object.freeze([]);
@@ -4887,7 +4906,7 @@ export class ThreeRegionRenderer {
     })]);
   }
 
-  #gameCollisionResourcesForObject(objectId) {
+  #renderResourcesForObject(objectId) {
     const id = String(objectId);
     const resources = [];
     const matrix = new THREE.Matrix4();

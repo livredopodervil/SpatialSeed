@@ -63,3 +63,7 @@ chama os contratos `stage.*`, sem nova física. Persistência dos vínculos no p
 entradas analógicas, seleção de biblioteca e campanha ainda não implementadas.
 O estado do personagem e a simulação permanecem independentes; o avatar padrão
 é carregado pelo caminho nativo. A validação visual no dispositivo é pendente.
+
+### Extensão experimental P5B-1
+
+`system.define` admite slots `inputs` tipados, reservados ao host; `spatialseed.stage-presentation/1` admite controle direto, bindings, câmera relativa e SVG derivado das malhas. Leia o contrato exato em `INTERACTIVE_STAGES.md`; esses campos são opcionais, não disponíveis no P5A publicado. Nenhum novo acesso a DOM, Three, rede ou execução arbitrária foi concedido ao SES.

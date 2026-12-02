@@ -189,3 +189,7 @@ continua independente. Não alterar main, WebRTC ou publicação estável; não
 confundir teste de contrato com validação do modo jogo e gestos no navegador.
 Persistência de vínculos, hospital completo e campanhas são pendências. Regenerar
 handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.
+
+## P5B-1 — entidade controlada e projeção vetorial (candidato)
+
+P5A foi publicado em main no commit `b33c6c128cf5efe6bd7f78248a77062b2aacde61` e no prefixo separado do site. P5B-1 mantém o estado e evolução em DynamicSystem, com slots de entrada, controle direto no GameRuntime, overlay de transformações e SVG a partir dos buffers residentes. Corredor orbital é demonstração por autoria, não regra embutida. Publicação permanece pendente de gates e aceitação; interpolação, persistência de stage, colisões móveis e composição de interfaces SVG gerais permanecem abertas. Não altere as versões anteriores nem a main sem aprovação.

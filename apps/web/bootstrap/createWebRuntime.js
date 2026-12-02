@@ -1870,7 +1870,7 @@ export async function createWebRuntime({
     )
     .register(
       "game.start",
-      async ({ characterId = null, config = {}, camera = {}, controls = {} } = {}) => {
+      async ({ characterId = null, config = {}, camera = {}, controls = {}, direct = false } = {}) => {
         const selection = editor.selection.snapshot();
         const selectedId = characterId ??
           selection.activeMember?.objectId ??
@@ -1882,13 +1882,15 @@ export async function createWebRuntime({
           );
         }
         await retainOnlyCharacterVisual(selectedId);
-        await ensureCharacterVisual(selectedId);
+        if (!direct) await ensureCharacterVisual(selectedId);
+        else { const o=sandbox.getObject(selectedId);if(!o||o.kind==="group"||!o.position)throw Error("Entidade direta inválida");await unloadCharacterVisual(selectedId); }
         resetTransientAuthoring({ operation: "game.start" });
         commands.execute("tool.set", { mode: "navigate" });
         gameSessionAnimationPlaybackIds.clear();
         gameSessionState.start(sandbox.getSnapshot().dataObjects);
         gamePresentation.start({ worldText: authoredWorldText() });
         try {
+          if(direct)return gameRuntime.startDirect({characterId:selectedId,position:sandbox.getObject(selectedId).position});
           return gameRuntime.start({
             characterId: selectedId,
             config,
@@ -2672,6 +2674,7 @@ export async function createWebRuntime({
   },{category:"procedures",mutates:false,asynchronous:true});
   const stageRuntime=createStageRuntime({commands,sandbox,gameRuntime,
     createVisual: presentation=>createStageVisual(renderer,presentation),
+    presentCamera: (position,target,fov)=>cameraController.execute("viewer.camera.look-at",{position,target,fov}),
     validateGeometry: plan=>spatialPlanCommitService.validate(plan),
     onChange: status=>runtime.emit("stage.changed",status)});
   commands.register("stage.prepare",args=>stageRuntime.prepare(args),{category:"game",mutates:false,asynchronous:true})
@@ -2944,7 +2947,7 @@ export async function createWebRuntime({
   scatterTimeChangedS2=()=>{surfaceScatterS1.tick(true);renderer.invalidateRender("surface-scatter-domain-change");};
   commands.register(SCATTER_PLAN_COMMAND,args=>surfaceScatterS1.set(args),{category:"appearance",mutates:true,procedure:true});
   const queries = new RuntimeQueryRegistry();
-  queries.register("stage.status",()=>stageRuntime.status());
+  queries.register("stage.status",()=>stageRuntime.status()).register("stage.svg",()=>stageRuntime.svg());
   const sceneContext = new SceneContextQuery({sandbox,appearanceRuntime,selection:()=>editor.selection.snapshot()});
   queries.register("appearance.maps.m4.inspect",args=>materialMapBatch.inspect(args));
   queries.register("scene.context.inspect",args=>sceneContext.inspect(args));

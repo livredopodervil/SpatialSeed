@@ -25,7 +25,8 @@
 <body>
 <canvas id="world"></canvas>
 <aside id="game-hud" hidden aria-label="Controles do modo jogo">
-  <details id="stage-hud" hidden><summary>Experimento</summary><output id="stage-game-status"></output><div id="stage-controls"></div><div id="stage-meters"></div><svg id="stage-chart" viewBox="0 0 240 84" role="img" aria-label="Série de estado"></svg><details><summary>Animações disponíveis</summary><output id="stage-clips"></output><select id="stage-clip-select" aria-label="Animação disponível"></select><button id="stage-clip-play" type="button">Testar pose</button><button id="stage-clip-cancel" type="button">Voltar ao movimento</button></details></details>
+  <img id="stage-svg-view" hidden alt="Projeção vetorial ao vivo">
+  <details id="stage-hud" hidden><summary>Experimento</summary><output id="stage-game-status"></output><div id="stage-controls"></div><div id="stage-meters"></div><div id="stage-svg-tools" hidden><button id="stage-svg-toggle" type="button">Ver SVG ao vivo</button><button id="stage-svg-download" type="button">Exportar SVG</button><output id="stage-svg-status"></output></div><svg id="stage-chart" viewBox="0 0 240 84" role="img" aria-label="Série de estado"></svg><details><summary>Animações disponíveis</summary><output id="stage-clips"></output><select id="stage-clip-select" aria-label="Animação disponível"></select><button id="stage-clip-play" type="button">Testar pose</button><button id="stage-clip-cancel" type="button">Voltar ao movimento</button></details></details>
   <output id="game-status" aria-live="polite">Preparando personagem…</output>
   <div id="game-player-hud" class="game-player-hud" aria-live="polite"></div>
   <div id="game-world-text-layer" class="game-world-text-layer" aria-hidden="true"></div>
@@ -64,7 +65,7 @@
 <dialog id="stage-dialog" aria-labelledby="stage-title">
   <h2 id="stage-title">Autoria de ambientes interativos</h2>
   <p>Carregue o exemplo Wilson ou um pacote .stage.json. A preparação não altera a cena; iniciar confirma a criação e entra no modo jogo. Use um projeto novo para o exemplo.</p>
-  <div class="stage-row"><button id="stage-example" type="button">Exemplo Wilson</button><label>Importar pacote <input id="stage-file" type="file" accept=".json"></label></div>
+  <div class="stage-row"><button id="stage-example" type="button">Exemplo Wilson</button><button id="stage-flight" type="button">Corredor orbital</button><label>Importar pacote <input id="stage-file" type="file" accept=".json"></label></div>
   <label>Entrada do jogador (centro X,Y,Z) <input id="stage-entry" value="0,0.85,3.1" type="text"></label>
   <label>Pacote de autoria (JSON com as duas fontes .ss)<textarea id="stage-source" rows="8" spellcheck="false"></textarea></label>
   <div class="stage-row"><button id="stage-prepare" type="button">Preparar SES</button><button id="stage-start" type="button" disabled>Confirmar e jogar</button><button id="stage-close" type="button">Fechar</button></div>

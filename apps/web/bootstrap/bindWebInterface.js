@@ -2437,6 +2437,7 @@ export function bindWebInterface({
   const onGameBlur = () => {
     if (latestGame.state !== "running") return;
     clearGameControls();
+    execute("game.input.reset.s172", {});
     publishGameInput();
   };
   browserWindow.addEventListener("keydown", onGameKeyDown, true);
@@ -2543,7 +2544,7 @@ export function bindWebInterface({
   };
   gameCanvas.addEventListener("contextmenu", suppressViewportContextMenu, true);
   const onGameLookStart = event => {
-    if (documentRoot.body.dataset.gbCamera168 === "nativo" || latestGame.state !== "running" ||
+    if (latestGame.controlMode === "direct" || documentRoot.body.dataset.gbCamera168 === "nativo" || latestGame.state !== "running" ||
         (event.pointerType === "mouse" && event.button !== 0)) return;
     unlockGameAudioFromGesture();
     event.preventDefault();
