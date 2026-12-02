@@ -46,7 +46,7 @@ try {
 
   const cacheNames = globalThis.caches ? await caches.keys() : [];
   const spatialSeedCaches = cacheNames.filter(name =>
-    name.startsWith("spatialseed-static-")
+    name.startsWith(`spatialseed-scope-static-${encodeURIComponent(applicationRoot.href)}-`)
   );
   await Promise.all(spatialSeedCaches.map(name => caches.delete(name)));
 

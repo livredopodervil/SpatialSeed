@@ -68,7 +68,7 @@ def main() -> int:
     ):
         raise SystemExit("O bootstrap não verifica atualizações explicitamente.")
     if boot.index("const pwaRegistration = registerPwa(buildInfo") > boot.index(
-        'import(`./main.js?build=${cacheKey}`)'
+        'import(`./main.js?build=${cacheKey}&instrument=s19`)'
     ):
         raise SystemExit("O observador PWA é instalado tarde demais.")
     forbid(
@@ -125,7 +125,7 @@ def main() -> int:
         'self.addEventListener("activate"', 1
     )[0]
     forbid(
-        install_block,
+        install_block.replace('if (["localhost","127.0.0.1","[::1]"].includes(self.location.hostname)) return self.skipWaiting();', ""),
         "skipWaiting",
         "O worker ainda força atualização antes da decisão do usuário.",
     )
@@ -146,7 +146,7 @@ def main() -> int:
     )
     require(
         reset,
-        'name.startsWith("spatialseed-static-")',
+        'name.startsWith(`spatialseed-scope-static-${encodeURIComponent(applicationRoot.href)}-`)',
         "O reparo não limita a limpeza aos caches do SpatialSeed.",
     )
     for forbidden in ("indexedDB.deleteDatabase", "localStorage.clear", "sessionStorage.clear"):

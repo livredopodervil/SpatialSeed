@@ -1,6 +1,7 @@
 {
-  "version": "0.1.0",
-  "build": "20260910-0054nf1",
-  "channel": "fix/0054nf1-mobile-panels",
-  "revision": "20260910-0054nf1"
+  "version": "0.2.0",
+  "build": "20261201-r12-p3-pwa-r1",
+  "channel": "integration/r12-p3-pwa-r1",
+  "revision": "20261201-r12-p3-pwa-r1",
+  "base_commit": "8c811614d87e41b2afe9130dba1fdba84c8e2430"
 }

@@ -1,4 +1,4 @@
-const CACHE_PREFIX = "spatialseed-static-";
+const CACHE_PREFIX = `spatialseed-scope-static-${encodeURIComponent(self.registration.scope)}-`;
 const APP_SHELL = "apps/web/index.html";
 const APPLICATION_ROOT = new URL("./", self.registration.scope);
 const REPOSITORY_ROOT = new URL("../../", APPLICATION_ROOT);
@@ -39,7 +39,7 @@ self.addEventListener("fetch", event => {
     return;
   }
   if (["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
-    event.respondWith(fetch(request, {cache:"no-store"}));
+    event.respondWith(networkFirst(new Request(request, {cache:"no-store"})));
     return;
   }
   event.respondWith(cacheFirst(request));

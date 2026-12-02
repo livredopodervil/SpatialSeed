@@ -18,7 +18,7 @@ DIAGNOSTIC_PACKAGE_ROOTS = {
     ROOT / "packages/tests",
 }
 ALLOWED_SUFFIXES = {
-    ".css", ".html", ".js", ".json", ".png", ".svg", ".webmanifest"
+    ".css", ".html", ".js", ".mjs", ".json", ".png", ".svg", ".webmanifest"
 }
 EXCLUDED = {OUTPUT}
 
