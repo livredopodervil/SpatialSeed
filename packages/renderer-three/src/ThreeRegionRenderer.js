@@ -638,10 +638,12 @@ export class ThreeRegionRenderer {
     const location = this.#batchManager.locationOf(id);
     const batch = location ? this.#batchManager.getBatch(location.batchKey) : null;
     if (batch) return {batch, instanceId: null};
-    // One tube is a single heterogeneous resource; bundles/families are not.
-    if (!proxy.userData.heterogeneousBatch || proxy.userData.strokeBundleVisual ||
-        this.#heterogeneousBatchManager.resourcesForOwner(id).length !== 1) return null;
-    const heterogeneous = this.#heterogeneousBatchManager.locationOf(id);
+    // One drawn stroke has a chunk resource id, distinct from its owner id.
+    // The controller validates the generator before entering; multiple visual
+    // resources are still excluded here.
+    const resources = this.#heterogeneousBatchManager.resourcesForOwner(id);
+    if (!proxy.userData.heterogeneousBatch || resources.length !== 1) return null;
+    const heterogeneous = this.#heterogeneousBatchManager.locationOf(resources[0]);
     const other = heterogeneous ? this.#heterogeneousBatchManager.getBatch(heterogeneous.batchKey) : null;
     return other ? {batch: other, instanceId: heterogeneous.instanceId} : null;
   }
@@ -4110,7 +4112,7 @@ export class ThreeRegionRenderer {
       mirroredX ? "mirror-x" : "normal",
       this.#viewerRenderSettings.shadows.enabled
     ]);
-    const batchMatrix = this.#batchMatrixForProxy(proxy);
+    const batchMatrix = this.#meshEditVisibility.effectiveMatrix(object.id, this.#batchMatrixForProxy(proxy));
 
     let visual = this.#strokeVisuals.get(String(object.id)) ?? null;
     if (visual && visual.signature !== signature) {

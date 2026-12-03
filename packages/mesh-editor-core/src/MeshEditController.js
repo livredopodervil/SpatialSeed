@@ -325,7 +325,7 @@ export class MeshEditController {
     return Object.freeze({
       changed,
       objectId: session.objectId,
-      vertexCount: geometry.points?.length ?? geometry.positions.length,
+      vertexCount: session.descriptor.positions.length,
       attributeChange
     });
   }
@@ -958,7 +958,8 @@ export class MeshEditController {
         canUndo: false,
         canRedo: false,
         canEnter: availability.ok,
-        pathControlMode: Boolean(selectedObject && selectedObject.geometry?.type === "tube"),
+        pathControlMode: Boolean(selectedObject && (selectedObject.geometry?.type === "tube" ||
+          (selectedObject.geometry?.type === "stroke-bundle" && selectedObject.geometry.strokeCount === 1))),
         selectionCount: selection.members.length,
         reason: availability.ok ? null : availability.message
       });
@@ -1271,6 +1272,12 @@ export class MeshEditController {
         message: "A geometria do objeto selecionado não é editável."
       };
     }
+    // Drawn strokes are stored as bundles even before fusion. Never fall back
+    // to editing a tessellated surface when the generator cannot be edited.
+    if (object.geometry?.type === "stroke-bundle" &&
+        this.geometryRegistry.describeLegacyObject(object).strokeCount !== 1) {
+      return { ok: false, message: "O conjunto contém vários traços; a edição individual de traços fundidos ainda não está disponível." };
+    }
     const rendererAvailability = this.renderer.canBeginMeshEdit?.(object.id);
     if (!rendererAvailability || rendererAvailability.ok) {
       return { ok: true, message: null };
@@ -1545,6 +1552,11 @@ function applyTopologyResultToSession(session, result, operation) {
 }
 
 function editablePathSource(descriptor) {
+  if (descriptor?.type === "stroke-bundle" && descriptor.strokeCount === 1) {
+    const stroke = descriptor.chunks[0].strokes[0];
+    return Object.freeze({ ...structuredClone(stroke), type: "tube",
+      bundle: structuredClone(descriptor) });
+  }
   if (descriptor?.type !== "tube" || !Array.isArray(descriptor.points)) {
     return null;
   }
@@ -1590,7 +1602,14 @@ function pathGeneratorDescriptor(source, graph, registry) {
     }
     points = chain.indices.map(index => points[index]);
   }
-  return registry.normalize({...source, points: points.map(point => [...point])});
+  const tube = registry.normalize({...source, points: points.map(point => [...point])});
+  if (!source.bundle) return tube;
+  // The existing bundle provider recomputes bounds and counts. Preserve the
+  // stroke identity, chunk identity, origin, anchor and compaction policy.
+  const bundle = source.bundle;
+  const chunk = bundle.chunks[0];
+  return registry.normalize({ ...bundle, chunks: [ { id: chunk.id,
+    strokes: [{ ...chunk.strokes[0], ...tube }] } ] });
 }
 
 function pathToolReason(session, tool) {

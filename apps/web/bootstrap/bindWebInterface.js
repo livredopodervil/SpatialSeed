@@ -4,7 +4,7 @@ import { mountMobileWorkspaceUi4, CommandPalette, FloatingPanelManager, Selectio
 import {
   BrowserAssetFileGateway,
   BrowserProjectFileGateway
-} from "../../../packages/platform-web/src/index.js?build=20261203-g21b-path-controls-r1";
+} from "../../../packages/platform-web/src/index.js?build=20261203-g21c-drawn-controls-r1";
 import {
   normalizeGameDirectionalInput
 } from "../../../packages/game-runtime/src/index.js?build=20260818-0054my";
@@ -1924,7 +1924,7 @@ export function bindWebInterface({
     meshEditPanel.refresh();
   };
   $("mesh-editor").addEventListener("click", openEditWorkspace);
-  $("edit-hud-open").addEventListener("click", openEditWorkspace);
+  editHud.openWorkspace = openEditWorkspace;
 
   $("close-mesh-edit").addEventListener(
     "click",
