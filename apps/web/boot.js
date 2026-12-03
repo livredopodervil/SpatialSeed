@@ -9,7 +9,7 @@ import {
   registerPwa,
   resolvePwaLocations,
   webApplicationName
-} from "../../packages/platform-web/src/index.js?build=20261202-p4b3-authoring-r1";
+} from "../../packages/platform-web/src/index.js?build=20261202-p5b-stability-r2";
 
 const $ = id => document.getElementById(id);
 const pwaInstallController = new PwaInstallController({ windowRef: window });
@@ -19,7 +19,7 @@ try {
   const buildInfo = await loadPublishedBuildInfo();
   exposeBuildInfo(buildInfo);
   const runtimeProfile = new URL(location.href).searchParams.get("profile") === "runtime";
-  if (runtimeProfile) {
+  if (runtimeProfile && !navigator.serviceWorker?.controller) {
     bootStage("Runtime: atualização PWA não bloqueante", 20);
     await startRuntime(buildInfo, pwaInstallController);
   } else {
@@ -36,9 +36,9 @@ try {
   bootStage("Verificação de cache e atualização", 20);
   const checking = pwaRegistration.checkForUpdate();
   const initial = pwaRegistration.snapshot();
-  const pwaState = initial.controllerBuild === buildInfo.build
+  const pwaState = !initial.controllerBuild || initial.controllerBuild === buildInfo.build
     ? initial : await checking;
-  if (initial.controllerBuild === buildInfo.build) void checking.catch(console.warn);
+  if (!initial.controllerBuild || initial.controllerBuild === buildInfo.build) void checking.catch(console.warn);
 
   if (requiresPwaHandoff(buildInfo, pwaState)) {
     showPwaUpdateRequired(buildInfo, pwaState);

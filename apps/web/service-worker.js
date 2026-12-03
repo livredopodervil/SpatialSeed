@@ -5,7 +5,8 @@ const REPOSITORY_ROOT = new URL("../../", APPLICATION_ROOT);
 const CACHEABLE_ROOTS = [
   APPLICATION_ROOT,
   new URL("packages/", REPOSITORY_ROOT),
-  new URL("vendor/", REPOSITORY_ROOT)
+  new URL("vendor/", REPOSITORY_ROOT),
+  new URL("apps/asset-lab-s116/models/", REPOSITORY_ROOT)
 ].map(url => url.href);
 const REQUESTED_BUILD = new URL(self.location.href).searchParams.get("build");
 let activeCacheName = REQUESTED_BUILD
@@ -13,7 +14,7 @@ let activeCacheName = REQUESTED_BUILD
   : null;
 
 self.addEventListener("install", event => {
-  event.waitUntil(installApplication().then(() => { if (["localhost","127.0.0.1","[::1]"].includes(self.location.hostname)) return self.skipWaiting(); }));
+  event.waitUntil(installApplication());
 });
 
 self.addEventListener("activate", event => {
@@ -32,14 +33,8 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !isApplicationRequest(url)) return;
 
-  if (request.mode === "navigate" ||
-      request.cache === "no-store" ||
-      isControlPlaneRequest(url)) {
+  if (isControlPlaneRequest(url)) {
     event.respondWith(networkFirst(request));
-    return;
-  }
-  if (["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
-    event.respondWith(networkFirst(new Request(request, {cache:"no-store"})));
     return;
   }
   event.respondWith(cacheFirst(request));
@@ -50,6 +45,7 @@ async function installApplication() {
     fetchJson("apps/web/build-info.json"),
     fetchJson("apps/web/pwa/precache-manifest.json")
   ]);
+  if (precache.build !== buildInfo.build) throw new Error("Manifestos de versões diferentes.");
   if (REQUESTED_BUILD && REQUESTED_BUILD !== buildInfo.build) {
     throw new Error(
       `Build solicitado ${REQUESTED_BUILD} difere de ${buildInfo.build}.`
@@ -57,8 +53,13 @@ async function installApplication() {
   }
   activeCacheName = `${CACHE_PREFIX}${buildInfo.build}`;
   const cache = await caches.open(activeCacheName);
-  const urls = precache.files.map(resolveFromRepository);
-  await cache.addAll(urls);
+  const urls = precache.files.filter(path => path !== "apps/web/build-info.json").map(resolveFromRepository);
+  // Store verified metadata for this build; never cache the mutable online metadata over it.
+  await cache.addAll(urls.map(url => new Request(url, {cache:"reload"})));
+  const latest = await fetchJson("apps/web/build-info.json");
+  if (latest.build !== buildInfo.build) throw new Error("Publicação mudou durante a instalação; tente atualizar novamente.");
+  await cache.put(resolveFromRepository("apps/web/build-info.json"), jsonResponse(buildInfo));
+  await cache.put(resolveFromRepository("apps/web/pwa/precache-manifest.json"), jsonResponse(precache));
 }
 
 async function activateApplication() {
@@ -70,37 +71,47 @@ async function activateApplication() {
   await self.clients.claim();
 }
 
+function jsonResponse(value) {
+  return new Response(JSON.stringify(value), {headers:{"Content-Type":"application/json"}});
+}
+
 async function networkFirst(request) {
   const cache = await getActiveCache();
   try {
-    const response = await fetch(request);
-    if (isCacheable(response)) await cache.put(request, response.clone());
-    return response;
-  } catch (error) {
-    const cached = await cache.match(request, { ignoreSearch: true });
-    if (cached) return cached;
-    if (request.mode === "navigate") {
-      const shell = await cache.match(resolveFromRepository(APP_SHELL));
-      if (shell) return shell;
-    }
-    throw error;
-  }
+    const response = await fetch(new Request(request, {cache:"no-store"}));
+    if (response.ok) return response;
+  } catch { /* offline: retain build-pinned metadata */ }
+  const cached = await cache.match(request, { ignoreSearch: true });
+  if (cached) return cached;
+  return new Response("Metadados indisponíveis offline.", {status:503});
 }
 
 async function cacheFirst(request) {
   const cache = await getActiveCache();
   const exact = await cache.match(request);
   if (exact) return exact;
-
-  try {
-    const response = await fetch(request);
-    if (isCacheable(response)) await cache.put(request, response.clone());
-    return response;
-  } catch (error) {
-    const offlineFallback = await cache.match(request, { ignoreSearch: true });
-    if (offlineFallback) return offlineFallback;
-    throw error;
+  const canonical = await cache.match(request, { ignoreSearch: true });
+  if (canonical) return canonical;
+  if (request.mode === "navigate") {
+    const url = new URL(request.url);
+    url.search = "";
+    if (url.pathname.endsWith("/")) {
+      const page = await cache.match(new URL("index.html", url).href);
+      if (page) return page;
+    }
+    if (url.href === APPLICATION_ROOT.href || url.pathname === APPLICATION_ROOT.pathname.replace(/\/$/, "")) {
+      const shell = await cache.match(resolveFromRepository(APP_SHELL));
+      if (shell) return shell;
+    }
   }
+  // Executable files and configuration cannot be filled from a different release.
+  const path = new URL(request.url).pathname;
+  if (/\.(?:m?js|css|html|webmanifest)$/i.test(path) ||
+      (path.includes("/apps/web/config/") && path.endsWith(".json"))) {
+    return new Response("Recurso ausente no cache desta versão. Conecte-se e atualize o SpatialSeed.", {status:503});
+  }
+  try { return await fetch(request); }
+  catch { return new Response("Asset não disponível offline.", {status:503}); }
 }
 
 async function fetchJson(path) {
@@ -121,7 +132,7 @@ async function getActiveCacheName() {
 }
 
 function resolveFromRepository(path) {
-  return new URL(path, REPOSITORY_ROOT).href;
+  return new URL(path.split("/").map(encodeURIComponent).join("/"), REPOSITORY_ROOT).href;
 }
 
 function isControlPlaneRequest(url) {
@@ -131,9 +142,6 @@ function isControlPlaneRequest(url) {
 }
 
 function isApplicationRequest(url) {
-  return CACHEABLE_ROOTS.some(root => url.href.startsWith(root));
-}
-
-function isCacheable(response) {
-  return response.ok && response.type === "basic";
+  return CACHEABLE_ROOTS.some(root => url.href.startsWith(root)) ||
+    url.pathname === new URL("apps/gamebras-s147/personagem-j2.json", REPOSITORY_ROOT).pathname;
 }

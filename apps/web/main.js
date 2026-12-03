@@ -1,6 +1,6 @@
 import {
   shouldStartDefaultDemoAfterRecovery
-} from "../../packages/platform-web/src/index.js?build=20261202-p4b3-authoring-r1";
+} from "../../packages/platform-web/src/index.js?build=20261202-p5b-stability-r2";
 
 const $ = id => document.getElementById(id);
 

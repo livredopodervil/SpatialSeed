@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "build": "20261202-p4b3-authoring-r1",
-  "version": "0.2.3",
+  "build": "20261202-p5b-stability-r2",
+  "version": "0.2.4",
   "status": "experimental",
   "sourceFormat": {
     "extension": ".ss",
@@ -149,6 +149,16 @@
         "inside",
         "mode"
       ]
+    },
+    {
+      "id": "scene.svg.preview",
+      "returns": [
+        "svg",
+        "triangles",
+        "omitted"
+      ],
+      "mutates": false,
+      "note": "Orthographic projection from resident geometry and active camera; editor or game; bounded; no SVG picking"
     }
   ],
   "bounds": {
@@ -280,7 +290,7 @@
     "playPause": true
   },
   "interactiveStage": {
-    "status": "P5B-1-experimental-candidate",
+    "status": "P5B-R2-experimental-candidate",
     "contract": "spatialseed.stage/1",
     "presentation": "spatialseed.stage-presentation/1",
     "entry": "apps/web/ (Experimento 3D)",

@@ -1,6 +1,6 @@
-# SpatialSeed — capacidades, autoria e continuidade (P5B-1 candidato)
+# SpatialSeed — capacidades, autoria e continuidade (P5B-R2 candidato)
 
-Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 ainda requer gates no Android e aceitação visual. Build web legado: 20261202-p4b3-authoring-r1. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
+Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 confirmou 51/51 gates no Android; R2 requer nova validação. Build candidato 20261202-p5b-stability-r2, 0.2.4. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
 
 ## Como usar este documento
 - Geometria: console do editor, `program`, `plan status`, `plan commit` explícito.
@@ -200,6 +200,8 @@ confirmação do autor. Benchmarks antes/depois continuam obrigatórios.
 
 Preserve autoridade do DynamicSystem, GUI/CLI e contratos prévios. Entrada normalizada deve escrever somente slots explicitamente declarados. O modo direto reutiliza GameRuntime e controles nativos sem física humanoide; regras de movimento/colisão analítica pertencem à fonte do autor. SVG é observador de buffers geométricos e estados existentes, com orçamento e desligamento; não implemente um segundo motor geométrico ou relógio. Compare as mesmas cargas antes/depois e faça aceitação visual Android antes de publicar. Não alegue exportação autônoma, colisão física móvel, interpolação ou persistência de vínculos nesta fatia. Base P5A publicada `b33c6c128cf5efe6bd7f78248a77062b2aacde61`; confirme HEAD real. Veja `docs/authoring/INTERACTIVE_STAGES.md`.
 
+- Cada mudança distribuída no PWA precisa de identidade de build própria, alinhada a boot/platform e precache. Cache de execução imutável por build; metadados online não sobrescrevem o fallback offline. Não remover armazenamento do usuário para resolver atualização. Autoria deve convergir na mesma superfície, com adaptadores de formatos versionados e revisão de plano, não novos interpretadores nem novas janelas independentes.
+
 
 ---
 
@@ -322,8 +324,8 @@ O estado do personagem e a simulação permanecem independentes; o avatar padrã
 ```json
 {
   "schemaVersion": 1,
-  "build": "20261202-p4b3-authoring-r1",
-  "version": "0.2.3",
+  "build": "20261202-p5b-stability-r2",
+  "version": "0.2.4",
   "status": "experimental",
   "sourceFormat": {
     "extension": ".ss",
@@ -471,6 +473,16 @@ O estado do personagem e a simulação permanecem independentes; o avatar padrã
         "inside",
         "mode"
       ]
+    },
+    {
+      "id": "scene.svg.preview",
+      "returns": [
+        "svg",
+        "triangles",
+        "omitted"
+      ],
+      "mutates": false,
+      "note": "Orthographic projection from resident geometry and active camera; editor or game; bounded; no SVG picking"
     }
   ],
   "bounds": {
@@ -602,7 +614,7 @@ O estado do personagem e a simulação permanecem independentes; o avatar padrã
     "playPause": true
   },
   "interactiveStage": {
-    "status": "P5B-1-experimental-candidate",
+    "status": "P5B-R2-experimental-candidate",
     "contract": "spatialseed.stage/1",
     "presentation": "spatialseed.stage-presentation/1",
     "entry": "apps/web/ (Experimento 3D)",
@@ -887,6 +899,12 @@ Base publicada confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. Os contra
 **Exemplos:** `apps/web/systems/orbital.stage.json` (fontes `examples/stages/orbital-geometry.ss` e `examples/systems/orbital.ss`), um corredor de voo inspirado no gênero Zaxxon. A nave avança em -Z; joystick lateral/altitude, disparo por Espaço/touch, combustível, obstáculos altos/baixos/laterais, torres-alvo e reabastecimento. Modelo analítico simples, sem IA de inimigos, sem assets externos e sem fidelidade ao jogo comercial. As torres e pulso têm visibilidade ligada ao estado; colisão e pontuação na fonte do modelo. Todos os campos têm um único escritor temporal, incluindo combustível. Wilson mantém o modo personagem e passa a oferecer projeção vetorial de seus rastros/indicadores.
 
 **Aceitação:** abrir projeto novo na porta de teste, Experimento 3D → Corredor orbital → Preparar SES → Confirmar e jogar → Iniciar. Checar movimento lateral/vertical contínuo e simultâneo com disparo, liberação/cancelamento, câmera acompanhando o avanço, perda/reabastecimento, visibilidade de alvos, colisão, reset e saída. Alternar SVG e 3D durante voo; confirmar mesma fase e estado, exportar SVG, voltar ao 3D sem recarregar. Testar Wilson e personagem R12. O P5B-1 é candidato, não promoção automática. Gates `tools/test_stage_p5b.mjs` (fixture/SES/registry), `tools/test_stage_projection_p5b.mjs` (Three CPU), `tools/benchmark_stage_p5b.mjs` (novo baseline). Validar navegador Android, desempenho de frame e aparência antes da publicação. Interpolação, persistência, colisões nativas, progressão, interfaces SVG arbitrárias e export autônomo são próximos incrementos.
+
+### P5B-R2 — estabilização de superfícies (candidato)
+
+Base `e7aebac1a9ef35bc76bc2343770473387f23d856`, 51/51 gates anteriores confirmados. Build `20261202-p5b-stability-r2`, versão 0.2.4 experimental. O SVG está acessível no menu Exibir e no HUD de jogo; `scene.svg.preview` é uma consulta sem mutação que usa a mesma projeção vetorial de `stage.svg`. O limite continua 6000 triângulos/256 malhas. A geometria é uma representação ortográfica, não uma captura pixel a pixel nem uma superfície com picking próprio. No modo de controle direto não carregar avatar; no modo personagem, reutilizar a receita `apps/gamebras-s147/personagem-j2.json`, conservando opções de modelo customizado e objeto original. O precache inclui somente a cadeia de dependências do avatar padrão; assets externos e modelos personalizados não têm garantia offline. Atualização exige build distinto e cache de módulos fixado na versão instalada; metadados online não substituem os metadados offline. Fechar outras sessões antes da ativação. Testes reais Android de partida a frio offline, toque, composição de rig e SVG ainda obrigatórios.
+
+A convergência de autoria é a próxima tarefa: uma superfície com fonte, contexto, plano e execução; manter adaptadores por contrato, sem concatenar scripts ou executar automaticamente JSON importado. Catálogo paramétrico integrado usa `spatial-seed-experiment-v1` (modo expression, plano SES); catálogos e procedimentos históricos não são equivalentes a stages. Preservar o histórico e os formatos de origem.
 
 
 ---
@@ -1520,6 +1538,10 @@ handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.
 ### P5B-1
 
 Base real informada e publicada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`, branch local `experiment/distributed-worlds-p4b3`, checkout `~/spatialseed-p4b3-20261202-111511-661176/candidato`. Patch incremental verifica HEAD, hashes e árvore limpa; sem clone, push ou merge. Teste na porta local 8942 para evitar confundir cache P5A. `apps/web/systems/orbital.stage.json` e Wilson demonstram controle direto e SVG. Verifique contrato `INTERACTIVE_STAGES.md`, regressões, medição antes/depois, `stage.svg` e touch no Android. Atualize documentação de capacidades e aceite visual antes de nova promoção. Estado candidato; não declarar validação de navegador.
+
+### P5B-R2 (candidato)
+
+Relatórios reais P5B: HEAD e7aebac1a9ef35bc76bc2343770473387f23d856; 51/51 gates; hashes e servidor local 8942 corretos. Falhas humanas: PWA antiga, offline import dinâmico, SVG difícil de localizar e raposa em jogo. R2 corrige identidade de build, política de cache e acesso SVG, muda avatar padrão para receita existente e bloqueia avatar em sessão direta. Não confundir correções com aceitação visual. Não apagar dados, PWA ou projetos, não publicar sem teste. Convergência completa do editor ainda não implementada.
 
 
 ---

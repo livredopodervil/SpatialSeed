@@ -103,3 +103,7 @@ handbook, manter benchmarks antes/depois e registrar HEAD real no relatório.
 ### P5B-1
 
 Base real informada e publicada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`, branch local `experiment/distributed-worlds-p4b3`, checkout `~/spatialseed-p4b3-20261202-111511-661176/candidato`. Patch incremental verifica HEAD, hashes e árvore limpa; sem clone, push ou merge. Teste na porta local 8942 para evitar confundir cache P5A. `apps/web/systems/orbital.stage.json` e Wilson demonstram controle direto e SVG. Verifique contrato `INTERACTIVE_STAGES.md`, regressões, medição antes/depois, `stage.svg` e touch no Android. Atualize documentação de capacidades e aceite visual antes de nova promoção. Estado candidato; não declarar validação de navegador.
+
+### P5B-R2 (candidato)
+
+Relatórios reais P5B: HEAD e7aebac1a9ef35bc76bc2343770473387f23d856; 51/51 gates; hashes e servidor local 8942 corretos. Falhas humanas: PWA antiga, offline import dinâmico, SVG difícil de localizar e raposa em jogo. R2 corrige identidade de build, política de cache e acesso SVG, muda avatar padrão para receita existente e bloqueia avatar em sessão direta. Não confundir correções com aceitação visual. Não apagar dados, PWA ou projetos, não publicar sem teste. Convergência completa do editor ainda não implementada.

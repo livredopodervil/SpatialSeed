@@ -11,8 +11,8 @@
 <link rel="icon" href="./icons/spatial-seed.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./systems/stage.css">
-<link rel="stylesheet" href="./workspace.css?build=20261202-p4b3-authoring-r1">
-<title>SpatialSeed 0.2.0 — R12/P3 · PWA RC1</title>
+<link rel="stylesheet" href="./workspace.css?build=20261202-p5b-stability-r2">
+<title>SpatialSeed 0.2.4 — P5B estabilidade experimental</title>
 <script type="importmap">
 {
   "imports": {
@@ -24,9 +24,9 @@
 </head>
 <body>
 <canvas id="world"></canvas>
-<aside id="game-hud" hidden aria-label="Controles do modo jogo">
   <img id="stage-svg-view" hidden alt="Projeção vetorial ao vivo">
-  <details id="stage-hud" hidden><summary>Experimento</summary><output id="stage-game-status"></output><div id="stage-controls"></div><div id="stage-meters"></div><div id="stage-svg-tools" hidden><button id="stage-svg-toggle" type="button">Ver SVG ao vivo</button><button id="stage-svg-download" type="button">Exportar SVG</button><output id="stage-svg-status"></output></div><svg id="stage-chart" viewBox="0 0 240 84" role="img" aria-label="Série de estado"></svg><details><summary>Animações disponíveis</summary><output id="stage-clips"></output><select id="stage-clip-select" aria-label="Animação disponível"></select><button id="stage-clip-play" type="button">Testar pose</button><button id="stage-clip-cancel" type="button">Voltar ao movimento</button></details></details>
+<aside id="game-hud" hidden aria-label="Controles do modo jogo">
+  <details id="stage-hud" hidden><summary>Experimento</summary><output id="stage-game-status"></output><div id="stage-controls"></div><div id="stage-meters"></div><svg id="stage-chart" viewBox="0 0 240 84" role="img" aria-label="Série de estado"></svg><details><summary>Animações disponíveis</summary><output id="stage-clips"></output><select id="stage-clip-select" aria-label="Animação disponível"></select><button id="stage-clip-play" type="button">Testar pose</button><button id="stage-clip-cancel" type="button">Voltar ao movimento</button></details></details>
   <output id="game-status" aria-live="polite">Preparando personagem…</output>
   <div id="game-player-hud" class="game-player-hud" aria-live="polite"></div>
   <div id="game-world-text-layer" class="game-world-text-layer" aria-hidden="true"></div>
@@ -60,6 +60,7 @@
   <details id="game-character-visual-details" class="game-character-visual-details">
     <summary>Visual do personagem</summary>
   </details>
+  <div id="stage-svg-tools"><button id="stage-svg-toggle" type="button">Ver SVG</button><button id="stage-svg-download" type="button">Exportar SVG</button><output id="stage-svg-status"></output></div>
   <button id="game-exit" type="button">Sair do jogo</button>
 </aside>
 <dialog id="stage-dialog" aria-labelledby="stage-title">
@@ -209,6 +210,8 @@
   <strong id="workspace-brand">SpatialSeed</strong>
   <button id="systems-lab-open" type="button">Sistemas</button>
   <button id="stage-open" type="button">Experimento 3D</button>
+  <button id="scene-svg-toggle" type="button">Ver SVG</button>
+  <button id="scene-svg-download" type="button">Exportar SVG</button>
   <button id="agent-handbook-export" type="button">Exportar capacidades</button>
   <button id="command-palette" title="Buscar comandos (Ctrl/Cmd+P)">
     ⌘ Comandos
@@ -1505,8 +1508,8 @@
       <p>O ajuste altera apenas o rig visual; física e collider permanecem no objeto selecionado.</p>
       <label>
         <span>Visual no jogo</span>
-        <select data-character-visual-source title="Raposa padrão usa assets/characters/Fox.glb; GLB carregado usa o asset escolhido; Objeto original desativa o visual animado">
-          <option value="default" selected>Raposa padrão</option>
+        <select data-character-visual-source title="Humanoide padrão usa a composição Gamebras; GLB carregado usa o asset escolhido; Objeto original desativa o visual animado">
+          <option value="default" selected>Humanoide Gamebras</option>
           <option value="custom">GLB carregado</option>
           <option value="original">Objeto original</option>
         </select>
@@ -1624,6 +1627,6 @@
 
 <pre id="error-box" hidden></pre>
 <script type="module" src="./systems/editor-actions.js"></script>
-<script type="module" src="./boot.js?build=20261202-p4b3-authoring-r1&revision=20260910-0054nf1-s112"></script>
+<script type="module" src="./boot.js?build=20261202-p5b-stability-r2&revision=20260910-0054nf1-s112"></script>
 </body>
 </html>

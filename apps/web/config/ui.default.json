@@ -64,6 +64,8 @@
         "id": "view",
         "label": "Exibir",
         "items": [
+          "scene-svg-toggle",
+          "scene-svg-download",
           "structure",
           "workspace-status",
           "camera-settings",

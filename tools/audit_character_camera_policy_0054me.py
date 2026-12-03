@@ -20,10 +20,18 @@ def require(relative, markers):
 
 game = require("packages/game-runtime/src/GameRuntime.js", (
     'movementReference: "camera"',
-    'forward: Object.freeze([Math.sin(cameraYaw), 0, -Math.cos(cameraYaw)])',
-    'right: Object.freeze([Math.cos(cameraYaw), 0, Math.sin(cameraYaw)])',
-    'forward: Object.freeze([1, 0, 0])',
-    'right: Object.freeze([0, 0, 1])',
+    'import {movement187,',
+    'movement187(this.controlConfig.movementReference,yaw,this.#input)',
+    'movement187(this.controlConfig.movementReference,this.#cameraYaw,this.#input)',
+))
+require("packages/game-runtime/src/character-convergence-s187.mjs", (
+    'export function movementBasis187(reference,yaw)',
+    'reference === "camera"',
+    'forward:[Math.sin(yaw),0,-Math.cos(yaw)]',
+    'right:[Math.cos(yaw),0,Math.sin(yaw)]',
+    'forward:[1,0,0]',
+    'right:[0,0,1]',
+    'movementBasis187(reference,yaw)',
 ))
 for forbidden in ("Fox.glb", "GLTFLoader", "ThreeCharacterAnimationBackend"):
     if forbidden in game:
@@ -31,7 +39,7 @@ for forbidden in ("Fox.glb", "GLTFLoader", "ThreeCharacterAnimationBackend"):
 
 require("apps/web/bootstrap/createWebRuntime.js", (
     'DEFAULT_CHARACTER_VISUAL_ASSET',
-    'src: "assets/characters/Fox.glb"',
+    'defaultAvatarUrl.searchParams.set("characterComposition"',
     'object?.characterAnimation?.sourceMode ?? "default"',
     'customCharacterSources',
     'loadedCharacterSourceModes',
@@ -48,7 +56,7 @@ require("apps/web/bootstrap/bindWebInterface.js", (
 ))
 require("apps/web/index.html", (
     'value="camera" selected',
-    'Raposa padrão',
+    'Humanoide Gamebras',
     'GLB carregado',
     'Objeto original',
 ))

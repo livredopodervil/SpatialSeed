@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from urllib.parse import urlsplit, unquote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +24,41 @@ ALLOWED_SUFFIXES = {
 EXCLUDED = {OUTPUT}
 
 
+def avatar_dependencies(root: Path) -> set[str]:
+    # Exactly the existing composed avatar and referenced glTF files; not the asset library.
+    recipe_path = root / "apps/gamebras-s147/personagem-j2.json"
+    recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
+    if recipe.get("schema") != "gamebras-character-composition-v1":
+        raise ValueError("Receita de avatar incompatível")
+    files = {recipe_path.relative_to(root).as_posix()}
+    base = (recipe_path.parent / recipe.get("assetBase", "./")).resolve()
+    if base != root.resolve():
+        raise ValueError("Base da receita de avatar incompatível")
+    def include(path: Path):
+        path = path.resolve()
+        if not path.is_relative_to(root.resolve()) or not path.is_file():
+            raise ValueError(f"Asset do avatar ausente ou fora do repositório: {path}")
+        files.add(path.relative_to(root.resolve()).as_posix())
+        if path.suffix == ".gltf":
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for item in data.get("buffers", []) + data.get("images", []):
+                uri = item.get("uri")
+                if not uri or uri.startswith("data:"):
+                    continue
+                parsed = urlsplit(uri)
+                if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
+                    raise ValueError(f"URI glTF não portátil: {uri}")
+                dep = (path.parent / unquote(parsed.path)).resolve()
+                if not dep.is_relative_to(path.parent.resolve()) or dep.suffix == ".gltf":
+                    raise ValueError(f"Dependência glTF não local: {uri}")
+                include(dep)
+    paths = [recipe["avatar"], recipe["animationSource"], recipe["fallbackAnimationSource"],
+             *(item["path"] for item in recipe.get("accessories", {}).values())]
+    for path in paths:
+        include(base / path)
+    return files
+
+
 def collect_files() -> list[str]:
     files = set()
     for source_root in SOURCE_ROOTS:
@@ -35,11 +71,20 @@ def collect_files() -> list[str]:
                 and path not in EXCLUDED
             ):
                 files.add(path.relative_to(ROOT).as_posix())
+    files.update(avatar_dependencies(ROOT))
+    # Startup can open the default demo without any user request; cache its project too.
+    demo_manifest = ROOT / "apps/web/assets/demo/default-game.manifest.json"
+    demo = json.loads(demo_manifest.read_text(encoding="utf-8"))
+    project = (demo_manifest.parent / demo["project"]).resolve()
+    if not project.is_relative_to((ROOT / "apps/web").resolve()) or not project.is_file():
+        raise ValueError("Projeto demo ausente ou fora do aplicativo")
+    files.add(project.relative_to(ROOT).as_posix())
     return sorted(files)
 
 
 def render_manifest() -> str:
-    payload = {"schemaVersion": 1, "files": collect_files()}
+    build = json.loads((ROOT / "apps/web/build-info.json").read_text(encoding="utf-8"))["build"]
+    payload = {"schemaVersion": 1, "build": build, "files": collect_files()}
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 

@@ -1,3 +1,4 @@
+import {renderStageSvg} from "./StageSvgProjection.js";
 import {extractStaticAssetPartsS2} from "./SurfaceScatterAssetS2.mjs";
 import {staticMeshColliderJ27} from "./DemoMeshCollisionJ27.js";
 import * as THREE from "three";
@@ -2415,6 +2416,10 @@ export class ThreeRegionRenderer {
     if (entry.layerId === "static-asset") this.#scatterAssetRevisionS2 += 1;
     this.invalidateRender(`runtime-visual-detach:${entry.key}`);
     return true;
+  }
+
+  renderSceneSvg(ids, options={}) {
+    return renderStageSvg({...this.readStageSvgMeshes(ids),...options});
   }
 
   // Borrow the resident geometry buffers synchronously; no duplicate mesh creation.

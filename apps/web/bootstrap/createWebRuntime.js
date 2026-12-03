@@ -65,7 +65,7 @@ import {
 import {
   activateWebRuntimeExtensions,
   BrowserProcedureCatalogStore
-} from "../../../packages/platform-web/src/index.js?build=20261202-p4b3-authoring-r1";
+} from "../../../packages/platform-web/src/index.js?build=20261202-p5b-stability-r2";
 import { AppearanceRuntime } from "../../../packages/appearance-runtime/src/index.js?build=20260818-0054mx";
 import {
   AppearanceBindingService, MaterialMapBatch, MATERIAL_MAP_COMMAND
@@ -1029,13 +1029,15 @@ export async function createWebRuntime({
     "custom",
     "original"
   ]);
+  const defaultAvatarUrl = new URL("../assets/characters/kinemiq-locomotion.glb", import.meta.url);
+  defaultAvatarUrl.searchParams.set("characterComposition", new URL("../../gamebras-s147/personagem-j2.json", import.meta.url).href);
   const DEFAULT_CHARACTER_VISUAL_ASSET = Object.freeze({
-    src: "assets/characters/Fox.glb",
-    filename: "Fox.glb"
+    src: defaultAvatarUrl.href,
+    filename: "Gamebras · Universal Character + UAL2"
   });
   const DEFAULT_CHARACTER_VISUAL_OPTIONS = Object.freeze({
-    fit: "none",
-    scale: 0.01,
+    fit: "height",
+    scale: 1,
     anchor: "feet",
     hover: 0,
     previewInEditor: false
@@ -1137,9 +1139,15 @@ export async function createWebRuntime({
       source,
       {
         visual: Object.freeze({ ...visualDefaults, ...persistedVisual }),
+        ...(mode === "default" ? {bindings:{idle:"Idle",walk:"Walk",run:"Run",jump:"Jump",fall:"Fall",land:"Land"}} : {}),
         rootMotion: "in-place-horizontal"
       }
     );
+    if(gameRuntime.state === "running" && gameRuntime.status().controlMode === "direct") {
+      await characterAnimation.unload(id);
+      loadedCharacterSourceModes.delete(id);
+      return characterAnimation.status(id);
+    }
     loadedCharacterSourceModes.set(id, mode);
     return status;
   };
@@ -1148,6 +1156,7 @@ export async function createWebRuntime({
     if (!id) throw new TypeError("Personagem obrigatório.");
     const object = sandbox.getObject(id);
     if (!object) throw new Error(`Personagem inexistente: ${id}.`);
+    if(gameRuntime.state === "running" && gameRuntime.status().controlMode === "direct") return characterSourceStatus(id);
     const mode = storedCharacterSourceMode(object);
     const current = characterAnimation.status(id);
     const loadedMode = loadedCharacterSourceModes.get(id) ?? null;
@@ -1417,6 +1426,7 @@ export async function createWebRuntime({
       } = {}) => {
         const id = resolveCharacterId(characterId);
         if (!id) throw new Error("Selecione o objeto que receberá o personagem animado.");
+        if(gameRuntime.state === "running" && gameRuntime.status().controlMode === "direct") throw Error("Modo direto não admite avatar animado.");
         const object = sandbox.getObject(id);
         const persisted = storedCharacterVisual(object);
         const effectiveVisual = Object.freeze({
@@ -1429,6 +1439,10 @@ export async function createWebRuntime({
           source,
           { bindings, visual: effectiveVisual, rootMotion }
         );
+        if(gameRuntime.state === "running" && gameRuntime.status().controlMode === "direct") {
+          await characterAnimation.unload(id);
+          throw Error("Sessão de controle direto iniciada durante carregamento do avatar.");
+        }
         const portableAsset = data == null
           ? null
           : persistCharacterBinary({ data, filename });
@@ -2948,6 +2962,10 @@ export async function createWebRuntime({
   commands.register(SCATTER_PLAN_COMMAND,args=>surfaceScatterS1.set(args),{category:"appearance",mutates:true,procedure:true});
   const queries = new RuntimeQueryRegistry();
   queries.register("stage.status",()=>stageRuntime.status()).register("stage.svg",()=>stageRuntime.svg());
+  queries.register("scene.svg.preview",()=>{
+    const c=cameraController.snapshot();
+    return renderer.renderSceneSvg(sandbox.getSnapshot().objects.map(o=>o.id),{camera:{eye:c.position,look:c.target},title:"SpatialSeed"});
+  });
   const sceneContext = new SceneContextQuery({sandbox,appearanceRuntime,selection:()=>editor.selection.snapshot()});
   queries.register("appearance.maps.m4.inspect",args=>materialMapBatch.inspect(args));
   queries.register("scene.context.inspect",args=>sceneContext.inspect(args));
