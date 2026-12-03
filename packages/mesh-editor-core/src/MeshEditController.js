@@ -149,7 +149,7 @@ export class MeshEditController {
         ]);
     const groups = coincidentVertexGroups(descriptor.positions);
     const topology = buildMeshTopology(descriptor);
-    const faceFreeBuffer = sourceDescriptor.type === "buffer" && !topology.faceCount;
+    const faceFreeBuffer = !topology.faceCount;
     const selectedIndices = selectAll
       ? descriptor.positions.map((_, index) => index)
       : descriptor.positions.length
@@ -201,7 +201,7 @@ export class MeshEditController {
         self: false
       },
       deformation: normalizeMeshDeformationSettings(
-        DEFAULT_MESH_DEFORMATION_SETTINGS
+        pathSource ? {...DEFAULT_MESH_DEFORMATION_SETTINGS, enabled: false} : DEFAULT_MESH_DEFORMATION_SETTINGS
       ),
       normalState: "clean",
       topologyOptions: {
@@ -233,6 +233,7 @@ export class MeshEditController {
       this.renderer.beginMeshEdit({
         objectId,
         geometry: descriptor,
+        projectGeometry: pathSource ? graph => pathGeneratorDescriptor(pathSource, graph, this.geometryRegistry) : null,
         objectWorldMatrix,
         selectedIndices,
         componentMode: "vertex",
@@ -287,11 +288,7 @@ export class MeshEditController {
       if (this.geometryRegistry.key(session.descriptor) === session.initialBufferKey) {
         return this.#finishNoopCommit(session);
       }
-      geometry = this.geometryRegistry.normalize({
-        ...session.sourceDescriptor,
-        type: "tube",
-        points: session.descriptor.positions.map(point => [...point])
-      });
+      geometry = pathGeneratorDescriptor(session.pathSource, session.descriptor, this.geometryRegistry);
     } else {
       const prepared = prepareMeshCommitDescriptor({
         before: session.initialDescriptor,
@@ -367,7 +364,9 @@ export class MeshEditController {
 
   setComponentMode(mode) {
     const session = this.#requireSession();
-    session.componentMode = normalizeMeshComponentMode(mode);
+    const next = normalizeMeshComponentMode(mode);
+    if (session.pathSource && next === "face") throw new Error("Edite os vértices ou arestas do caminho gerador, que não possui faces.");
+    session.componentMode = next;
     this.#syncSelection();
     return this.status();
   }
@@ -405,6 +404,8 @@ export class MeshEditController {
     if (session.topologyPreview) {
       throw new Error("Finalize ou cancele o preview topológico antes de outra operação.");
     }
+    const tool = this.toolRegistry.describe(toolId);
+    assertPathTool(session, tool);
     const selected = session.componentSelections[session.componentMode];
     const execution = this.toolRegistry.execute(toolId, {
       descriptor: session.descriptor,
@@ -429,6 +430,7 @@ export class MeshEditController {
     }
 
     const result = execution.result;
+    if (session.pathSource) pathGeneratorDescriptor(session.pathSource, result.descriptor, this.geometryRegistry);
     const previousNormalState = session.normalState;
     this.#recordHistory(`Antes de ${result.label}`);
     session.descriptor = result.descriptor;
@@ -460,10 +462,9 @@ export class MeshEditController {
   previewTopology({ operation, options = {} } = {}) {
     const session = this.#requireSession();
     const toolId = this.toolRegistry.idForOperation("topology", operation);
-    if (!session.topologyPreview) {
-      session.topologyPreview = captureTopologyPreviewBase(session);
-    }
-    const base = session.topologyPreview.base;
+    assertPathTool(session, this.toolRegistry.describe(toolId));
+    const preview = session.topologyPreview ?? captureTopologyPreviewBase(session);
+    const base = preview.base;
     const selected = new Set(base.componentSelections[base.componentMode] ?? []);
     const execution = this.toolRegistry.execute(toolId, {
       descriptor: base.descriptor,
@@ -480,6 +481,8 @@ export class MeshEditController {
       )
     });
     const result = execution.result;
+    if (session.pathSource) pathGeneratorDescriptor(session.pathSource, result.descriptor, this.geometryRegistry);
+    session.topologyPreview = preview;
     applyTopologyResultToSession(session, result, execution.tool.operation);
     session.topologyPreview.result = Object.freeze({
       tool: execution.tool,
@@ -551,11 +554,14 @@ export class MeshEditController {
 
   availableTools({ kind = null } = {}) {
     const session = this.#requireSession();
-    return this.toolRegistry.list({
+    return Object.freeze(this.toolRegistry.list({
       kind,
       mode: session.componentMode,
       selectionCount: session.componentSelections[session.componentMode].size
-    });
+    }).map(tool => {
+      const reason = pathToolReason(session, tool);
+      return reason ? Object.freeze({...tool, available: Object.freeze({ok: false, reason})}) : tool;
+    }));
   }
 
   setTopologyOptions(patch = {}) {
@@ -952,6 +958,7 @@ export class MeshEditController {
         canUndo: false,
         canRedo: false,
         canEnter: availability.ok,
+        pathControlMode: Boolean(selectedObject && selectedObject.geometry?.type === "tube"),
         selectionCount: selection.members.length,
         reason: availability.ok ? null : availability.message
       });
@@ -965,6 +972,7 @@ export class MeshEditController {
       sourceType: session.sourceType,
       pathControlMode: Boolean(session.pathSource),
       pathCurveType: session.pathSource?.curveType ?? null,
+      pathCanSplit: Boolean(session.pathSource?.curveType === "polyline" && !session.pathSource.closed),
       componentMode: session.componentMode,
       vertexCount: session.descriptor.positions.length,
       uniqueVertexCount: session.groups.groups.length,
@@ -1024,11 +1032,7 @@ export class MeshEditController {
     let commitPreview = null;
     try {
       if (session.pathSource) {
-        const descriptor = this.geometryRegistry.normalize({
-          ...session.sourceDescriptor,
-          type: "tube",
-          points: session.descriptor.positions.map(point => [...point])
-        });
+        const descriptor = pathGeneratorDescriptor(session.pathSource, session.descriptor, this.geometryRegistry);
         commitPreview = Object.freeze({
           changed: this.geometryRegistry.key(session.descriptor) !==
             session.initialBufferKey,
@@ -1193,6 +1197,7 @@ export class MeshEditController {
   }) {
     const session = this.#requireSession();
     const componentMode = normalizeMeshComponentMode(mode ?? session.componentMode);
+    if (session.pathSource && componentMode === "face") throw new Error("O caminho gerador não possui faces.");
     if (componentMode !== session.componentMode) session.componentMode = componentMode;
     let picked = Array.isArray(indices)
       ? indices.map(Number)
@@ -1563,6 +1568,40 @@ function pathControlBufferDescriptor(descriptor) {
     uvs: [],
     edges
   };
+}
+
+// Preserve control order for affine edits; topology changes must be a single chain.
+// A tube provider stores an ordered path, not an arbitrary branching graph.
+function pathGeneratorDescriptor(source, graph, registry) {
+  const topology = buildMeshTopology(graph);
+  if (topology.faceCount) throw new Error("O caminho gerador não admite faces.");
+  const original = pathControlBufferDescriptor(source);
+  const expected = new Set(original.edges.map(([a,b]) => `${Math.min(a,b)}:${Math.max(a,b)}`));
+  const same = graph.positions.length === original.positions.length &&
+    topology.edgeCount === expected.size && topology.edges.every(edge => expected.has(`${edge.a}:${edge.b}`));
+  let points = graph.positions;
+  if (!same) {
+    if (source.curveType !== "polyline" || source.closed) {
+      throw new Error("A conectividade desta curva deve ser preservada.");
+    }
+    const chain = orderSelectedEdges(topology.edges, null);
+    if (chain.closed || chain.indices.length !== points.length) {
+      throw new Error("O tubo exige uma única cadeia aberta, sem pontos isolados.");
+    }
+    points = chain.indices.map(index => points[index]);
+  }
+  return registry.normalize({...source, points: points.map(point => [...point])});
+}
+
+function pathToolReason(session, tool) {
+  if (!session.pathSource || tool.kind !== "topology") return null;
+  if (tool.operation === "split" && session.pathSource.curveType === "polyline" && !session.pathSource.closed) return null;
+  return "Esta operação ainda não é válida para o caminho gerador; edite os controles ou divida uma aresta de polilinha aberta.";
+}
+
+function assertPathTool(session, tool) {
+  const reason = pathToolReason(session, tool);
+  if (reason) throw new Error(reason);
 }
 
 function orderedPathVertices({ topology, mode, selected, active = null }) {

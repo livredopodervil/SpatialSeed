@@ -148,7 +148,7 @@ export class MeshEditPanel {
     this.#element("edit-workspace-delete").disabled = false;
     const modeLabels = { vertex: "vértices", edge: "arestas", face: "faces" };
     this.#text("mesh-edit-status", active
-      ? `${state.objectName} — ${state.selectedCount}/${
+      ? `${state.objectName}${state.pathControlMode ? " — caminho gerador" : ""} — ${state.selectedCount}/${
           state.componentMode === "vertex"
             ? state.vertexCount
             : state.componentMode === "edge"
@@ -254,7 +254,8 @@ export class MeshEditPanel {
     const selectedPath = selectedReference?.geometryType === "tube";
     this.#element("path-convert-bezier").disabled =
       active || !selectedPath || selectedReference?.curveType === "bezier";
-    this.#element("path-edit-controls").disabled = active || !selectedPath;
+    this.#element("path-edit-controls").disabled = active || !selectedPath || !state.canEnter;
+    this.#element("edit-workspace-face").disabled = Boolean(state.pathControlMode);
     this.#applyAdaptiveVisibility(state, context);
     this.#refreshToolParameterPanel();
   }
@@ -1909,13 +1910,15 @@ export class MeshEditPanel {
       control.hidden = adaptive && !compatible;
       control.disabled = !state?.active || !compatible;
     }
-    if (state?.pathControlMode && adaptive) {
-      this.#element("mesh-mode-face").hidden = true;
+    this.#element("mesh-mode-face").hidden = Boolean(state?.pathControlMode && adaptive);
+    if (state?.pathControlMode) {
+      this.#element("mesh-mode-face").disabled = true;
       for (const section of this.root.querySelectorAll('[data-mesh-section="topology"]')) {
-        section.hidden = true;
+        if (!state.pathCanSplit) section.hidden = true;
+        for (const button of section.querySelectorAll("button")) {
+          if (button.id !== "mesh-split" || !state.pathCanSplit) button.disabled = true;
+        }
       }
-    } else {
-      this.#element("mesh-mode-face").hidden = false;
     }
     this.root.dataset.contextTool = context?.tool ?? "select";
     this.root.dataset.componentMode = mode;
