@@ -4,7 +4,7 @@ import { mountMobileWorkspaceUi4, CommandPalette, FloatingPanelManager, Selectio
 import {
   BrowserAssetFileGateway,
   BrowserProjectFileGateway
-} from "../../../packages/platform-web/src/index.js?build=20261203-g21c-drawn-controls-r1";
+} from "../../../packages/platform-web/src/index.js?build=20261203-p1c2-storage-r1";
 import {
   normalizeGameDirectionalInput
 } from "../../../packages/game-runtime/src/index.js?build=20260818-0054my";
@@ -1176,6 +1176,14 @@ export function bindWebInterface({
 
   $("project-save").addEventListener("click", async () => {
     await saveProjectPayload(execute("project.save"));
+  });
+  $("project-save-compact").addEventListener("click", async () => {
+    try {
+      const payload = execute("project.save");
+      if (!payload?.prepared) return;
+      const result = await projectFiles.saveCompact(payload);
+      if (result.saved) showNotice(`Projeto compacto salvo: ${result.filename} · ${result.bytes} bytes`);
+    } catch (error) { showError(error); }
   });
   async function importStlFile(file) {
     const opened = await stlFiles.readFile(file);

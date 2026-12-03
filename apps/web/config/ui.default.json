@@ -21,6 +21,7 @@
           "project-new",
           "project-open",
           "project-save",
+          "project-save-compact",
           "mesh-import-stl",
           "mesh-export-stl",
           "review",

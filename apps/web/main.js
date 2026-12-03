@@ -1,6 +1,6 @@
 import {
   shouldStartDefaultDemoAfterRecovery
-} from "../../packages/platform-web/src/index.js?build=20261203-g21c-drawn-controls-r1";
+} from "../../packages/platform-web/src/index.js?build=20261203-p1c2-storage-r1";
 
 const $ = id => document.getElementById(id);
 

@@ -21,7 +21,7 @@ DIAGNOSTIC_PACKAGE_ROOTS = {
 ALLOWED_SUFFIXES = {
     ".css", ".html", ".js", ".mjs", ".json", ".png", ".svg", ".webmanifest"
 }
-EXCLUDED = {OUTPUT}
+EXCLUDED = {OUTPUT, ROOT / "apps/web/diagnostico-malha-local.html"}
 
 
 def avatar_dependencies(root: Path) -> set[str]:

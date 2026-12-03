@@ -9,7 +9,7 @@ import {
   registerPwa,
   resolvePwaLocations,
   webApplicationName
-} from "../../packages/platform-web/src/index.js?build=20261203-g21c-drawn-controls-r1";
+} from "../../packages/platform-web/src/index.js?build=20261203-p1c2-storage-r1";
 
 const $ = id => document.getElementById(id);
 const pwaInstallController = new PwaInstallController({ windowRef: window });

@@ -144,3 +144,7 @@ Build `20261203-g21b-path-controls-r1`. O controlador de edição já possuía g
 ### G2.1c — traços desenhados e abertura do painel
 
 Build `20261203-g21c-drawn-controls-r1`. O comando path.stroke.create cria stroke-bundle, inclusive para um único traço. A edição desse objeto agora usa os controles geradores do mesmo núcleo de caminhos e preserva ID do traço e chunk, parâmetros, origem e âncora. O renderer resolve o recurso heterogêneo pelo ID do chunk e mantém a política de visibilidade na reconstrução. Conjuntos de múltiplos traços fundidos continuam bloqueados explicitamente até seleção individual de traços, sem conversão destrutiva em malha. O painel Editar usa o callback de abertura existente também para Materiais e luzes. O desenho planar antigo ainda não foi substituído; validação visual pendente.
+
+### P1c.2 — 20261203-p1c2-storage-r1
+
+P1c.2: persistência híbrida opcional SSLAB2 (.ssbin), abertura por assinatura, JSON legado preservado; codec e leitura regional seletiva SSREG1 testados no Node. Aceitação Android/PWA pendente. Pausar expansão da persistência; priorizar regressão do Laboratório 3D (Falha não tratada no Worker). Retomar P1c.3: residência hierárquica ligada à autoridade espacial/ScaleWindow, dependências, carregamento seletivo e escrita incremental, deduplicação global; P2: quantização tolerada; P3: precisão arbitrária e expressões exatas; P4: operações adaptativas. Preservar geradores e relações, sem duplicar interpretadores.
