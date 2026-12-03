@@ -1,6 +1,6 @@
-# SpatialSeed — capacidades, autoria e continuidade (P5B-R3 candidato)
+# SpatialSeed — capacidades, autoria e continuidade (P5B-O2 candidato)
 
-Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 confirmou 51/51 gates no Android; R2 requer nova validação. Build candidato 20261202-p5b-stability-r3, 0.2.4; corrige a sincronização de alvos após commit. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
+Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 confirmou 51/51 gates no Android; R2 requer nova validação. Build candidato 20261202-p5b-o2-r1, 0.2.4; corrige a sincronização de alvos após commit. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
 
 ## Como usar este documento
 - Geometria: console do editor, `program`, `plan status`, `plan commit` explícito.
@@ -911,6 +911,10 @@ A convergência de autoria é a próxima tarefa: uma superfície com fonte, cont
 
 A confirmação da geometria agenda projeções incrementais. Antes de iniciar o jogo e capturar alvos do stage, o host drena a fila existente pelo `SceneProjectionScheduler.flushPending()`, sem reconstrução forçada da cena, relógio adicional ou alteração de autoridade. O diagnóstico de alvos ausentes informa IDs. A geometria confirmada continua no documento em caso de falha; não repetir a importação sobre a mesma cena sem verificar duplicações. Build `20261202-p5b-stability-r3`, mesma versão de linguagem. Validação humana em Android pendente.
 
+### O1/O2 — cache de poses do ambiente interativo
+
+Candidato experimental `20261202-p5b-o2-r1`. Cada sessão mantém um cache local de transformações por alvo. Os valores resolvidos de translação, rotação, escala e origem determinam a reutilização da matriz; alterações apenas de visibilidade reutilizam a mesma matriz. As referências continuam sendo lidas e validadas a cada amostra; não se trata ainda de invalidação O(k) dirigida pelo grafo. As poses são tratadas como somente leitura pelos consumidores internos. O reset limpa o cache e o encerramento libera a sessão. Nenhuma alteração de semântica, física, relógio ou contrato de autoria. O relógio de passo fixo, a interpolação visual e a otimização interna de camadas do renderer continuam planejados. Medição pareada: `tools/benchmark_stage_pose_cache_o2.mjs` (9/69/128 vínculos, diferentes frações ativas), mais o benchmark P5B anterior. Teste humano Android pendente.
+
 
 ---
 
@@ -1552,6 +1556,10 @@ Relatórios reais P5B: HEAD e7aebac1a9ef35bc76bc2343770473387f23d856; 51/51 gate
 ### P5B-R3 — barreira de projeção (correção candidata)
 
 A confirmação da geometria agenda projeções incrementais. Antes de iniciar o jogo e capturar alvos do stage, o host drena a fila existente pelo `SceneProjectionScheduler.flushPending()`, sem reconstrução forçada da cena, relógio adicional ou alteração de autoridade. O diagnóstico de alvos ausentes informa IDs. A geometria confirmada continua no documento em caso de falha; não repetir a importação sobre a mesma cena sem verificar duplicações. Build `20261202-p5b-stability-r3`, mesma versão de linguagem. Validação humana em Android pendente.
+
+### O1/O2 — cache de poses do ambiente interativo
+
+Candidato experimental `20261202-p5b-o2-r1`. Cada sessão mantém um cache local de transformações por alvo. Os valores resolvidos de translação, rotação, escala e origem determinam a reutilização da matriz; alterações apenas de visibilidade reutilizam a mesma matriz. As referências continuam sendo lidas e validadas a cada amostra; não se trata ainda de invalidação O(k) dirigida pelo grafo. As poses são tratadas como somente leitura pelos consumidores internos. O reset limpa o cache e o encerramento libera a sessão. Nenhuma alteração de semântica, física, relógio ou contrato de autoria. O relógio de passo fixo, a interpolação visual e a otimização interna de camadas do renderer continuam planejados. Medição pareada: `tools/benchmark_stage_pose_cache_o2.mjs` (9/69/128 vínculos, diferentes frações ativas), mais o benchmark P5B anterior. Teste humano Android pendente.
 
 
 ---

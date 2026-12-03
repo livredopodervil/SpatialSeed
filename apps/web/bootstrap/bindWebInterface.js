@@ -4,7 +4,7 @@ import { mountMobileWorkspaceUi4, CommandPalette, FloatingPanelManager, Selectio
 import {
   BrowserAssetFileGateway,
   BrowserProjectFileGateway
-} from "../../../packages/platform-web/src/index.js?build=20261202-p5b-stability-r3";
+} from "../../../packages/platform-web/src/index.js?build=20261202-p5b-o2-r1";
 import {
   normalizeGameDirectionalInput
 } from "../../../packages/game-runtime/src/index.js?build=20260818-0054my";
