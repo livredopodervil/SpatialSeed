@@ -1,7 +1,7 @@
 {
   "version": "0.2.4",
-  "build": "20261203-g2a-planar-r2",
+  "build": "20261203-g20-topology-r1",
   "channel": "experiment/distributed-worlds-p4b3",
-  "revision": "20261203-g2a-planar-r2",
+  "revision": "20261203-g20-topology-r1",
   "base_commit": "e7aebac1a9ef35bc76bc2343770473387f23d856"
 }
