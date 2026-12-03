@@ -65,7 +65,7 @@ import {
 import {
   activateWebRuntimeExtensions,
   BrowserProcedureCatalogStore
-} from "../../../packages/platform-web/src/index.js?build=20261202-p5b-stability-r2";
+} from "../../../packages/platform-web/src/index.js?build=20261202-p5b-stability-r3";
 import { AppearanceRuntime } from "../../../packages/appearance-runtime/src/index.js?build=20260818-0054mx";
 import {
   AppearanceBindingService, MaterialMapBatch, MATERIAL_MAP_COMMAND
@@ -1895,6 +1895,9 @@ export async function createWebRuntime({
             "Selecione a geometria que será usada como personagem."
           );
         }
+        // Commit dispatch is synchronous; the scene projection is deferred.
+        // Start a game only after its visual targets have been materialized.
+        sceneProjection.flushPending();
         await retainOnlyCharacterVisual(selectedId);
         if (!direct) await ensureCharacterVisual(selectedId);
         else { const o=sandbox.getObject(selectedId);if(!o||o.kind==="group"||!o.position)throw Error("Entidade direta inválida");await unloadCharacterVisual(selectedId); }
@@ -2687,7 +2690,12 @@ export async function createWebRuntime({
     return programSession.run({runId:`program-context-${crypto.randomUUID()}`,baseVersion,seed,source,mode:"program",snapshot:context===null?null:{scene:sceneContext.inspect(context)}});
   },{category:"procedures",mutates:false,asynchronous:true});
   const stageRuntime=createStageRuntime({commands,sandbox,gameRuntime,
-    createVisual: presentation=>createStageVisual(renderer,presentation),
+    createVisual: presentation=>{
+      // Game startup may itself enqueue visual updates. Drain those before
+      // capturing the canonical targets, including direct-control stages.
+      sceneProjection.flushPending();
+      return createStageVisual(renderer,presentation);
+    },
     presentCamera: (position,target,fov)=>cameraController.execute("viewer.camera.look-at",{position,target,fov}),
     validateGeometry: plan=>spatialPlanCommitService.validate(plan),
     onChange: status=>runtime.emit("stage.changed",status)});

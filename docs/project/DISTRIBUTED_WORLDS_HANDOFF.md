@@ -107,3 +107,8 @@ Base real informada e publicada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`, bra
 ### P5B-R2 (candidato)
 
 Relatórios reais P5B: HEAD e7aebac1a9ef35bc76bc2343770473387f23d856; 51/51 gates; hashes e servidor local 8942 corretos. Falhas humanas: PWA antiga, offline import dinâmico, SVG difícil de localizar e raposa em jogo. R2 corrige identidade de build, política de cache e acesso SVG, muda avatar padrão para receita existente e bloqueia avatar em sessão direta. Não confundir correções com aceitação visual. Não apagar dados, PWA ou projetos, não publicar sem teste. Convergência completa do editor ainda não implementada.
+
+
+### P5B-R3 — barreira de projeção (correção candidata)
+
+A confirmação da geometria agenda projeções incrementais. Antes de iniciar o jogo e capturar alvos do stage, o host drena a fila existente pelo `SceneProjectionScheduler.flushPending()`, sem reconstrução forçada da cena, relógio adicional ou alteração de autoridade. O diagnóstico de alvos ausentes informa IDs. A geometria confirmada continua no documento em caso de falha; não repetir a importação sobre a mesma cena sem verificar duplicações. Build `20261202-p5b-stability-r3`, mesma versão de linguagem. Validação humana em Android pendente.

@@ -96,6 +96,24 @@ export class SceneProjectionScheduler {
     return true;
   }
 
+  // Explicit lifecycle barrier: consumers that need the committed visual
+  // projection now must not depend on a later animation frame.
+  flushPending() {
+    if (this.#disposed) return 0;
+    this.#cancel();
+    const pending = this.#queue.length;
+    let applied = 0;
+    try {
+      while (applied < pending && this.#queue.length) {
+        this.#applyEntry(this.#queue.shift());
+        applied += 1;
+      }
+      return applied;
+    } finally {
+      this.#schedule();
+    }
+  }
+
   status() {
     const oldest = this.#queue[0];
     return Object.freeze({
@@ -147,20 +165,7 @@ export class SceneProjectionScheduler {
       if (pendingInput) this.#diagnostics.forcedAfterInput += 1;
 
       this.#queue.shift();
-      const startedAt = nowMs();
-      if (entry.mode === "incremental") {
-        this.#applyIncremental(entry.state, entry.changes, {
-          revision: entry.revision
-        });
-      } else {
-        this.#applyFull(entry.state, { revision: entry.revision });
-      }
-      this.#recordApply(
-        nowMs() - startedAt,
-        entry.mode,
-        entry.changes.length,
-        entry.revision
-      );
+      this.#applyEntry(entry);
       if (this.#queue.length) this.#schedule();
     };
 
@@ -175,6 +180,19 @@ export class SceneProjectionScheduler {
         id: globalThis.setTimeout(run, 16)
       };
     }
+  }
+
+  #applyEntry(entry) {
+    const startedAt = nowMs();
+    if (entry.mode === "incremental") {
+      this.#applyIncremental(entry.state, entry.changes, {
+        revision: entry.revision
+      });
+    } else {
+      this.#applyFull(entry.state, { revision: entry.revision });
+    }
+    this.#recordApply(nowMs() - startedAt, entry.mode,
+      entry.changes.length, entry.revision);
   }
 
   #cancel() {

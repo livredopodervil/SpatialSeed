@@ -1,6 +1,6 @@
-# SpatialSeed — capacidades, autoria e continuidade (P5B-R2 candidato)
+# SpatialSeed — capacidades, autoria e continuidade (P5B-R3 candidato)
 
-Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 confirmou 51/51 gates no Android; R2 requer nova validação. Build candidato 20261202-p5b-stability-r2, 0.2.4. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
+Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 confirmou 51/51 gates no Android; R2 requer nova validação. Build candidato 20261202-p5b-stability-r3, 0.2.4; corrige a sincronização de alvos após commit. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
 
 ## Como usar este documento
 - Geometria: console do editor, `program`, `plan status`, `plan commit` explícito.
@@ -907,6 +907,11 @@ Base `e7aebac1a9ef35bc76bc2343770473387f23d856`, 51/51 gates anteriores confirma
 A convergência de autoria é a próxima tarefa: uma superfície com fonte, contexto, plano e execução; manter adaptadores por contrato, sem concatenar scripts ou executar automaticamente JSON importado. Catálogo paramétrico integrado usa `spatial-seed-experiment-v1` (modo expression, plano SES); catálogos e procedimentos históricos não são equivalentes a stages. Preservar o histórico e os formatos de origem.
 
 
+### P5B-R3 — barreira de projeção (correção candidata)
+
+A confirmação da geometria agenda projeções incrementais. Antes de iniciar o jogo e capturar alvos do stage, o host drena a fila existente pelo `SceneProjectionScheduler.flushPending()`, sem reconstrução forçada da cena, relógio adicional ou alteração de autoridade. O diagnóstico de alvos ausentes informa IDs. A geometria confirmada continua no documento em caso de falha; não repetir a importação sobre a mesma cena sem verificar duplicações. Build `20261202-p5b-stability-r3`, mesma versão de linguagem. Validação humana em Android pendente.
+
+
 ---
 
 ## Fonte: `docs/authoring/AUTHORING_GUIDE.md`
@@ -1542,6 +1547,11 @@ Base real informada e publicada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`, bra
 ### P5B-R2 (candidato)
 
 Relatórios reais P5B: HEAD e7aebac1a9ef35bc76bc2343770473387f23d856; 51/51 gates; hashes e servidor local 8942 corretos. Falhas humanas: PWA antiga, offline import dinâmico, SVG difícil de localizar e raposa em jogo. R2 corrige identidade de build, política de cache e acesso SVG, muda avatar padrão para receita existente e bloqueia avatar em sessão direta. Não confundir correções com aceitação visual. Não apagar dados, PWA ou projetos, não publicar sem teste. Convergência completa do editor ainda não implementada.
+
+
+### P5B-R3 — barreira de projeção (correção candidata)
+
+A confirmação da geometria agenda projeções incrementais. Antes de iniciar o jogo e capturar alvos do stage, o host drena a fila existente pelo `SceneProjectionScheduler.flushPending()`, sem reconstrução forçada da cena, relógio adicional ou alteração de autoridade. O diagnóstico de alvos ausentes informa IDs. A geometria confirmada continua no documento em caso de falha; não repetir a importação sobre a mesma cena sem verificar duplicações. Build `20261202-p5b-stability-r3`, mesma versão de linguagem. Validação humana em Android pendente.
 
 
 ---
