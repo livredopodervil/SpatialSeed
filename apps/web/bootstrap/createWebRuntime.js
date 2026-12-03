@@ -65,7 +65,7 @@ import {
 import {
   activateWebRuntimeExtensions,
   BrowserProcedureCatalogStore
-} from "../../../packages/platform-web/src/index.js?build=20261203-g2a-planar-r1";
+} from "../../../packages/platform-web/src/index.js?build=20261203-g2a-planar-r2";
 import { AppearanceRuntime } from "../../../packages/appearance-runtime/src/index.js?build=20260818-0054mx";
 import {
   AppearanceBindingService, MaterialMapBatch, MATERIAL_MAP_COMMAND
@@ -3591,6 +3591,46 @@ export async function createWebRuntime({
     subscribeToolParameters: listener => toolParameters.subscribe(listener),
     subscribeToolWorkspace: listener => toolWorkspace.subscribe(listener)
   });
+  // Commands stay outside the scrollable/contextual HUD while a polyline is active.
+  const draftDoc = editHudRoot.ownerDocument;
+  const draftActions = draftDoc.createElement("aside");
+  draftActions.setAttribute("aria-label", "Polilinha em andamento");
+  Object.assign(draftActions.style, {
+    position: "fixed", left: "50%", bottom: "calc(12px + env(safe-area-inset-bottom, 0px))",
+    transform: "translateX(-50%)", zIndex: "5000", maxWidth: "calc(100vw - 20px)",
+    padding: "6px", borderRadius: "9px", background: "#172331", color: "#fff",
+    boxShadow: "0 2px 12px #0008", gap: "6px", alignItems: "center", flexWrap: "wrap",
+    justifyContent: "center", display: "none", fontSize: "13px"
+  });
+  const draftStatus = draftDoc.createElement("span");
+  draftStatus.setAttribute("aria-live", "polite");
+  draftActions.append(draftStatus);
+  const draftButtons = [
+    ["Concluir", "planar.sketch.finish"],
+    ["Desfazer ponto", "planar.sketch.point.remove"],
+    ["Cancelar", "planar.sketch.cancel"]
+  ].map(([label, command]) => {
+    const button = draftDoc.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    Object.assign(button.style, { minHeight: "40px", padding: "5px 9px", touchAction: "manipulation" });
+    button.addEventListener("click", async () => {
+      try { await runtime.execute(command, {}); }
+      catch (error) { draftStatus.textContent = error?.message ?? String(error); }
+    });
+    draftActions.append(button);
+    return button;
+  });
+  draftDoc.body.append(draftActions);
+  const unsubscribeDraftActions = planarSketch.subscribe(status => {
+    const visible = status.active && status.mode === "polyline";
+    draftActions.style.display = visible ? "flex" : "none";
+    draftStatus.textContent = status.error ?? `${status.pointCount} pontos`;
+    draftButtons[0].disabled = !status.canFinish || status.committing;
+    draftButtons[1].disabled = status.pointCount < 1 || status.committing;
+    draftButtons[2].disabled = status.committing;
+  });
+  runtime.onDispose(() => { unsubscribeDraftActions(); draftActions.remove(); });
   const editHud = new EditHud({
     root: editHudRoot,
     query: (id, args) => runtime.query(id, args),
@@ -3603,10 +3643,12 @@ export async function createWebRuntime({
       const unsubscribeDrawingTarget = drawingTarget.subscribe(() =>
         listener(editContext.status())
       );
+      const unsubscribePlanar = planarSketch.subscribe(() => listener(editContext.status()));
       return () => {
         unsubscribeContext();
         unsubscribeToolParameters();
         unsubscribeDrawingTarget();
+        unsubscribePlanar();
       };
     },
     subscribeHistory: listener => sandbox.subscribe(() => listener()),
