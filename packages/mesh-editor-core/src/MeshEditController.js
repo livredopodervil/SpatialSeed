@@ -121,12 +121,19 @@ export class MeshEditController {
       descriptor = this.geometryRegistry.normalize(
         pathControlBufferDescriptor(pathSource)
       );
+    } else if (sourceDescriptor.type === "buffer") {
+      // O descritor é a autoridade; a projeção Three perde arestas soltas
+      // e reduz as coordenadas a float32. Não fazer round-trip visual.
+      descriptor = sourceDescriptor;
     } else {
       const geometry = this.geometryRegistry.create(sourceDescriptor);
-      descriptor = this.geometryRegistry.normalize(
-        geometryToBufferDescriptor(geometry)
-      );
-      geometry.dispose?.();
+      try {
+        descriptor = this.geometryRegistry.normalize(
+          geometryToBufferDescriptor(geometry)
+        );
+      } finally {
+        geometry.dispose?.();
+      }
     }
     const objectWorldMatrix = this.sandbox.getObjectWorldMatrix?.(objectId) ??
       hierarchy.worldMatrixOf(objectId);
@@ -142,6 +149,7 @@ export class MeshEditController {
         ]);
     const groups = coincidentVertexGroups(descriptor.positions);
     const topology = buildMeshTopology(descriptor);
+    const faceFreeBuffer = sourceDescriptor.type === "buffer" && !topology.faceCount;
     const selectedIndices = selectAll
       ? descriptor.positions.map((_, index) => index)
       : descriptor.positions.length
@@ -177,8 +185,8 @@ export class MeshEditController {
         selectedIndices,
         objectWorldMatrix
       }),
-      weldCoincident: true,
-      coincidencePolicy: "transform-together",
+      weldCoincident: !faceFreeBuffer,
+      coincidencePolicy: faceFreeBuffer ? "independent" : "transform-together",
       occlusion: true,
       groups,
       topology,
@@ -198,7 +206,7 @@ export class MeshEditController {
       normalState: "clean",
       topologyOptions: {
         manifoldOnly: true,
-        removeUnused: true,
+        removeUnused: !faceFreeBuffer,
         autoNormals: true,
         normalPolicy: "recompute-local",
         preserveBoundary: true

@@ -1,6 +1,6 @@
 import {
   shouldStartDefaultDemoAfterRecovery
-} from "../../packages/platform-web/src/index.js?build=20261203-g20-topology-r1";
+} from "../../packages/platform-web/src/index.js?build=20261203-g21a-graph-r1";
 
 const $ = id => document.getElementById(id);
 

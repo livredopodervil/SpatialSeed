@@ -77,7 +77,9 @@ export const BufferGeometryProvider = Object.freeze({
       "position",
       new THREE.Float32BufferAttribute(flatten(descriptor.positions), 3)
     );
-    if (descriptor.indices.length) geometry.setIndex(descriptor.indices);
+    // A lista vazia é explícita: nenhuma face. Sem index, Three interpreta
+    // grupos de três posições como triângulos, mesmo para um grafo de arestas.
+    geometry.setIndex(descriptor.indices);
     if (descriptor.normals.length) {
       geometry.setAttribute(
         "normal",

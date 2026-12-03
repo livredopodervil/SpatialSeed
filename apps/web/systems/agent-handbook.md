@@ -1,6 +1,6 @@
-# SpatialSeed — capacidades, autoria e continuidade (G2.0b candidato)
+# SpatialSeed — capacidades, autoria e continuidade (G2.1a candidato)
 
-Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 confirmou 51/51 gates no Android; R2 requer nova validação. Build candidato 20261203-g20-topology-r1, 0.2.4; corrige a sincronização de alvos após commit. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
+Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 confirmou 51/51 gates no Android; R2 requer nova validação. Build candidato 20261203-g21a-graph-r1, 0.2.4; corrige a sincronização de alvos após commit. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
 
 ## Como usar este documento
 - Geometria: console do editor, `program`, `plan status`, `plan commit` explícito.
@@ -1587,6 +1587,10 @@ Build `20261203-g2a-planar-r2`. Vértices confirmados no pointerup de um toque i
 ### G2.0b — convergência topológica (primeira fatia)
 
 Build `20261203-g20-topology-r1`. Em `MeshTopologyOperations`, weld e collapse reutilizam a mesma compactação de índices, eliminando apenas os vértices absorvidos, preservando os demais pontos isolados, remapeando faces/arestas e selecionando o resultado por identidade de índice, não por proximidade. Delete com removeUnused=false preserva todos os vértices não excluídos. A política de limpeza explícita e o default removeUnused dos outros operadores continuam inalterados. O grafo sem faces já é suportado por este núcleo. IDs persistentes e mapas de linhagem gerais ainda não foram implementados. G2a R2 corrigiu os gestos mas foi rejeitado na aceitação visual: o traço final ainda é tube. Nenhuma alteração no renderer nesta fatia; não é uma correção visual do desenho planar. `tools/test_topology_convergence_g20.mjs` contém 13 casos, oito regressões reproduzidas na base e benchmark CPU com 128 vértices. Sem dependências adicionais.
+
+### G2.1a — fronteira conceitual de pontos e arestas
+
+Build `20261203-g21a-graph-r1`. BufferGeometryProvider preserva índices explicitamente vazios; a projeção não pode inferir triângulos a partir de pontos soltos. MeshEditController usa o descritor buffer existente, sem conversão visual, e inicia grafos sem faces com removeUnused=false e política de coincidência independente. SpatialReferenceResolver reutiliza topologyOf e orderEdgeChain, consome buffer diretamente e admite cadeias fechadas como perfis. Topologia calculada uma vez por resolução; não materializa Three para entradas buffer. Perfis continuam sujeitos às verificações existentes de planaridade e degeneração; validação geral de autointerseção, orientação de perfis e furos fica pendente. Não altera os serviços explícitos de tubo, extrusão, revolução e varredura. O renderProfile legado ainda classifica buffers sem faces como open-surface; a projeção persistente de pontos/linhas, classificação completa por dimensão, identidade persistente e substituição do controlador planar ficam para G2.1b e etapas seguintes. Não é uma correção visual da polilinha antiga. Dois conversores de buffers Three para descritores de superfícies ainda existem; consolidar no limite arquitetural apropriado, não introduzir terceiro. Teste test_graph_boundary_g21a.mjs inclui oito casos e benchmark de extração de contorno triangular com a mesma carga. Sem novas dependências.
 
 
 ---
@@ -4078,7 +4082,9 @@ export const BufferGeometryProvider = Object.freeze({
       "position",
       new THREE.Float32BufferAttribute(flatten(descriptor.positions), 3)
     );
-    if (descriptor.indices.length) geometry.setIndex(descriptor.indices);
+    // A lista vazia é explícita: nenhuma face. Sem index, Three interpreta
+    // grupos de três posições como triângulos, mesmo para um grafo de arestas.
+    geometry.setIndex(descriptor.indices);
     if (descriptor.normals.length) {
       geometry.setAttribute(
         "normal",
