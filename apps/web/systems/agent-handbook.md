@@ -1,6 +1,6 @@
-# SpatialSeed — capacidades, autoria e continuidade (P5B-O2 candidato)
+# SpatialSeed — capacidades, autoria e continuidade (P5B-O4 candidato)
 
-Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 confirmou 51/51 gates no Android; R2 requer nova validação. Build candidato 20261202-p5b-o2-r1, 0.2.4; corrige a sincronização de alvos após commit. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
+Documento único gerado de fontes versionadas. Base publicada P5A confirmada: `b33c6c128cf5efe6bd7f78248a77062b2aacde61`. P5B-1 acrescenta entidades controláveis, entradas tipadas, transformações transitórias, câmera e projeção vetorial. P5B-1 confirmou 51/51 gates no Android; R2 requer nova validação. Build candidato 20261202-p5b-o4-r1, 0.2.4; corrige a sincronização de alvos após commit. Não declarar validação visual humana sem evidência. As seções históricas conservam contexto: a indicação mais recente de capacidade prevalece sobre descrições anteriores. Não invente comandos. P5A introduz pacote de ambiente interativo com duas fontes SES, spawn e apresentação declarativa; integração experimental, sem persistência dos vínculos no documento, portal ou campanha. Entregue arquivos .ss, contexto/roteiro JSON quando necessário, critérios de aceitação e lacunas. Sem publicação automática.
 
 ## Como usar este documento
 - Geometria: console do editor, `program`, `plan status`, `plan commit` explícito.
@@ -915,6 +915,10 @@ A confirmação da geometria agenda projeções incrementais. Antes de iniciar o
 
 Candidato experimental `20261202-p5b-o2-r1`. Cada sessão mantém um cache local de transformações por alvo. Os valores resolvidos de translação, rotação, escala e origem determinam a reutilização da matriz; alterações apenas de visibilidade reutilizam a mesma matriz. As referências continuam sendo lidas e validadas a cada amostra; não se trata ainda de invalidação O(k) dirigida pelo grafo. As poses são tratadas como somente leitura pelos consumidores internos. O reset limpa o cache e o encerramento libera a sessão. Nenhuma alteração de semântica, física, relógio ou contrato de autoria. O relógio de passo fixo, a interpolação visual e a otimização interna de camadas do renderer continuam planejados. Medição pareada: `tools/benchmark_stage_pose_cache_o2.mjs` (9/69/128 vínculos, diferentes frações ativas), mais o benchmark P5B anterior. Teste humano Android pendente.
 
+### O4 — agendamento de passos por prazos monotônicos
+
+Candidato experimental `20261202-p5b-o4-r1`. O adaptador de ambientes interativos usa `performance.now()` para programar prazos absolutos de `intervalMs`; o tempo do modelo continua avançando apenas por `DynamicSystem.advance(1)`. Um passo por callback, sem sobreposição, com recuperação limitada: dívida de quatro intervalos ou mais é descartada; após quatro callbacks consecutivos atrasados, o próximo prazo é reancorado. Pausa/reset/stop invalidam callbacks antigos; retomada começa em um novo prazo. A execução manual mantém sua semântica. Sob sobrecarga, suspensão ou throttling, não há garantia de sincronismo com o tempo real, e não se saltam estados do modelo. Nenhuma mudança de contrato, colisão, física, renderer, grafo ou núcleo temporal; O5 interpolação continua adiada. Benchmark `tools/test_stage_clock_o4.mjs --benchmark` usa os mesmos 20 passos de Wilson e carga artificial de apresentação de 8 ms, antes/depois, sem WebGL. Aceitação visual Android pendente.
+
 
 ---
 
@@ -1560,6 +1564,10 @@ A confirmação da geometria agenda projeções incrementais. Antes de iniciar o
 ### O1/O2 — cache de poses do ambiente interativo
 
 Candidato experimental `20261202-p5b-o2-r1`. Cada sessão mantém um cache local de transformações por alvo. Os valores resolvidos de translação, rotação, escala e origem determinam a reutilização da matriz; alterações apenas de visibilidade reutilizam a mesma matriz. As referências continuam sendo lidas e validadas a cada amostra; não se trata ainda de invalidação O(k) dirigida pelo grafo. As poses são tratadas como somente leitura pelos consumidores internos. O reset limpa o cache e o encerramento libera a sessão. Nenhuma alteração de semântica, física, relógio ou contrato de autoria. O relógio de passo fixo, a interpolação visual e a otimização interna de camadas do renderer continuam planejados. Medição pareada: `tools/benchmark_stage_pose_cache_o2.mjs` (9/69/128 vínculos, diferentes frações ativas), mais o benchmark P5B anterior. Teste humano Android pendente.
+
+### O4 — agendamento de passos por prazos monotônicos
+
+Candidato experimental `20261202-p5b-o4-r1`. O adaptador de ambientes interativos usa `performance.now()` para programar prazos absolutos de `intervalMs`; o tempo do modelo continua avançando apenas por `DynamicSystem.advance(1)`. Um passo por callback, sem sobreposição, com recuperação limitada: dívida de quatro intervalos ou mais é descartada; após quatro callbacks consecutivos atrasados, o próximo prazo é reancorado. Pausa/reset/stop invalidam callbacks antigos; retomada começa em um novo prazo. A execução manual mantém sua semântica. Sob sobrecarga, suspensão ou throttling, não há garantia de sincronismo com o tempo real, e não se saltam estados do modelo. Nenhuma mudança de contrato, colisão, física, renderer, grafo ou núcleo temporal; O5 interpolação continua adiada. Benchmark `tools/test_stage_clock_o4.mjs --benchmark` usa os mesmos 20 passos de Wilson e carga artificial de apresentação de 8 ms, antes/depois, sem WebGL. Aceitação visual Android pendente.
 
 
 ---

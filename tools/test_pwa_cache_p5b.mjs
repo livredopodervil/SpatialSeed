@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const source=await readFile(new URL('../apps/web/service-worker.js',import.meta.url),'utf8');
 const prefix='https://example.invalid/spatialseed-p5b/';
 const app=prefix+'apps/web/';
-const build='20261202-p5b-o2-r1';
+const build='20261202-p5b-o4-r1';
 const info=app+'build-info.json', manifest=app+'pwa/precache-manifest.json';
 const shell=app+'index.html', sys=app+'systems/index.html', mod=app+'main.js';
 const avatar='apps/asset-lab-s116/models/Test[Standard]/body.gltf';
