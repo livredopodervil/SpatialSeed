@@ -190,3 +190,7 @@ O teste específico cobre catálogo serializável, colisões, filtro contextual,
 reutilização objeto/malha, presets distintos e idempotentes, parâmetros
 condicionais, comando topológico único, instalação no runtime e consumo pelo
 console textual.
+
+### G2a — polígono livre preenchido
+
+Build `20261203-g2a-planar-r1`. No workspace de desenho 2D, escolha Polilinha, Preenchimento e Fechar polilinha. Três ou mais vértices distintos em um contorno simples permitem criar uma superfície, inclusive côncava, pelo provider `shape` existente. O plano ativo, a posição, a orientação e o esboço semântico são preservados. O fechamento repetido no ponto inicial é removido para o preenchimento. Autointerseções, arestas degeneradas e sobrepostas são rejeitadas com tolerância numérica; não se trata de um predicado exato. Prévia com dois pontos permanece aberta. Polilinhas abertas, traços de tubo, retângulos e polígonos regulares mantêm o comportamento anterior. Contorno e preenchimento independentes, aparência SVG, edição posterior dos caminhos e as booleanas/sculpt ainda não foram implementados. A validação simples de interseções tem custo quadrático no pior caso; monitorar contornos grandes. Não há novas dependências de runtime. Teste `tools/test_planar_fill_g2a.mjs --vendor` mede criação de descritores, não FPS.

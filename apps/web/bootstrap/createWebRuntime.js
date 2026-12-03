@@ -65,7 +65,7 @@ import {
 import {
   activateWebRuntimeExtensions,
   BrowserProcedureCatalogStore
-} from "../../../packages/platform-web/src/index.js?build=20261202-p5b-o4-r1";
+} from "../../../packages/platform-web/src/index.js?build=20261203-g2a-planar-r1";
 import { AppearanceRuntime } from "../../../packages/appearance-runtime/src/index.js?build=20260818-0054mx";
 import {
   AppearanceBindingService, MaterialMapBatch, MATERIAL_MAP_COMMAND

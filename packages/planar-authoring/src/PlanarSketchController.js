@@ -249,8 +249,9 @@ export class PlanarSketchController {
         "Concluir pontos explicitamente só se aplica à polilinha."
       );
     }
-    if (active.points.length < 2) {
-      throw new Error("A polilinha exige ao menos dois pontos.");
+    const minimum = active.settings.closed && active.settings.style === "fill" ? 3 : 2;
+    if (active.points.length < minimum) {
+      throw new Error(`O desenho exige ao menos ${minimum} pontos.`);
     }
     this.#commit([...active.points]);
     return this.status();
@@ -323,7 +324,7 @@ export class PlanarSketchController {
       pointCount: active?.points.length ?? 0,
       canFinish: Boolean(
         active?.settings.mode === "polyline" &&
-        active.points.length >= 2 &&
+        active.points.length >= (active.settings.closed && active.settings.style === "fill" ? 3 : 2) &&
         !active.committing
       ),
       frame: active?.frame ?? null,
@@ -383,7 +384,8 @@ export class PlanarSketchController {
       }
       active.hover = point;
       this.#schedulePreview();
-      if (Number(event.detail ?? 0) >= 2 && active.points.length >= 2) {
+      const minimum = active.settings.closed && active.settings.style === "fill" ? 3 : 2;
+      if (Number(event.detail ?? 0) >= 2 && active.points.length >= minimum) {
         this.#commit([...active.points]);
       } else {
         this.#notify();
@@ -909,7 +911,7 @@ export function createPlanarPrimitive({
   if (!Array.isArray(points) || !points.length) {
     throw new TypeError("A ferramenta 2D exige pontos no plano.");
   }
-  const local = points.map(point =>
+  let local = points.map(point =>
     planarFrameCoordinates(normalizedFrame, point)
   );
   const mode = normalizedSettings.mode;
@@ -946,14 +948,27 @@ export function createPlanarPrimitive({
     if (local.length < 2) {
       throw new Error("A polilinha exige ao menos dois pontos.");
     }
+    const filled = normalizedSettings.closed && normalizedSettings.style === "fill";
+    if (filled && local.length > 2 &&
+        Math.hypot(local[0][0] - local.at(-1)[0], local[0][1] - local.at(-1)[1]) <= EPSILON) {
+      local = local.slice(0, -1);
+    }
+    if (filled && !preview && local.length < 3) {
+      throw new Error("O polígono preenchido exige ao menos três pontos distintos.");
+    }
     const center = localBoundsCenter(local);
+    const contour = local.map(([x, y]) => [x - center[0], y - center[1]]);
+    const fillReady = filled && contour.length >= 3;
+    if (fillReady) validateFilledContour(contour);
     return complete({
-      name: "Polilinha 2D",
-      geometry: strokeGeometry(
-        local.map(([x, y]) => [x - center[0], y - center[1], 0]),
-        normalizedSettings,
-        normalizedSettings.closed
-      ),
+      name: fillReady ? "Polígono livre 2D" : "Polilinha 2D",
+      geometry: fillReady
+        ? { type: "shape", contour, holes: [], curveSegments: 1 }
+        : strokeGeometry(
+            contour.map(([x, y]) => [x, y, 0]),
+            normalizedSettings,
+            normalizedSettings.closed && !filled
+          ),
       position: planarFramePoint(
         normalizedFrame,
         [center[0], center[1], 0]
@@ -1267,6 +1282,42 @@ function sampleArcPoints(
     ) * Math.PI / 180;
     return [Math.cos(angle) * radius, Math.sin(angle) * radius];
   });
+}
+
+// Filled free polygons are simple closed contours. Preserve the canonical
+// sketch; triangulation belongs to the existing ShapeGeometryProvider.
+function validateFilledContour(contour) {
+  if (contour.length > 4096) throw new RangeError("Polígono excede 4096 pontos.");
+  const extent = Math.max(...contour.flatMap(point => point.map(Math.abs)));
+  if (!Number.isFinite(extent) || extent <= 0) throw new Error("Polígono degenerado.");
+  const points = contour.map(([x, y]) => [x / extent, y / extent]);
+  const eps = 1e-10;
+  const cross = (a, b, c) => (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
+  const between = (a, b, x) => x >= Math.min(a,b)-eps && x <= Math.max(a,b)+eps;
+  const on = (a,b,c) => Math.abs(cross(a,b,c)) <= eps &&
+    between(a[0],b[0],c[0]) && between(a[1],b[1],c[1]);
+  const sign = x => x > eps ? 1 : x < -eps ? -1 : 0;
+  let area = 0;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i], b = points[(i+1)%points.length], c = points[(i+2)%points.length];
+    if (Math.hypot(b[0]-a[0], b[1]-a[1]) <= eps ||
+        on(a,b,c) || on(b,c,a)) throw new Error("Polígono contém aresta degenerada ou sobreposta.");
+    area += a[0]*b[1] - a[1]*b[0];
+    for (let j = i+2; j < points.length; j++) {
+      if (i === 0 && j === points.length-1) continue;
+      const c = points[j], d = points[(j+1)%points.length];
+      if (Math.max(a[0],b[0])+eps < Math.min(c[0],d[0]) ||
+          Math.max(c[0],d[0])+eps < Math.min(a[0],b[0]) ||
+          Math.max(a[1],b[1])+eps < Math.min(c[1],d[1]) ||
+          Math.max(c[1],d[1])+eps < Math.min(a[1],b[1])) continue;
+      if ((sign(cross(a,b,c))*sign(cross(a,b,d)) < 0 &&
+           sign(cross(c,d,a))*sign(cross(c,d,b)) < 0) ||
+          on(a,b,c) || on(a,b,d) || on(c,d,a) || on(c,d,b)) {
+        throw new Error("Polígono preenchido contém autointerseção.");
+      }
+    }
+  }
+  if (Math.abs(area) <= eps) throw new Error("Polígono preenchido sem área.");
 }
 
 function localBoundsCenter(points) {
