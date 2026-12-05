@@ -6,7 +6,7 @@ const controller=new ProgramRunController({workerFactory:()=>createBrowserProgra
 let examples,plan=null,system=null,busy=false,revision=0,sequence=0,history=[],totalSteps=0,playing=false;
 const say=(s,error=false)=>{$('status').textContent=s;$('status').dataset.error=String(error);};
 const state=()=>system?.snapshot();
-function buttons(){const ready=Boolean(system)&&!busy&&!system.status().fault;for(const id of ['advance','emit','run'])$(id).disabled=!ready||(id==='emit'&&!$('event').value);$('play').disabled=!ready||totalSteps>=10000;$('pause').disabled=!playing;$('start').disabled=!plan||busy;$('reset').disabled=!system||!plan||busy;$('prepare').disabled=busy||!examples;$('cancel').disabled=!controller.running;$('save-plan').disabled=!plan||busy;$('save-state').disabled=!system||busy;for(const id of ['source','context','example','case','file'])$(id).disabled=busy;}
+function buttons(){const ready=Boolean(system)&&!busy&&!system.status().fault;for(const id of ['advance','emit','run'])$(id).disabled=!ready||(id==='emit'&&!$('event').value);$('play').disabled=!ready||totalSteps>=10000;$('pause').disabled=!playing;$('start').disabled=!plan||busy;$('reset').disabled=!system||!plan||busy;$('prepare').disabled=busy||!examples;$('cancel').disabled=!controller.running;$('save-plan').disabled=!plan||busy;$('save-state').disabled=!system||busy;for(const id of ['source','context','example','case','file','systems-catalog-file'])$(id).disabled=busy;}
 function invalidate(){revision++;plan=null;$('plan').textContent='Fonte/contexto alterados: prepare um novo plano.';buttons();}
 function selectExample(){const e=examples[$('example').value];$('source').value=e.source;$('case-label').hidden=$('example').value!=='diabetes';$('context').value=JSON.stringify($('example').value==='diabetes'?{caseId:$('case').value}:null,null,2);$('scenario').value=JSON.stringify($('example').value==='diabetes'&&$('case').value!=='hypo'?[]:e.scenario,null,2);$('extent').value=String(e.view?.extent??0);$('circle-guide').checked=Boolean(e.view?.circle);invalidate();}
 function addOption(el,key){const o=document.createElement('option');o.value=key;o.textContent=key;el.append(o);}
@@ -47,4 +47,21 @@ $('play').onclick=()=>work(async()=>{playing=true;buttons();try{while(playing&&t
 $('advance').onclick=()=>work(()=>advance(Number($('steps').value)));$('emit').onclick=()=>work(()=>emit($('event').value));$('run').onclick=()=>work(async()=>{const a=JSON.parse($('scenario').value);if(!Array.isArray(a)||a.length>1000)throw Error('Roteiro inválido');let n=0;const ids=new Set(system.snapshot().model.events?.map(e=>e.id));for(const x of a){if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).length!==1)throw Error('Entrada inválida');if(Object.hasOwn(x,'event')){if(!ids.has(x.event))throw Error('Evento desconhecido: '+x.event);}else if(Object.hasOwn(x,'steps')&&Number.isSafeInteger(x.steps)&&x.steps>=0&&x.steps<=1000)n+=x.steps;else throw Error('Passo inválido');}if(n+totalSteps>10000)throw Error('Orçamento de passos excedido');for(const x of a){if(Object.hasOwn(x,'event'))await emit(x.event);else if(x.steps)await advance(x.steps);}});
 function download(name,value){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('save-plan').onclick=()=>download('spatialseed-system-plan.json',plan);$('save-state').onclick=()=>download('spatialseed-system-snapshot.json',state());$('source').oninput=invalidate;$('context').oninput=invalidate;$('example').onchange=selectExample;$('case').onchange=selectExample;$('series').onchange=graph;$('event').onchange=buttons;$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size>400000){say('Arquivo grande demais.',true);return;}$('source').value=await f.text();invalidate();};
+$('systems-catalog-file').onchange=async()=>{
+  const input=$('systems-catalog-file'),out=$('systems-catalog-status');
+  try{
+    const f=input.files[0];if(!f)return;if(busy||!examples)throw Error('Aguarde a operação atual ou o carregamento inicial.');
+    if(f.size>1000000)throw Error('Catálogo excede 1 MB.');
+    const data=JSON.parse(await f.text());
+    if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Catálogo inválido.');
+    const entries=Object.entries(data);
+    if(!entries.length||entries.length>100)throw Error('Catálogo vazio ou muito grande.');
+    for(const [id,e] of entries){
+      if(!/^[a-z][a-z0-9.-]{0,63}$/.test(id)||['constructor','prototype','__proto__'].includes(id)||Object.hasOwn(examples??{},id)||!e||typeof e.source!=='string'||e.source.length>400000||!Array.isArray(e.scenario))throw Error('Definição inválida ou duplicada: '+id);
+    }
+    examples=Object.assign(Object.create(null),examples,data);
+    for(const [id] of entries)addOption($('example'),id);
+    $('example').value=entries[0][0];selectExample();out.textContent='Catálogo importado. Prepare e revise para executar.';
+  }catch(e){out.textContent=e.message;}finally{input.value='';}
+};
 try{const response=await fetch('./examples.json');if(!response.ok)throw Error('Exemplos indisponíveis');examples=await response.json();selectExample();say('Escolha um exemplo ou carregue um .ss.');}catch(e){say(e.message,true);}buttons();

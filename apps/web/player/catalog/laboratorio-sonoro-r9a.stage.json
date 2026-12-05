@@ -1,0 +1,23 @@
+{
+  "version": "spatialseed.stage/1",
+  "title": "Laboratório sonoro · amostras e síntese",
+  "entry": [
+    0,
+    0.5,
+    0
+  ],
+  "context": {
+    "presentation": {
+      "title": "Laboratório sonoro R9a",
+      "hudMode": "overlay",
+      "text": "Inicie e experimente os botões. O primeiro reproduz uma nota sintetizada por composição; o segundo e o terceiro reproduzem amostras WAV de movimento e impacto. As notas podem se sobrepor em até três vozes por evento. O sistema lê eventos booleanos e o mixer limita o ganho total. Use os controles enquanto move o cubo.",
+      "actions": [
+        "tone",
+        "swing",
+        "impact"
+      ]
+    }
+  },
+  "geometry": "program\nspatial.create('box',{name:'Piso',position:[0,-0.1,0],size:[8,0.2,8],color:'#334c60',collisionMode:'solid'});\nconst cube=spatial.create('box',{name:'Cubo sonoro',position:entry,size:[1,1,1],color:'#66cdbb',collisionMode:'none'});\nreturn {version:'spatialseed.stage-presentation/1',direct:true,player:cube,intervalMs:40,camera:{eye:[0,3,6],look:[0,0,0],follow:[true,true,true],fov:45},inputs:[{channel:'strafe',ref:'input.x'},{channel:'jumpPressed',ref:'input.beep'}],actionLabels:{jump:'Som'},controls:[{id:'power',label:'Iniciar / Pausar',action:'toggle'},{id:'tone',label:'Nota',action:'event',event:'tone'},{id:'swing',label:'Movimento',action:'event',event:'swing'},{id:'impact',label:'Impacto',action:'event',event:'impact'}],bindings:[{target:cube,translate:['cube.x',0,0]}],meters:[{label:'Posição X',ref:'cube.x'}],audio:{version:'spatialseed.stage-audio/2',sampleRate:24000,files:[{id:'swing',src:'assets/audio/r9a-swing.wav'},{id:'impact',src:'assets/audio/r9a-impact.wav'}],mix:{master:0.8,effects:1,music:0.5},compositions:[{id:'beep',composition:{version:'spatialseed.signal-composition/1',duration:0.8,signals:[{id:'tone',frequency:440,partials:[{ratio:1,amplitude:0.65},{ratio:2,amplitude:0.18},{ratio:3,amplitude:0.08}]}],instances:[{id:'voice',signal:'tone',start:0,duration:0.8,pitch:1,gain:0.75,pan:0,attack:0.01,release:0.45}]}}],cues:[{id:'sound',composition:'beep',trigger:'input.beep',gain:0.12,voices:2},{id:'note',composition:'beep',trigger:'cube.tone',gain:0.16,voices:3},{id:'swing',composition:'swing',trigger:'cube.swing',gain:0.12},{id:'impact',composition:'impact',trigger:'cube.impact',gain:0.15}]}};",
+  "system": "program\nsystem.define({version:'spatialseed.system/1',id:'cubo-sonoro',timeUnit:'step',entities:[{id:'input',state:{x:0,beep:false}},{id:'cube',state:{x:0,tone:false,swing:false,impact:false}}],inputs:[{ref:'input.x',kind:'axis'},{ref:'input.beep',kind:'button'}],derived:[],operators:[{id:'move',entity:'cube',set:{tone:false,swing:false,impact:false,x:['clamp',['add',['get','x'],['mul',0.1,['get','input.x']]],-2.5,2.5]}}],events:[{id:'tone',entity:'cube',rules:[{set:{tone:true}}]},{id:'swing',entity:'cube',rules:[{set:{swing:true}}]},{id:'impact',entity:'cube',rules:[{set:{impact:true}}]}],relations:[]});"
+}

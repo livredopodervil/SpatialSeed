@@ -43,6 +43,8 @@ export function normalizeCharacterGameConfig(source = {}) {
     demoStepAssistJ26: value.demoStepAssistJ26 === true,
     demoCompoundJ32: value.demoCompoundJ32 === true,
     demoHeavyPushJ33: value.demoHeavyPushJ33 === true,
+    demoFloorJ32: typeof value.demoFloorJ32 === "string" ? value.demoFloorJ32 : "floor-demo",
+    demoFurnitureJ32: value.demoFurnitureJ32 ?? furniturePropertiesJ33,
     gravity: positive(value.gravity ?? DEFAULT_CHARACTER_GAME_CONFIG.gravity, "gravity"),
     walkSpeed: positive(value.walkSpeed ?? DEFAULT_CHARACTER_GAME_CONFIG.walkSpeed, "walkSpeed"),
     sprintMultiplier: positive(
@@ -332,7 +334,7 @@ function moveHorizontalAxis(
   const allowed = moveAxis(state, colliders, config, axis, displacement);
   if (Math.abs(allowed - displacement) <= EPSILON) return;
   const safePosition = [...state.position];
-  const preferPush=config.demoHeavyPushJ33&&state.supportColliderId==='floor-demo'&&state.contacts.some(c=>c.kind==='blocked'&&c.axis===axis&&heavyContactJ33(c.colliderId,colliders));
+  const preferPush=config.demoHeavyPushJ33&&(state.supportColliderId===config.demoFloorJ32||colliders.some(c=>c.id===state.supportColliderId&&c.ownerId===config.demoFloorJ32))&&state.contacts.some(c=>c.kind==='blocked'&&c.axis===axis&&heavyContactJ33(c.colliderId,colliders,config.demoFurnitureJ32));
   if (canStep && !preferPush && config.stepHeight > EPSILON) {
     state.position = [...before];
     state.position[1] += config.stepHeight + config.collisionSkin;
@@ -429,7 +431,7 @@ function isGrounded(state, colliders, config) {
   );
 }
 
-function heavyContactJ33(id,colliders){const owner=colliders.find(c=>c.id===id)?.ownerId;return (furniturePropertiesJ33[owner]?.mobility??1)<.5;}
+function heavyContactJ33(id,colliders,properties){const owner=colliders.find(c=>c.id===id)?.ownerId;return (properties[owner]?.mobility??1)<.5;}
 
 function followGroundSurface(
   state,
@@ -460,7 +462,7 @@ function followGroundSurface(
     if (!hit || hit.normal[1] < minimumNormalY) continue;
     // From the room floor, push heavy props instead of automatically climbing them.
     // Explicit jumps still land normally; stairs retain the original support logic.
-    if(config.demoHeavyPushJ33&&state.supportColliderId==='floor-demo'&&heavyContactJ33(hit.colliderId,colliders))continue;
+    if(config.demoHeavyPushJ33&&(state.supportColliderId===config.demoFloorJ32||colliders.some(c=>c.id===state.supportColliderId&&c.ownerId===config.demoFloorJ32))&&heavyContactJ33(hit.colliderId,colliders,config.demoFurnitureJ32))continue;
     if (!surface || hit.point[1] > surface.point[1]) surface = hit;
   }
   if (!surface) return false;

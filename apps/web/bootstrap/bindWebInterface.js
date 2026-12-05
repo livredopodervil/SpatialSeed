@@ -4,7 +4,7 @@ import { mountMobileWorkspaceUi4, CommandPalette, FloatingPanelManager, Selectio
 import {
   BrowserAssetFileGateway,
   BrowserProjectFileGateway
-} from "../../../packages/platform-web/src/index.js?build=20261202-p5b-o4-r1";
+} from "../../../packages/platform-web/src/index.js?build=20261203-p1c2-storage-r1";
 import {
   normalizeGameDirectionalInput
 } from "../../../packages/game-runtime/src/index.js?build=20260818-0054my";
@@ -32,6 +32,7 @@ export function bindWebInterface({
     meshEditPanel,
     editHud,
     experimentPanel,
+    experimentRegistry,
     viewerRenderPanel,
     sandboxRecovery,
     viewerCoordinator,
@@ -1133,9 +1134,16 @@ export function bindWebInterface({
   async function saveProjectPayload(project) {
     if (!project?.prepared) return null;
     try {
-      let result = await projectFiles.save(project, { saveAs: true });
+      // On mobile, choose the download path before invoking any native picker.
+      // A rejected picker can consume the user gesture needed by a fallback.
+      const nav = browserWindow.navigator;
+      const compatibleMobile = nav?.userAgentData?.mobile === true ||
+        /Android|iPhone|iPad|iPod/i.test(`${nav?.userAgent ?? ""} ${nav?.userAgentData?.platform ?? ""}`);
+      let result = compatibleMobile
+        ? { saved: false, fallbackRequired: true, fallbackReason: "mobile-compatible" }
+        : await projectFiles.save(project, { saveAs: true });
       if (result.fallbackRequired) {
-        if (result.fallbackReason !== "native-unavailable") {
+        if (!["native-unavailable", "mobile-compatible"].includes(result.fallbackReason)) {
           const approved = browserWindow.confirm(
             "O Chrome deste aparelho oferece um seletor nativo, " +
             "mas não permite usá-lo neste contexto. " +
@@ -1176,6 +1184,14 @@ export function bindWebInterface({
 
   $("project-save").addEventListener("click", async () => {
     await saveProjectPayload(execute("project.save"));
+  });
+  $("project-save-compact").addEventListener("click", async () => {
+    try {
+      const payload = execute("project.save");
+      if (!payload?.prepared) return;
+      const result = await projectFiles.saveCompact(payload);
+      if (result.saved) showNotice(`Projeto compacto salvo: ${result.filename} · ${result.bytes} bytes`);
+    } catch (error) { showError(error); }
   });
   async function importStlFile(file) {
     const opened = await stlFiles.readFile(file);
@@ -1575,29 +1591,13 @@ export function bindWebInterface({
     }
   );
 
-  $("project-open").addEventListener(
-    "click",
-    async () => {
-      if (!projectFiles.capabilities().nativeOpen) {
-        $("project-file-input").click();
-        return;
-      }
-
-      try {
-        const opened = await projectFiles.open();
-        if (opened.opened) {
-          await loadProjectText(opened.text);
-        } else if (opened.fallbackRequired) {
-          showNotice("Usando seletor de arquivos compatível.");
-          $("project-file-input").click();
-        }
-      } catch (error) {
-        showError(error);
-      } finally {
-        refreshProjectFileCapabilities();
-      }
-    }
-  );
+  // Invoke the compatible chooser synchronously, during the original gesture.
+  // The same gateway decodes legacy JSON and SSLAB2 by file signature.
+  $("project-open").addEventListener("click", () => {
+    const input = $("project-file-input");
+    input.value = "";
+    input.click();
+  });
 
   $("project-file-input").addEventListener(
     "change",
@@ -1606,8 +1606,8 @@ export function bindWebInterface({
       if (!file) return;
 
       try {
-        projectFiles.reset();
         const opened = await projectFiles.readFile(file);
+        projectFiles.reset();
         await loadProjectText(opened.text);
       } catch (error) {
         showError(error);
@@ -1924,7 +1924,7 @@ export function bindWebInterface({
     meshEditPanel.refresh();
   };
   $("mesh-editor").addEventListener("click", openEditWorkspace);
-  $("edit-hud-open").addEventListener("click", openEditWorkspace);
+  editHud.openWorkspace = openEditWorkspace;
 
   $("close-mesh-edit").addEventListener(
     "click",
@@ -1947,6 +1947,36 @@ export function bindWebInterface({
     () => panelManager.hide("#geometry-create-panel")
   );
 
+  // Laboratory shortcuts reuse existing panels and the native script loader.
+  $("historical-experiments").addEventListener("click", () => {
+    browserWindow.open(new URL("./experiments/", browserWindow.location.href), "_blank", "noopener");
+  });
+  $("laboratory-script").addEventListener("click", () => {
+    $("console").click();
+    $("console-load-script").click();
+  });
+  $("reference-grid").addEventListener("click", () => {
+    const button = $("reference-grid");
+    const enabled = renderer.setReferenceGridVisible(button.getAttribute("aria-pressed") !== "true");
+    button.setAttribute("aria-pressed", String(enabled));
+    button.textContent = enabled ? "Grid: on" : "Grid: off";
+  });
+  $("experiment-catalog-file").addEventListener("change", async () => {
+    const input = $("experiment-catalog-file");
+    const output = $("experiment-import-status");
+    try {
+      const file = input.files?.[0];
+      if (!file) return;
+      if (file.size > 1000000) throw Error("Catálogo excede 1 MB.");
+      const data = JSON.parse(await file.text());
+      const definitions = Array.isArray(data) ? data : [data];
+      if (!definitions.length || definitions.length > 200) throw Error("Catálogo vazio ou excede 200 definições.");
+      experimentRegistry.registerCatalog(definitions);
+      experimentPanel.refresh();
+      output.textContent = `${definitions.length} definição(ões) importada(s). Nenhum código executado.`;
+    } catch (error) { output.textContent = `Importação recusada: ${error.message}`; }
+    finally { input.value = ""; }
+  });
   $("experiment-lab").addEventListener("click", () => {
     panelManager.show("#experiment-panel");
     experimentPanel.refresh();

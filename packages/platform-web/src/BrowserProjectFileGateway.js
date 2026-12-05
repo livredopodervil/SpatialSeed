@@ -1,5 +1,8 @@
+import { isHybrid, encodeProject, decodeProject } from "./ProjectStorageCodec.mjs";
+
 const PROJECT_ACCEPT = Object.freeze({
-  "application/json": [".spatialseed"]
+  "application/json": [".spatialseed", ".spatialseed.json", ".json"],
+  "application/octet-stream": [".ssbin"]
 });
 
 export class BrowserProjectFileGateway {
@@ -12,6 +15,7 @@ export class BrowserProjectFileGateway {
     BlobCtor = Blob,
     fileType = projectFileType()
   } = {}) {
+    this.compactProjects = JSON.stringify(fileType.accept) === JSON.stringify(PROJECT_ACCEPT);
     this.window = windowRef;
     this.document = documentRef;
     this.urlApi = urlApi;
@@ -72,13 +76,30 @@ export class BrowserProjectFileGateway {
     if (!file || typeof file.text !== "function") {
       throw new TypeError("Arquivo de projeto inválido.");
     }
+    // Detect by signature, not by the extension supplied by Android.
+    const compact = this.compactProjects && typeof file.slice === "function" &&
+      isHybrid(new Uint8Array(await file.slice(0, 8).arrayBuffer()));
+    const text = compact ? JSON.stringify(await decodeProject(file)) : await file.text();
     return {
       opened: true,
       filename: file.name || "projeto.spatialseed",
-      text: await file.text(),
+      text,
       bytes: Number(file.size) || 0,
       method: "file-input"
     };
+  }
+
+  // Explicit download: no native file handle is overwritten or reused.
+  async saveCompact(payload) {
+    if (!this.compactProjects) throw new TypeError("Formato compacto exclusivo de projetos.");
+    const project = normalizePayload(payload);
+    const packed = await encodeProject(project.text);
+    return this.#download({
+      ...project,
+      filename: project.filename.replace(/(?:\.spatialseed(?:\.json)?|\.json|\.ssbin)$/i, "") + ".ssbin",
+      mediaType: "application/octet-stream",
+      data: packed.bytes
+    });
   }
 
   async save(payload, { saveAs = false } = {}) {
@@ -120,7 +141,7 @@ export class BrowserProjectFileGateway {
         ? this.fileHandle
         : await this.window.showSaveFilePicker({
           suggestedName: project.filename,
-          types: [this.fileType]
+          types: [this.compactProjects ? { description: this.fileType.description, accept: { "application/json": [".spatialseed", ".spatialseed.json", ".json"] } } : this.fileType]
         });
       if (!handle) return { saved: false, cancelled: true };
 
@@ -146,7 +167,7 @@ export class BrowserProjectFileGateway {
   }
 
   #download(project, { fallbackReason = null } = {}) {
-    const blob = new this.BlobCtor([project.text], {
+    const blob = new this.BlobCtor([project.data ?? project.text], {
       type: project.mediaType
     });
     const url = this.urlApi.createObjectURL(blob);

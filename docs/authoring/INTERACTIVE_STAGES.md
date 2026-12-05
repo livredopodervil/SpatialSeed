@@ -68,3 +68,30 @@ Candidato experimental `20261202-p5b-o2-r1`. Cada sessão mantém um cache local
 ### O4 — agendamento de passos por prazos monotônicos
 
 Candidato experimental `20261202-p5b-o4-r1`. O adaptador de ambientes interativos usa `performance.now()` para programar prazos absolutos de `intervalMs`; o tempo do modelo continua avançando apenas por `DynamicSystem.advance(1)`. Um passo por callback, sem sobreposição, com recuperação limitada: dívida de quatro intervalos ou mais é descartada; após quatro callbacks consecutivos atrasados, o próximo prazo é reancorado. Pausa/reset/stop invalidam callbacks antigos; retomada começa em um novo prazo. A execução manual mantém sua semântica. Sob sobrecarga, suspensão ou throttling, não há garantia de sincronismo com o tempo real, e não se saltam estados do modelo. Nenhuma mudança de contrato, colisão, física, renderer, grafo ou núcleo temporal; O5 interpolação continua adiada. Benchmark `tools/test_stage_clock_o4.mjs --benchmark` usa os mesmos 20 passos de Wilson e carga artificial de apresentação de 8 ms, antes/depois, sem WebGL. Aceitação visual Android pendente.
+
+### P5C-2 — câmera relativa à orientação (candidato)
+
+Em `direct:true`, `camera` aceita opcionalmente `yawRef:"vehicle.heading"`, referência numérica finita entre -10000 e 10000 **em graus**, positiva em torno de +Y (de +X para -Z). Sem `yawRef`, comportamento anterior intacto. Com ela, `eye` e `look` são offsets no referencial de guinada, enquanto `follow` continua máscara de translação nos eixos mundiais. O autor pode ligar `rotate:[0,"vehicle.heading",0]` e `camera.yawRef` à mesma propriedade. `eye:[0,4,8],look:[0,1,-3]` acompanha um veículo cuja frente inicial aponta para -Z. A guinada é normalizada módulo 360. A câmera se atualiza mesmo sem deslocamento; SVG e WebGL recebem a mesma pose projetada. Não altera o estado do modelo, colisões ou documento. Não inclui pitch/roll, amortecimento ou interpolação O5 nesta fatia.
+
+Auditoria de carregamento opt-in: acrescentar `?bootAudit=1&scenario=local` à URL do editor. O botão Baixar auditoria salva JSON local com tempos de navegação e fases, recursos (até 2048), controller PWA, build, estado online/standalone e métricas do runtime disponíveis no momento do download. `ready` mede retorno de startApplication, não primeiro frame WebGL nem instalação completa do service worker. Transferência zero não comprova cache; tempos concorrentes não devem ser somados. Comparar mesma versão, dispositivo e cenário em pelo menos três cargas; offline real requer desconexão, não apenas localhost. Sem envio de telemetria.
+
+## A2-R1 — áudio declarativo procedural (candidato)
+
+No retorno da fonte espacial, `audio` é opcional; não modifica `system.define`, a autoridade temporal ou as capabilities SES. O mesmo pacote `.stage.json` passa pelo fluxo normal `stage.prepare`, revisão e `stage.start`. Sem áudio, o comportamento anterior é preservado.
+
+```javascript
+// Dentro de return {version:'spatialseed.stage-presentation/1', ...}
+audio: {
+  version:'spatialseed.stage-audio/1', sampleRate:24000,
+  compositions:[{id:'pulse',composition:{
+    version:'spatialseed.signal-composition/1', duration:.2,
+    signals:[{id:'tone',frequency:440,partials:[{ratio:1,amplitude:.8}]}],
+    instances:[{id:'a',signal:'tone',start:0,duration:.2,pitch:1,gain:.5,pan:0,attack:.01,release:.05}]
+  }}],
+  cues:[{id:'fire',composition:'pulse',trigger:'laser.active',gain:.3}]
+}
+```
+
+`trigger` deve ser uma referência booleana existente ou `$playing`. Dispara na borda de subida enquanto o estágio está executando; manter verdadeiro não repete. A primeira leitura após iniciar/retomar considera o estado anterior falso. Pausa, reset, término e saída silenciam e reinicializam os gatilhos; passos manuais pausados são silenciosos. Nesta fatia um gatilho terminal que coincida com `stopWhen` não toca. `gain` (padrão .1) é multiplicado por `gainRef` numérico opcional, limitado a [0,1] e amostrado no disparo; não é modulação contínua. Cada cue possui uma voz, reiniciada se disparar novamente. Composições podem ser compartilhadas entre cues; a soma dos ganhos máximos não excede 1. Taxas 8000/16000/24000/44100/48000 Hz; até 4 composições, 8 cues, 480000 frames agregados, 4 milhões de avaliações de componentes estimadas conservadoramente. As restrições A1 continuam aplicadas; componentes acima de Nyquist são omitidos pelo núcleo A1. IDs únicos, referências validadas antes do commit.
+
+O host realiza WAV uma vez por sessão antes do commit, com importação dinâmica do adaptador; URLs blob locais são liberadas na saída. Usa GameAudioRuntime existente, sem dependências de rede ou novo relógio no modelo. Política de reprodução do navegador pode bloquear o áudio; `stage.status.audio` apresenta `sampleRate`, `frames`, `work`, `synthesisMs`, `started` (tentativas) e `error`; a interface mostra o erro. O áudio não é fonte de verdade do sistema. A execução não garante sincronização de precisão de amostra, reprodução em passos pausados, áudio terminal, espacialização 3D, modulação contínua ou persistência dentro de `.spatialseed`. Exemplo externo `examples/catalogs/orbital-audio.stage.json`; importar como qualquer estágio, não executar automaticamente. Testar início, disparo, pausa, reset e saída. Player simplificado fica em etapa posterior.

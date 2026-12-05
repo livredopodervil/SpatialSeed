@@ -249,3 +249,8 @@ Node, Go, Python ou APIs proprietárias.
 - [`../FILE_INTEROP_0025B.md`](../FILE_INTEROP_0025B.md)
 - [`../../apps/web/manifest.webmanifest`](../../apps/web/manifest.webmanifest)
 - [`../../apps/web/build-info.json`](../../apps/web/build-info.json)
+
+
+## LAB-R1 — conteúdo opcional
+
+A distribuição PWA inicial carrega infraestrutura e Wilson. O catálogo histórico é navegação; protótipos não são precache. Os pacotes opcionais paramétrico, sistemas e palco orbital estão em `examples/catalogs/`, fora do precache. GitHub Pages pode servir esses arquivos como downloads, sem instalá-los por padrão. O plugin starter fica como fonte/fixture de teste; não é ativado no boot do editor. O handbook pode documentar exemplos sem executá-los.

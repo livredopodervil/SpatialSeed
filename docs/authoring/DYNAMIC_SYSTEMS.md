@@ -43,13 +43,30 @@ está em `population.ss`.
   sem comportamento automático. Não implica contenção ou transformação.
 - Expressões: literais escalares ou arrays `[op,...args]`. `['get','field']`
   referencia o campo da própria entidade, `['get','id.field']` outra entidade.
-  `add,sub,mul,div,min,max` são binários numéricos, `round` unário; `eq,ne`
+  `add,mul,min,max` recebem 2–32 números; `sub,div` são binários; `round` unário; `eq,ne`
   igualdade estrita, `lt,lte,gt,gte` comparações numéricas (falso para não
   números); `and,or,not` booleanizam com curto-circuito, `if` avalia apenas o ramo
   escolhido, `concat` converte argumentos em texto. Não se aceitam strings de
   código, eval, callbacks, propriedades arbitrárias ou resultados não finitos.
   Validação estrutural na preparação; tipos/valores de resultados que dependem
   de estado são validados durante execução, antes de publicar mudanças.
+- P5C-1 (candidato): novos operadores puros `sin(x)`, `cos(x)` (radianos),
+  `atan2(y,x)` (radianos), `sqrt(x)` (x >= 0), `hypot(x,y)`, `abs(x)`,
+  `floor(x)`, `ceil(x)`, `clamp(x,lo,hi)` (lo <= hi), `mod(x,m)` (m > 0,
+  resto não negativo, normalizado para +0), `lerp(a,b,t)` (interpolação linear,
+  aceita extrapolação), `hash1d(seed,index)` (uint32, resultado em [0,1),
+  algoritmo inteiro fixo no avaliador, sem RNG ambiente). Todos exigem argumentos
+  numéricos finitos e rejeitam resultado não finito. `add` e `mul` com mais de dois
+  argumentos avaliam na ordem da esquerda para a direita; `min/max` são limitados
+  a 32 argumentos. As operações existentes com dois argumentos são preservadas.
+  Não há alteração de schema ou limites de AST. Funções transcendentais seguem
+  Math do ECMAScript, sem promessa de igualdade bit a bit entre plataformas.
+  Reutilize derivadas nomeadas e `get` para compartilhar expressões entre entidades;
+  isso não acrescenta funções arbitrárias, arrays de estado ou callbacks ao modelo.
+  Exemplo: `['add', ['mul', 0.7, ['sin', ['get','phase']]], ['mul', 0.3,
+  ['sin', ['mul', 2, ['get','phase']]]]]` representa uma composição harmônica.
+  A mesma expressão é aplicável a trajetórias e sinais; não implementa render
+  acústico nem amostragem em frequência de áudio. Fixtures de autoria permanecem opcionais.
 - Roteiro JSON: lista de `{event:"id"}` ou `{steps:n}`. Até 1000 entradas,
   10000 passos totais. `run` escreve o snapshot final em stdout; não há retomada
   a partir desse snapshot nesta versão. O plano inicial é persistível em JSON.

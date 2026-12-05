@@ -120,6 +120,9 @@ export class EditContextController {
     return Object.freeze({
       subjectLevel: mesh.active ? mesh.componentMode : "object",
       meshActive: Boolean(mesh.active),
+      pathControlMode: Boolean(mesh.pathControlMode),
+      selectedComponentCount: mesh.selectedCount ?? 0,
+      pathCanSplit: Boolean(mesh.pathCanSplit),
       canEnterMesh: Boolean(mesh.canEnter),
       tool: editor.tool.mode,
       selectionOperation: editor.selectionOperation,
@@ -174,6 +177,9 @@ export class EditContextController {
       }
       this.#notify();
       return this.status();
+    }
+    if (normalized === "face" && this.meshEditor.status().pathControlMode) {
+      throw new Error("O caminho gerador não possui faces; escolha vértice ou aresta.");
     }
     if (!this.meshEditor.active) {
       this.meshEditor.enter({ selectAll: Boolean(selectAll) });

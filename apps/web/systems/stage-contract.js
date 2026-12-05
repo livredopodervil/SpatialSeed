@@ -1,3 +1,4 @@
+import {validateStageAudio} from './stage-audio-contract.mjs';
 // Portable presentation contract: no DOM, Three.js, or domain-specific equations.
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const req=(ok,msg)=>{if(!ok)throw Error(msg);};
@@ -16,7 +17,7 @@ export function validateStagePackage(x){
   req(JSON.stringify(x).length<=250000,'Pacote grande demais');return structuredClone(x);
 }
 export function validateStagePresentation(result,geometryPlan,system){
-  fields(result,['version','player','controls','tracks','indicators','meters','intervalMs','direct','bindings','camera','inputs','svgPreview','actionLabels','stopWhen'],'Apresentação');
+  fields(result,['version','player','controls','tracks','indicators','meters','intervalMs','direct','bindings','camera','inputs','svgPreview','actionLabels','stopWhen','audio'],'Apresentação');
   req(result.version==='spatialseed.stage-presentation/1','Versão de apresentação inválida');
   const intents=new Map(geometryPlan.commands.map(i=>[i.args?.handle?.id,i]));
   const handle=h=>{fields(h,['id','kind'],'Handle');const i=intents.get(h.id);req(h.kind==='object'&&i&&i.command==='object.create.geometry'&&i.args.nodeKind!=='group'&&!i.args.parent,'Use handle de geometria raiz criada no plano');return h.id;};
@@ -35,11 +36,12 @@ export function validateStagePresentation(result,geometryPlan,system){
   const declared=new Map((system.snapshot().model.inputs??[]).map(i=>[i.ref,i.kind])), inputRefs=new Set();
   const inputs=list(result.inputs??[],32,'entradas').map(i=>{fields(i,['channel','ref'],'Entrada');const kind=['forward','strafe'].includes(i.channel)?'axis':['jump','sprint','jumpPressed','sprintPressed'].includes(i.channel)?'button':null;req(direct&&kind&&declared.get(i.ref)===kind&&!inputRefs.has(i.ref),'Canal/entrada inválido ou duplicado');inputRefs.add(i.ref);return {...i};});
   req(inputs.length===declared.size,'Mapeie todas as entradas declaradas');
-  let camera=null;if(direct){req(bindingIds.has(player),'Modo direto exige vínculo do jogador');fields(result.camera,['eye','look','follow','fov'],'Câmera');const {eye,look,follow=[true,true,true],fov=45}=result.camera;req(vec(eye)&&vec(look)&&Math.hypot(eye[0]-look[0],eye[2]-look[2])>=.1&&Array.isArray(follow)&&follow.length===3&&follow.every(v=>typeof v==='boolean')&&num(fov)&&fov>=20&&fov<=90,'Câmera inválida');camera={eye,look,follow,fov};}
+  let camera=null;if(direct){req(bindingIds.has(player),'Modo direto exige vínculo do jogador');fields(result.camera,['eye','look','follow','fov','yawRef'],'Câmera');const {eye,look,follow=[true,true,true],fov=45}=result.camera;req(vec(eye)&&vec(look)&&Math.hypot(eye[0]-look[0],eye[2]-look[2])>=.1&&Array.isArray(follow)&&follow.length===3&&follow.every(v=>typeof v==='boolean')&&num(fov)&&fov>=20&&fov<=90,'Câmera inválida');const yawRef=result.camera.yawRef;if(yawRef!==undefined)ref(yawRef,'number');camera={eye,look,follow,fov,...(yawRef!==undefined?{yawRef}:{})};}
   else req(result.camera===undefined,'Câmera declarativa exige modo direto');
   const svgPreview=result.svgPreview??false;req(typeof svgPreview==='boolean','svgPreview inválido');
   const actionLabels=result.actionLabels??{};fields(actionLabels,['jump','sprint'],'Rótulos de ações');req(Object.values(actionLabels).every(v=>str(v,40))&&(direct||!Object.keys(actionLabels).length),'Rótulo inválido');
   const stopWhen=result.stopWhen??null;if(stopWhen!==null){req(typeof stopWhen==='string'&&stopWhen!=='$playing','Condição terminal inválida');ref(stopWhen,'boolean');}
-  return {version:result.version,player,controls,tracks,indicators,meters,intervalMs,direct,bindings,camera,inputs,svgPreview,actionLabels,stopWhen};
+  const audio=result.audio===undefined?null:validateStageAudio(result.audio,ref);
+  return {version:result.version,...(audio?{audio}:{}),player,controls,tracks,indicators,meters,intervalMs,direct,bindings,camera,inputs,svgPreview,actionLabels,stopWhen};
 }
 export function stagePoint(track,read){return track.xyz.map(v=>typeof v==='string'?read(v):v);}

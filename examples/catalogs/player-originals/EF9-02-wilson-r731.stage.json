@@ -1,0 +1,127 @@
+{
+  "version": "spatialseed.stage/1",
+  "title": "EF9-02 · Ciências: câmara de Wilson e partículas",
+  "entry": [
+    0,
+    0.85,
+    3.2
+  ],
+  "context": {
+    "B": 2.0,
+    "loss": true,
+    "tema": "Força magnética, carga elétrica e massa das partículas",
+    "bloom": [
+      "Compreender",
+      "Analisar",
+      "Avaliar"
+    ],
+    "maguerez": {
+      "1_observacao": "Observe os rastros de três partículas no modelo da câmara de Wilson: uma partícula alfa, um elétron e um pósitron.",
+      "2_pontos_chave": "Compare o sentido da deflexão, que depende do sinal da carga, e o raio de curvatura, que depende da massa, da carga e da velocidade.",
+      "3_teorizacao": "Em um campo magnético uniforme perpendicular ao movimento, partículas de cargas opostas circulam em sentidos opostos. Para o mesmo módulo de carga e a mesma velocidade, uma massa maior implica um raio de curvatura maior.",
+      "4_hipoteses": "Desligue o campo magnético, inverta sua direção e aumente sua intensidade. Observe como se alteram as trajetórias.",
+      "5_aplicacao": "Compare os rastros das três partículas e explique o efeito do campo magnético no modelo."
+    },
+    "presentation": {
+      "title": "Força magnética, carga elétrica e massa das partículas",
+      "text": "Observe o fenômeno. Use os controles da experiência e abra os gráficos ou a ilustração sobre a cena 3D.",
+      "guide": {
+        "version": "spatialseed.guidance/1",
+        "hud": {
+          "title": "Câmara de Wilson",
+          "expanded": false,
+          "mode": "overlay"
+        },
+        "pages": [
+          {
+            "id": "observe",
+            "title": "Observe · Câmara de Wilson",
+            "text": "Observe os rastros de três partículas no modelo da câmara de Wilson: uma partícula alfa, um elétron e um pósitron.\n\nCompare o sentido da deflexão, que depende do sinal da carga, e o raio de curvatura, que depende da massa, da carga e da velocidade. A animação GIL sobreposta é esquemática: ilustra sentidos opostos, sem representar a escala física dos rastros.",
+            "actions": [
+              "power"
+            ],
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 180\" width=\"360\" height=\"180\"><title>Curvaturas opostas</title><circle cx=\"180\" cy=\"83\" r=\"68\" fill=\"#1b3643\"></circle><path d=\"M180 130 Q80 90 125 35\" fill=\"none\" stroke=\"#75c8ff\" stroke-width=\"3\"/><path d=\"M180 130 Q280 90 235 35\" fill=\"none\" stroke=\"#f2a6d7\" stroke-width=\"3\"/><path d=\"M180 130 L180 20\" stroke=\"#ffd17a\" fill=\"none\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><circle cx=\"180\" cy=\"130\" r=\"5\" fill=\"#75c8ff\"><animate attributeName=\"cx\" values=\"180;135;115;125\" dur=\"3s\" repeatCount=\"indefinite\"/><animate attributeName=\"cy\" values=\"130;99;67;35\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><circle cx=\"180\" cy=\"130\" r=\"5\" fill=\"#f2a6d7\"><animate attributeName=\"cx\" values=\"180;225;245;235\" dur=\"3s\" repeatCount=\"indefinite\"/><animate attributeName=\"cy\" values=\"130;99;67;35\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><text x=\"20\" y=\"24\" fill=\"#e8f2f5\" font-size=\"12\">Campo B · esquema</text><text x=\"20\" y=\"160\" fill=\"#75c8ff\" font-size=\"12\">− elétron</text><text x=\"225\" y=\"160\" fill=\"#f2a6d7\" font-size=\"12\">+ pósitron</text><text x=\"195\" y=\"38\" fill=\"#ffd17a\" font-size=\"10\">α (maior massa)</text></svg>",
+              "alt": "Rastros ilustrativos de cargas opostas. Esquema animado, não dados medidos."
+            },
+            "narration": "Observe três rastros distintos na câmara: o de uma partícula alfa, o de um elétron e o de um pósitron. Compare o sentido da deflexão e o raio de curvatura.",
+            "overlay": {
+              "opacity": 0.86,
+              "media": true,
+              "graph": true,
+              "controls": true,
+              "gil": {
+                "loop": true,
+                "source": "gil timeline 0.1 {\nstage {\"width\":960,\"height\":540,\"duration\":8,\"background\":\"#08142b\",\"camera\":\"cam\"}\nresource camR camera {\"fov\":44,\"z\":13}\nresource groupR group {}\nresource pos shape.circle {\"size\":0.22,\"color\":\"#80dbd5\",\"layer\":2}\nresource neg shape.circle {\"size\":0.22,\"color\":\"#f0a2c5\",\"layer\":2}\nresource label text {\"text\":\"\",\"fontSize\":27,\"color\":\"#d7ecff\",\"layer\":4}\nobject cam camR - {}\nobject left groupR - {\"x\":-2.4}\nobject right groupR - {\"x\":2.4}\nrepeat positive pos left 14 {\"x\":{\"expr\":\"1.35*cos(tau*i/count)\"},\"y\":{\"expr\":\"1.35*sin(tau*i/count)\"}}\nrepeat negative neg right 14 {\"x\":{\"expr\":\"1.35*cos(tau*i/count)\"},\"y\":{\"expr\":\"1.35*sin(tau*i/count)\"}}\nobject title label - {\"text\":\"GIL • movimento esquemático\",\"y\":3}\nobject plus label - {\"text\":\"Carga +\",\"x\":-2.4,\"y\":-2.1}\nobject minus label - {\"text\":\"Carga −\",\"x\":2.4,\"y\":-2.1}\nanimate left rz {\"expr\":\"t*45\"}\nanimate right rz {\"expr\":\"-t*45\"}\n}"
+              }
+            }
+          },
+          {
+            "id": "predict",
+            "title": "Formule uma hipótese",
+            "text": "Em um campo magnético uniforme perpendicular ao movimento, partículas de cargas opostas circulam em sentidos opostos. Para o mesmo módulo de carga e a mesma velocidade, uma massa maior implica um raio de curvatura maior.\n\nAntes de mudar os parâmetros, responda à questão.",
+            "question": {
+              "text": "O que acontece com a deflexão magnética quando o campo é desligado?",
+              "choices": [
+                {
+                  "id": "a",
+                  "label": "A contribuição magnética para a deflexão desaparece",
+                  "points": 10,
+                  "feedback": "Sem campo magnético, a força magnética é nula. Compare os rastros no modelo."
+                },
+                {
+                  "id": "b",
+                  "label": "O campo continua desviando as partículas",
+                  "points": 0,
+                  "feedback": "A força magnética depende do campo; teste o controle B=0."
+                }
+              ]
+            },
+            "narration": "Em um campo magnético uniforme perpendicular ao movimento, partículas com cargas opostas circulam em sentidos opostos. Mantendo a velocidade e o módulo da carga, uma partícula de maior massa descreve um círculo de raio maior.",
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "experiment",
+            "title": "Experimente e compare",
+            "text": "Desligue o campo magnético, inverta sua direção e aumente sua intensidade. Observe como se alteram as trajetórias.\n\nUse os controles da cena. Abra os gráficos para comparar as amostras. Cada série tem escala vertical própria.",
+            "actions": [
+              "zero",
+              "reverse",
+              "less",
+              "more",
+              "reset"
+            ],
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 180\" width=\"360\" height=\"180\"><title>Curvaturas opostas</title><circle cx=\"180\" cy=\"83\" r=\"68\" fill=\"#1b3643\"></circle><path d=\"M180 130 Q80 90 125 35\" fill=\"none\" stroke=\"#75c8ff\" stroke-width=\"3\"/><path d=\"M180 130 Q280 90 235 35\" fill=\"none\" stroke=\"#f2a6d7\" stroke-width=\"3\"/><path d=\"M180 130 L180 20\" stroke=\"#ffd17a\" fill=\"none\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><circle cx=\"180\" cy=\"130\" r=\"5\" fill=\"#75c8ff\"><animate attributeName=\"cx\" values=\"180;135;115;125\" dur=\"3s\" repeatCount=\"indefinite\"/><animate attributeName=\"cy\" values=\"130;99;67;35\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><circle cx=\"180\" cy=\"130\" r=\"5\" fill=\"#f2a6d7\"><animate attributeName=\"cx\" values=\"180;225;245;235\" dur=\"3s\" repeatCount=\"indefinite\"/><animate attributeName=\"cy\" values=\"130;99;67;35\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><text x=\"20\" y=\"24\" fill=\"#e8f2f5\" font-size=\"12\">Campo B · esquema</text><text x=\"20\" y=\"160\" fill=\"#75c8ff\" font-size=\"12\">− elétron</text><text x=\"225\" y=\"160\" fill=\"#f2a6d7\" font-size=\"12\">+ pósitron</text><text x=\"195\" y=\"38\" fill=\"#ffd17a\" font-size=\"10\">α (maior massa)</text></svg>",
+              "alt": "Rastros ilustrativos de cargas opostas. Esquema animado, não dados medidos."
+            },
+            "narration": "Desligue o campo magnético. Em seguida, inverta sua direção. Compare a curvatura das três trajetórias. Esta é uma simulação didática, não um detector real.",
+            "overlay": {
+              "opacity": 0.86,
+              "media": true,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "conclude",
+            "title": "Avalie a experiência",
+            "text": "Compare os rastros das três partículas e explique o efeito do campo magnético no modelo.\n\nCompare o resultado observado com sua hipótese.",
+            "narration": "Classifique os rastros e compare o resultado com sua hipótese. Explique como o campo magnético interfere no movimento das partículas.",
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true
+            }
+          }
+        ]
+      }
+    }
+  },
+  "geometry": "program\nconst box = (name, pos, size, color, collisionMode = 'solid') =>\n  spatial.create('box', { name, position: pos, size, color, collisionMode });\n\nbox('Laboratório · Piso', [0, -0.1, 0], [9, 0.2, 9], '#465563');\nbox('Bancada Experimental', [0, 0.85, 0], [3.8, 0.12, 3.0], '#415464');\nfor (const x of [-1.7, 1.7]) {\n  for (const z of [-1.3, 1.3]) {\n    box('Pé da Bancada', [x, 0.4, z], [0.13, 0.8, 0.13], '#667787');\n  }\n}\n\nconst disk = spatial.create('cylinder', {\n  name: 'Câmara de Wilson · Placa Negra',\n  position: [0, 1, 0],\n  radius: 1.35,\n  height: 0.15,\n  radialSegments: 48,\n  color: '#121b22'\n});\nspatial.create('torus', {\n  name: 'Câmara · Anel Magnético',\n  position: [0, 1.08, 0],\n  radius: 1.35,\n  tube: 0.045,\n  radialSegments: 12,\n  tubularSegments: 48,\n  rotation: [sin(pi / 4), 0, 0, cos(pi / 4)],\n  color: '#b57947',\n  collisionMode: 'none'\n});\n\nconst controls = [];\nconst ctl = (id, label, x, color, action, event) => {\n  const target = box(label, [x, 1.00, 1.55], [0.31, 0.16, 0.27], color, 'none');\n  controls.push({ id, label, target, action, ...(event ? { event } : {}), range: 20 });\n  return target;\n};\n\nconst power = ctl('power', 'Ligar / Pausar', -1.55, '#25896a', 'toggle');\nctl('less', 'Campo B -', -0.93, '#426d95', 'event', 'field.decrease');\nconst dial = ctl('reverse', 'Inverter polo B', -0.31, '#6e8197', 'event', 'field.reverse');\nctl('more', 'Campo B +', 0.31, '#426d95', 'event', 'field.increase');\nctl('zero', 'Desligar Campo (B=0)', 0.93, '#9a8353', 'event', 'field.off');\nctl('reset', 'Reiniciar Emissão', 1.55, '#9e6056', 'reset');\n\nfor(let i=0;i<8;i++){const a=i*pi/4;box('Marco magnético '+i,[1.55*cos(a),1.02,1.55*sin(a)],[0.09,0.12,0.09],'#e5a86c','none');}\n\nconst observer = box('Referencial de observação', [0,0,0], [0.05,0.05,0.05], '#93b5d0', 'none');\n\nreturn {\n  version: 'spatialseed.stage-presentation/1',\n  direct: true, player: observer, camera: {eye:[4,7,8],look:[0,1,0],follow:[false,false,false],fov:48},\n  intervalMs: 40,\n  svgPreview: true,\n  controls,\n  bindings: [{target:observer,visible:false}], tracks: [\n    { anchor: disk, xyz: ['alpha.x', 0.12, 'alpha.z'], color: '#ffd17a', maxPoints: 300 },\n    { anchor: disk, xyz: ['electron.x', 0.13, 'electron.z'], color: '#75c8ff', maxPoints: 300 },\n    { anchor: disk, xyz: ['positron.x', 0.14, 'positron.z'], color: '#f2a6d7', maxPoints: 300 }\n  ],\n  indicators: [\n    { anchor: power, kind: 'lamp', ref: '$playing', offset: [0, 0.16, 0], size: 0.075, color: '#5ce8a3' },\n    { anchor: dial, kind: 'needle', ref: 'field.B', offset: [0, 0.14, 0], size: 0.19, color: '#f7f9fc', scale: 0.28 }\n  ],\n  meters: [\n    { label: 'Campo Magnético B (T escalado)', ref: 'field.B', graph: true },\n    { label: 'Energia Cinética Elétron (v²)', ref: 'electron.speed2', graph: true },\n    { label: 'Elétron Confinado', ref: 'electron.active' }\n  ]\n};",
+  "system": "program\nconst get = k => ['get', k];\nconst add = (a, b) => ['add', a, b];\nconst sub = (a, b) => ['sub', a, b];\nconst mul = (a, b) => ['mul', a, b];\nconst div = (a, b) => ['div', a, b];\nconst sq = a => mul(a, a);\nconst dt = 0.025, radius = 1.35;\nconst B = typeof snapshot?.B === 'number' ? snapshot.B : 2;\nconst loss = snapshot?.loss !== false;\n\nconst entities = [{ id: 'field', name: 'Campo Magnetico', state: { B, dt, radius } }];\nconst derived = [], operators = [], relations = [];\nconst particles = [\n  { id: 'alpha', name: 'Particula Alfa (+2e)', x: -1.08, z: -0.28, vx: 0.85, vz: 0.10, qm: 2 / 7344, damping: 0.965 },\n  { id: 'electron', name: 'Eletron (-e)', x: -0.55, z: 0.16, vx: 0.90, vz: 0.0, qm: -1, damping: 0.997 },\n  { id: 'positron', name: 'Positron (+e)', x: 0.15, z: -0.45, vx: 0.85, vz: 0.0, qm: 1, damping: 0.987 }\n];\n\nfor (const p of particles) {\n  const { id, name, x, z, vx, vz, qm, damping } = p;\n  entities.push({ id, name, state: { x, z, vx, vz, qm, damping: loss ? damping : 1, active: true } });\n  relations.push({ from: id, to: 'field', type: 'in-field' });\n  const d = (field, expr) => derived.push({ entity: id, field, expr });\n  d('k', mul(0.5, mul(get('field.dt'), mul(get('qm'), get('field.B')))));\n  d('c', div(sub(1, sq(get('k'))), add(1, sq(get('k')))));\n  d('s', div(mul(2, get('k')), add(1, sq(get('k')))));\n  d('ux', sub(mul(get('c'), get('vx')), mul(get('s'), get('vz'))));\n  d('uz', add(mul(get('s'), get('vx')), mul(get('c'), get('vz'))));\n  d('nextX', add(get('x'), mul(mul(0.5, get('field.dt')), add(get('vx'), get('ux')))));\n  d('nextZ', add(get('z'), mul(mul(0.5, get('field.dt')), add(get('vz'), get('uz')))));\n  d('speed2', add(sq(get('vx')), sq(get('vz'))));\n  d('insideNext', ['lte', add(sq(get('nextX')), sq(get('nextZ'))), sq(get('field.radius'))]);\n  operators.push({\n    id: `move-${id}`,\n    entity: id,\n    when: get('active'),\n    set: {\n      x: ['if', get('insideNext'), get('nextX'), get('x')],\n      z: ['if', get('insideNext'), get('nextZ'), get('z')],\n      vx: mul(get('ux'), get('damping')),\n      vz: mul(get('uz'), get('damping')),\n      active: ['and', get('insideNext'), ['gte', mul(get('speed2'), sq(get('damping'))), 0.0025]]\n    }\n  });\n}\n\nconst event = (id, expr) => ({ id, entity: 'field', rules: [{ set: { B: expr } }] });\nsystem.define({\n  version: 'spatialseed.system/1',\n  id: 'ef9-02-camara-wilson',\n  timeUnit: 'step',\n  entities,\n  relations,\n  derived,\n  operators,\n  events: [\n    event('field.increase', ['min', 8, add(get('B'), 0.5)]),\n    event('field.decrease', ['max', -8, sub(get('B'), 0.5)]),\n    event('field.reverse', mul(-1, get('B'))),\n    event('field.off', 0),\n    event('field.reset', 2)\n  ]\n});"
+}

@@ -9,7 +9,7 @@ import {
   registerPwa,
   resolvePwaLocations,
   webApplicationName
-} from "../../packages/platform-web/src/index.js?build=20261202-p5b-o4-r1";
+} from "../../packages/platform-web/src/index.js?build=20261203-p1c2-storage-r1";
 
 const $ = id => document.getElementById(id);
 const pwaInstallController = new PwaInstallController({ windowRef: window });
@@ -42,12 +42,14 @@ try {
 
   if (requiresPwaHandoff(buildInfo, pwaState)) {
     showPwaUpdateRequired(buildInfo, pwaState);
+    window.__SS_BOOT_AUDIT__?.finish("update-required");
   } else {
     await startRuntime(buildInfo, pwaInstallController);
   }
   }
 } catch (error) {
   showFatalError(error);
+  window.__SS_BOOT_AUDIT__?.finish("failed");
 }
 
 
@@ -91,6 +93,8 @@ async function startRuntime(buildInfo, pwaInstallController) {
     runtimeExtensions,
     pwaInstallController
   });
+  bootStage("Inicialização concluída", 100);
+  window.__SS_BOOT_AUDIT__?.finish("ready");
 }
 
 function bindPwaActions(buildInfo, pwaRegistration) {
@@ -165,11 +169,19 @@ function requiresPwaHandoff(buildInfo, state) {
 }
 
 function showPwaUpdateRequired(buildInfo, state) {
-  bootStage("Atualização PWA necessária", 20);
+  bootStage("Atualização PWA necessária", 20, {
+    code: "PWA_BUILD_MISMATCH",
+    publishedBuild: buildInfo.build,
+    controllerBuild: state.controllerBuild ?? null,
+    activeBuild: state.activeBuild ?? null,
+    waitingBuild: state.waitingBuild ?? null,
+    installingBuild: state.installingBuild ?? null,
+    error: state.error ? String(state.error) : null
+  });
   const status = $("status");
   if (status) {
     status.textContent =
-      "Atualização PWA necessária antes de iniciar esta versão.";
+      `O cache PWA usa ${state.controllerBuild ?? "versão desconhecida"}, mas a versão publicada é ${buildInfo.build}. Para evitar misturar arquivos, toque em Atualizar agora. Se falhar, verifique a conexão e tente novamente.`;
   }
   const content = $("build-content");
   if (content) {
@@ -231,7 +243,7 @@ function loadStylesheet(buildInfo) {
 }
 
 function showFatalError(error) {
-  bootStage("Erro: " + String(error?.message ?? error), 0);
+  bootStage("Erro: " + String(error?.message ?? error), 0, {code: "BOOT_FAILED", error: String(error?.message ?? error)});
   const box = $("error-box");
   if (box) {
     box.hidden = false;
@@ -242,8 +254,9 @@ function showFatalError(error) {
   console.error(error);
 }
 
-function bootStage(stage, percent) {
-  const detail = {stage, percent, ms: Math.round(performance.now()), url: location.href, controller: navigator.serviceWorker?.controller?.scriptURL ?? null};
+function bootStage(stage, percent, diagnostic = {}) {
+  const detail = {stage, percent, ...diagnostic, ms: Math.round(performance.now()), url: location.href, controller: navigator.serviceWorker?.controller?.scriptURL ?? null};
   window.__SS_BOOT_PROGRESS__ = detail;
+  window.__SS_BOOT_AUDIT__?.mark(detail);
   if (parent !== window) parent.postMessage({type:"spatialseed.boot", ...detail}, location.origin);
 }

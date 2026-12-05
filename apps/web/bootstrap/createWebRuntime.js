@@ -1,3 +1,8 @@
+import {createStageAudio} from '../systems/stage-audio.mjs';
+import {createStageMusic} from '../systems/stage-music.mjs';
+import {createCooperativeScheduler} from "./cooperative-scheduler.mjs";
+import {createRealtimeAudio,bridgeGameAudio} from "./realtime-audio.mjs";
+import {createInputRuntime} from "./input-runtime.mjs";
 import {createStageRuntime} from "../systems/stage-runtime.js";
 import {createPeerProjection} from "./peer-presence-p4b.mjs";
 import {installDomains182} from "./native-s186.mjs?v=190";
@@ -65,7 +70,7 @@ import {
 import {
   activateWebRuntimeExtensions,
   BrowserProcedureCatalogStore
-} from "../../../packages/platform-web/src/index.js?build=20261202-p5b-o4-r1";
+} from "../../../packages/platform-web/src/index.js?build=20261203-p1c2-storage-r1";
 import { AppearanceRuntime } from "../../../packages/appearance-runtime/src/index.js?build=20260818-0054mx";
 import {
   AppearanceBindingService, MaterialMapBatch, MATERIAL_MAP_COMMAND
@@ -114,10 +119,6 @@ import {
   ExperimentRegistry,
   ExperimentService
 } from "../../../packages/experiment-runtime/src/index.js?build=20260808-0053f";
-import {
-  STARTER_EXPERIMENT_CATALOG_CONTRIBUTION_ID,
-  starterExperimentModule
-} from "../../../packages/experiment-plugin/src/index.js?build=20260808-0053f";
 import {
   ExperimentPanel
 } from "../../../packages/experiment-panel/src/index.js?build=20260808-0053f";
@@ -260,8 +261,7 @@ export async function createWebRuntime({
   const profile = resolveRuntimeProfile(runtimeProfile);
 
   const modules = new ModuleRegistry()
-    .register(regionBoxModule)
-    .register(starterExperimentModule);
+    .register(regionBoxModule);
 
   await modules.activateAll();
 
@@ -269,12 +269,8 @@ export async function createWebRuntime({
     "reducers",
     REGION_BOX_REDUCER_CONTRIBUTION_ID
   );
-  const experimentRegistry = new ExperimentRegistry().registerCatalog(
-    modules.resolveContribution(
-      "catalogs",
-      STARTER_EXPERIMENT_CATALOG_CONTRIBUTION_ID
-    )
-  );
+  // Definitions are imported explicitly; the runtime stays independent of examples.
+  const experimentRegistry = new ExperimentRegistry();
 
   const appearanceRuntime = new AppearanceRuntime();
   const portableAssetStore = new AssetStore();
@@ -411,8 +407,16 @@ export async function createWebRuntime({
   const locationParameters = new URLSearchParams(
     globalThis.location?.search ?? ""
   );
+  // Player sessions never adopt or overwrite the authoring sandbox identity.
+  const ephemeralPlayer = locationParameters.get("playerFrame") === "1" && globalThis.parent !== globalThis;
+  const playerIdentityValues = ephemeralPlayer ? new Map() : null;
   const sandboxIdentity = new BrowserSandboxIdentity({
-    requestedId: locationParameters.get("sandbox")
+    requestedId: ephemeralPlayer ? createSandboxId() : locationParameters.get("sandbox"),
+    ...(ephemeralPlayer ? { storage: {
+      getItem: key => playerIdentityValues.get(key) ?? null,
+      setItem: (key, value) => { playerIdentityValues.set(key, String(value)); },
+      removeItem: key => { playerIdentityValues.delete(key); }
+    } } : {})
   });
   const sandboxId = sandboxIdentity.current();
   let projectService = new ProjectService({
@@ -996,14 +1000,15 @@ export async function createWebRuntime({
       offsetX: 0,
       offsetY: -18
     }));
-  const gameAudio = new GameAudioRuntime();
+  const realtimeAudio = createRealtimeAudio();
+  const gameAudio = bridgeGameAudio(new GameAudioRuntime(),realtimeAudio);
   gameAudio.configure({
-    music: { src: "assets/audio/music.ogg", volume: 0.35, loop: true },
+    music: null, // No default background music; authored effects remain enabled.
     effects: {
       jump: { src: "assets/audio/j27-jump.wav", volume: 0.50 },
       land: { src: "assets/audio/j27-land.wav", volume: 0.42 },
-      punch: { src: "assets/audio/j27-punch.wav", volume: 0.55 },
-      hit: { src: "assets/audio/j27-hit.wav", volume: 0.65 },
+      punch: { src: "assets/audio/r9a-swing.wav", volume: 0.55 },
+      hit: { src: "assets/audio/r9a-impact.wav", volume: 0.65 },
       scale: { src: "assets/audio/j27-scale.wav", volume: 0.35 },
       pickup: { src: "assets/audio/j27-pickup.wav", volume: 0.40 }
     }
@@ -2690,6 +2695,9 @@ export async function createWebRuntime({
     return programSession.run({runId:`program-context-${crypto.randomUUID()}`,baseVersion,seed,source,mode:"program",snapshot:context===null?null:{scene:sceneContext.inspect(context)}});
   },{category:"procedures",mutates:false,asynchronous:true});
   const stageRuntime=createStageRuntime({commands,sandbox,gameRuntime,
+    createAudio:spec=>createStageAudio(spec,{makeMusic:(score,mix)=>createStageMusic(score,mix,{sharedBus:realtimeAudio.sharedMusicBus()})}),
+    readMotionAxes:()=>inputRuntime.motionAxes(),
+    configureFurnitureProjection: ids=>renderer.setStageFurnitureIdsR8b2(ids),
     createVisual: presentation=>{
       // Game startup may itself enqueue visual updates. Drain those before
       // capturing the canonical targets, including direct-control stages.
@@ -2703,6 +2711,10 @@ export async function createWebRuntime({
     .register("stage.start",()=>stageRuntime.start(),{category:"game",mutates:true,asynchronous:true})
     .register("stage.advance",({steps=1}={})=>stageRuntime.advance(steps),{category:"game",mutates:false,asynchronous:true})
     .register("stage.control",({id}={})=>stageRuntime.control(id),{category:"game",mutates:false,asynchronous:true})
+    .register("stage.behaviors.refresh",()=>stageRuntime.refreshBehaviors(),{category:"game",mutates:false,asynchronous:true})
+    .register("stage.behavior",({op}={})=>stageRuntime.behavior(op),{category:"game",mutates:false})
+    .register("stage.playback",({playing}={})=>stageRuntime.playback(playing),{category:"game",mutates:false,asynchronous:true})
+    .register("stage.music.volume",({volume}={})=>stageRuntime.musicVolume(volume),{category:"game",mutates:false})
     .register("stage.stop",()=>stageRuntime.stop(),{category:"game",mutates:false,asynchronous:true});
   const procedureCatalog = new ProcedureCatalog({
     storage: new BrowserProcedureCatalogStore()
@@ -2968,7 +2980,11 @@ export async function createWebRuntime({
     readTime:id=>readScatterTimeS2(timeDomains,id)});
   scatterTimeChangedS2=()=>{surfaceScatterS1.tick(true);renderer.invalidateRender("surface-scatter-domain-change");};
   commands.register(SCATTER_PLAN_COMMAND,args=>surfaceScatterS1.set(args),{category:"appearance",mutates:true,procedure:true});
+  const inputRuntime = createInputRuntime();
+  const cooperativeScheduler = createCooperativeScheduler();
   const queries = new RuntimeQueryRegistry();
+  queries.register("input.status",()=>inputRuntime.status());
+  queries.register("scheduler.status",()=>cooperativeScheduler.status());
   queries.register("stage.status",()=>stageRuntime.status()).register("stage.svg",()=>stageRuntime.svg());
   queries.register("scene.svg.preview",()=>{
     const c=cameraController.snapshot();
@@ -3509,6 +3525,7 @@ export async function createWebRuntime({
         coordination: viewerCoordinator.status().performance,
         renderer: renderer.getIncrementalDiagnostics(),
         sceneProjection: sceneProjection.status(),
+        scheduler: cooperativeScheduler.status(),
         pathSketch: pathSketch.status(),
         pathTools: pathTools.getLocalityDiagnostics?.() ?? null,
         selectionOperations:
@@ -3591,6 +3608,46 @@ export async function createWebRuntime({
     subscribeToolParameters: listener => toolParameters.subscribe(listener),
     subscribeToolWorkspace: listener => toolWorkspace.subscribe(listener)
   });
+  // Commands stay outside the scrollable/contextual HUD while a polyline is active.
+  const draftDoc = editHudRoot.ownerDocument;
+  const draftActions = draftDoc.createElement("aside");
+  draftActions.setAttribute("aria-label", "Polilinha em andamento");
+  Object.assign(draftActions.style, {
+    position: "fixed", left: "50%", bottom: "calc(12px + env(safe-area-inset-bottom, 0px))",
+    transform: "translateX(-50%)", zIndex: "5000", maxWidth: "calc(100vw - 20px)",
+    padding: "6px", borderRadius: "9px", background: "#172331", color: "#fff",
+    boxShadow: "0 2px 12px #0008", gap: "6px", alignItems: "center", flexWrap: "wrap",
+    justifyContent: "center", display: "none", fontSize: "13px"
+  });
+  const draftStatus = draftDoc.createElement("span");
+  draftStatus.setAttribute("aria-live", "polite");
+  draftActions.append(draftStatus);
+  const draftButtons = [
+    ["Concluir", "planar.sketch.finish"],
+    ["Desfazer ponto", "planar.sketch.point.remove"],
+    ["Cancelar", "planar.sketch.cancel"]
+  ].map(([label, command]) => {
+    const button = draftDoc.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    Object.assign(button.style, { minHeight: "40px", padding: "5px 9px", touchAction: "manipulation" });
+    button.addEventListener("click", async () => {
+      try { await runtime.execute(command, {}); }
+      catch (error) { draftStatus.textContent = error?.message ?? String(error); }
+    });
+    draftActions.append(button);
+    return button;
+  });
+  draftDoc.body.append(draftActions);
+  const unsubscribeDraftActions = planarSketch.subscribe(status => {
+    const visible = status.active && status.mode === "polyline";
+    draftActions.style.display = visible ? "flex" : "none";
+    draftStatus.textContent = status.error ?? `${status.pointCount} pontos`;
+    draftButtons[0].disabled = !status.canFinish || status.committing;
+    draftButtons[1].disabled = status.pointCount < 1 || status.committing;
+    draftButtons[2].disabled = status.committing;
+  });
+  runtime.onDispose(() => { unsubscribeDraftActions(); draftActions.remove(); });
   const editHud = new EditHud({
     root: editHudRoot,
     query: (id, args) => runtime.query(id, args),
@@ -3603,10 +3660,12 @@ export async function createWebRuntime({
       const unsubscribeDrawingTarget = drawingTarget.subscribe(() =>
         listener(editContext.status())
       );
+      const unsubscribePlanar = planarSketch.subscribe(() => listener(editContext.status()));
       return () => {
         unsubscribeContext();
         unsubscribeToolParameters();
         unsubscribeDrawingTarget();
+        unsubscribePlanar();
       };
     },
     subscribeHistory: listener => sandbox.subscribe(() => listener()),
@@ -3918,7 +3977,8 @@ export async function createWebRuntime({
       surfaceScatterS1.sync(state);
       transformPreviews.projectionApplied(revision);
     },
-    interactionActive: () => Boolean(pathSketch.status().drawing)
+    interactionActive: () => Boolean(pathSketch.status().drawing),
+    defer: run => cooperativeScheduler.enqueue("presentation", "scene.projection", run)
   });
   let initialSceneProjected = false;
   const unsubscribeSandbox = sandbox.subscribe(
@@ -4005,6 +4065,7 @@ export async function createWebRuntime({
   );
   runtime.onDispose(() => surfaceScatterS1.dispose());
   runtime.onDispose(() => sceneProjection.dispose());
+  runtime.onDispose(() => cooperativeScheduler.dispose());
 
   const unsubscribeSelection = editor.selection.subscribe(
     snapshot => {
@@ -4132,6 +4193,14 @@ export async function createWebRuntime({
     }
   }
 
+  // Attach before bindWebInterface installs its existing control handlers.
+  inputRuntime.attach(canvas?.ownerDocument?.defaultView ?? globalThis);
+  runtime.onDispose(()=>inputRuntime.dispose());
+  const realtimeHost=canvas?.ownerDocument?.defaultView ?? globalThis;
+  const unlockRealtime=()=>realtimeAudio.unlock();
+  realtimeHost.addEventListener?.("pointerdown",unlockRealtime,{capture:true,passive:true});
+  realtimeHost.addEventListener?.("keydown",unlockRealtime,{capture:true,passive:true});
+  runtime.onDispose(()=>{realtimeHost.removeEventListener?.("pointerdown",unlockRealtime,true);realtimeHost.removeEventListener?.("keydown",unlockRealtime,true);realtimeAudio.dispose();});
   return Object.freeze({
     buildInfo,
     runtime,
@@ -4195,6 +4264,9 @@ export async function createWebRuntime({
       animationCommands,
       characterAnimation,
       gameRuntime,
+      inputRuntime,
+      cooperativeScheduler,
+      realtimeAudio,
       gameSessionState,
       sharedAnimations,
       transformPreviews,

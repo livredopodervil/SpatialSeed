@@ -17,11 +17,12 @@ DIAGNOSTIC_PACKAGE_ROOTS = {
     ROOT / "packages/resource-audit",
     ROOT / "packages/runtime-test-plugin",
     ROOT / "packages/tests",
+    ROOT / "packages/experiment-plugin",  # Optional starter content, not runtime infrastructure.
 }
 ALLOWED_SUFFIXES = {
     ".css", ".html", ".js", ".mjs", ".json", ".png", ".svg", ".webmanifest"
 }
-EXCLUDED = {OUTPUT}
+EXCLUDED = {OUTPUT, ROOT / "apps/web/diagnostico-malha-local.html"}
 
 
 def avatar_dependencies(root: Path) -> set[str]:
@@ -67,10 +68,20 @@ def collect_files() -> list[str]:
                 continue
             if (
                 path.is_file()
-                and (path.suffix in ALLOWED_SUFFIXES or path == ROOT / "apps/web/systems/agent-handbook.md")
+                and (path.suffix in ALLOWED_SUFFIXES or path in {ROOT / "apps/web/systems/agent-handbook.md", ROOT / "apps/web/player/instrucoes-llm-r1.md", ROOT / "apps/web/player/instrucoes-llm-r2.md"})
                 and path not in EXCLUDED
             ):
                 files.add(path.relative_to(ROOT).as_posix())
+    # Only the two tiny R9a original effects; other audio remains on demand.
+    for name in ("r9a-swing.wav", "r9a-impact.wav"):
+        sample = ROOT / "apps/web/assets/audio" / name
+        if not sample.is_file():
+            raise ValueError(f"Amostra R9a ausente: {sample}")
+        files.add(sample.relative_to(ROOT).as_posix())
+    # Local optional GPL-2 bank: cache only if installed; publication requires license review.
+    bank = ROOT / "apps/web/assets/audio/soundfonts/TimGM6mb.sf2"
+    if bank.is_file():
+        files.add(bank.relative_to(ROOT).as_posix())
     files.update(avatar_dependencies(ROOT))
     # Startup can open the default demo without any user request; cache its project too.
     demo_manifest = ROOT / "apps/web/assets/demo/default-game.manifest.json"

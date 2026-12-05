@@ -213,3 +213,8 @@ Uma entrega é boa quando Rogério consegue:
 5. desfazer sem perda;
 6. reconhecer sua própria autoria;
 7. continuar sozinho a partir do ponto entregue.
+
+
+## Continuidade operacional — 2026-12-03 · LAB-R1
+
+A cada operação relevante, registrar base (branch, HEAD, build), escopo, decisões, arquivos, testes realmente executados, limitações e próximo passo em `docs/project/DISTRIBUTED_WORLDS_HANDOFF.md` e na documentação viva pertinente. Preservar histórico e atualizar o handout gerado quando suas fontes mudarem. Três cópias: checkout local do usuário (autoridade operacional), snapshot/patch de trabalho da IA (parcial quando for diagnóstico), remoto GitHub (última publicação autorizada). Registrar divergências; não declarar sincronização, commit remoto ou teste humano sem evidência. Não fazer push, merge ou reset automaticamente. Entregáveis usam identificador de versão único, sem sufixo `(1)`.

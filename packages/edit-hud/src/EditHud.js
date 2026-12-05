@@ -169,6 +169,7 @@ export class EditHud {
       button.dataset.active = button.dataset.editSubject === state.subjectLevel
         ? "true"
         : "false";
+      button.disabled = button.dataset.editSubject === "face" && Boolean(state.pathControlMode);
     }
     for (const button of this.root.querySelectorAll("[data-edit-tool]")) {
       button.dataset.active = button.dataset.editTool === state.tool
@@ -1413,7 +1414,10 @@ export class EditHud {
     for (const button of this.root.querySelectorAll("[data-hud-context]")) {
       const contexts = button.dataset.hudContext.split(/\s+/).filter(Boolean);
       const inContext = contexts.some(context => tokens.has(context));
-      const enabled = inContext && availability[button.id] !== false;
+      const pathBlocked = state.pathControlMode && heuristic.meshActive &&
+        ["create-vertex","create-edge","create-face","fill","weld","extrude","extrude-options","inset","collapse","flip-edge","bridge","subdivide","flip-normal","duplicate","delete","recalculate-normals","cleanup"].some(id => button.id === `edit-hud-${id}`);
+      const enabled = inContext && availability[button.id] !== false && !pathBlocked &&
+        !(state.pathControlMode && button.id === "edit-hud-split" && !state.pathCanSplit);
       button.hidden = !inContext;
       button.disabled = !enabled;
       button.dataset.available = enabled ? "true" : "false";

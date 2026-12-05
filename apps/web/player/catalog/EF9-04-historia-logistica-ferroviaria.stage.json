@@ -1,0 +1,121 @@
+{
+  "version": "spatialseed.stage/1",
+  "title": "EF9-04 · História: logística ferroviária e escoamento",
+  "entry": [
+    0,
+    0.85,
+    3.3
+  ],
+  "context": {
+    "tema": "Ferrovias, integração territorial, escoamento agrícola e industrialização",
+    "bloom": [
+      "Compreender",
+      "Analisar",
+      "Avaliar"
+    ],
+    "maguerez": {
+      "1_observacao": "Observe o armazém produtor acumulando sacas enquanto o trem transporta cargas ao porto.",
+      "2_pontos_chave": "Identifique o gargalo entre a taxa de produção, a capacidade dos vagões e o tempo de viagem.",
+      "3_teorizacao": "Sistemas de transporte exigem equilíbrio entre a capacidade de escoamento e a demanda por transporte, além da manutenção da infraestrutura.",
+      "4_hipoteses": "Amplie a composição ferroviária e ajuste a capacidade de transporte. Observe o efeito sobre o estoque.",
+      "5_aplicacao": "Tente escoar 40 unidades de carga sem ultrapassar o limite crítico de estoque do modelo."
+    },
+    "presentation": {
+      "title": "Ferrovias, integração territorial, escoamento agrícola e industrialização",
+      "text": "Observe o fenômeno. Use os controles da experiência e abra os gráficos ou a ilustração sobre a cena 3D.",
+      "guide": {
+        "version": "spatialseed.guidance/1",
+        "hud": {
+          "title": "Logística ferroviária",
+          "expanded": false,
+          "mode": "overlay"
+        },
+        "pages": [
+          {
+            "id": "observe",
+            "title": "Observe · Logística ferroviária",
+            "text": "Observe o armazém produtor acumulando sacas enquanto o trem transporta cargas ao porto.\n\nIdentifique o gargalo entre a taxa de produção, a capacidade dos vagões e o tempo de viagem.",
+            "actions": [
+              "power"
+            ],
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 180\" width=\"360\" height=\"180\"><title>Fluxo de cargas</title><rect x=\"15\" y=\"45\" width=\"80\" height=\"70\" rx=\"3\" fill=\"#bc6c25\"/><rect x=\"265\" y=\"45\" width=\"80\" height=\"70\" rx=\"3\" fill=\"#527c6a\"/><line x1=\"20\" y1=\"128\" x2=\"340\" y2=\"128\" stroke=\"#b9c7ce\" stroke-width=\"3\"/><line x1=\"20\" y1=\"138\" x2=\"340\" y2=\"138\" stroke=\"#b9c7ce\" stroke-width=\"3\"/><line x1=\"20\" y1=\"123\" x2=\"20\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"36\" y1=\"123\" x2=\"36\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"52\" y1=\"123\" x2=\"52\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"68\" y1=\"123\" x2=\"68\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"84\" y1=\"123\" x2=\"84\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"100\" y1=\"123\" x2=\"100\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"116\" y1=\"123\" x2=\"116\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"132\" y1=\"123\" x2=\"132\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"148\" y1=\"123\" x2=\"148\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"164\" y1=\"123\" x2=\"164\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"180\" y1=\"123\" x2=\"180\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"196\" y1=\"123\" x2=\"196\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"212\" y1=\"123\" x2=\"212\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"228\" y1=\"123\" x2=\"228\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"244\" y1=\"123\" x2=\"244\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"260\" y1=\"123\" x2=\"260\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"276\" y1=\"123\" x2=\"276\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"292\" y1=\"123\" x2=\"292\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"308\" y1=\"123\" x2=\"308\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"324\" y1=\"123\" x2=\"324\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"340\" y1=\"123\" x2=\"340\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><g><rect x=\"100\" y=\"100\" width=\"38\" height=\"25\" rx=\"3\" fill=\"#d66c60\"/><rect x=\"140\" y=\"108\" width=\"36\" height=\"17\" fill=\"#e5b76b\"/><circle cx=\"110\" cy=\"128\" r=\"6\" fill=\"#90a6b3\"/><circle cx=\"163\" cy=\"128\" r=\"6\" fill=\"#90a6b3\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"-5 0;85 0;-5 0\" dur=\"5s\" repeatCount=\"indefinite\"/></g><text x=\"24\" y=\"36\" fill=\"#e8f2f5\" font-size=\"12\">Interior</text><text x=\"277\" y=\"36\" fill=\"#e8f2f5\" font-size=\"12\">Porto</text><text x=\"90\" y=\"163\" fill=\"#e8f2f5\" font-size=\"12\">Capacidade × viagens / tempo</text></svg>",
+              "alt": "Transporte ilustrativo entre armazém e porto. Esquema animado, não dados medidos."
+            },
+            "narration": "Observe o armazém produtor acumulando sacas enquanto o trem transporta cargas ao porto. Identifique o gargalo entre a taxa de produção, a capacidade dos vagões e o tempo de viagem.",
+            "overlay": {
+              "opacity": 0.86,
+              "media": true,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "predict",
+            "title": "Formule uma hipótese",
+            "text": "Sistemas de transporte exigem equilíbrio entre a capacidade de escoamento e a demanda por transporte, além da manutenção da infraestrutura.\n\nAntes de mudar os parâmetros, responda à questão.",
+            "question": {
+              "text": "Se a produção supera continuamente a capacidade de escoamento, qual é o efeito esperado?",
+              "choices": [
+                {
+                  "id": "a",
+                  "label": "O estoque tende a crescer",
+                  "points": 10,
+                  "feedback": "A diferença entre entradas e saídas acumula estoque. Observe as duas séries."
+                },
+                {
+                  "id": "b",
+                  "label": "O estoque sempre diminui",
+                  "points": 0,
+                  "feedback": "O estoque cresce quando a entrada excede a saída. Teste capacidade e velocidade."
+                }
+              ]
+            },
+            "narration": "Sistemas de transporte exigem equilíbrio entre capacidade de escoamento e demanda por transporte. A manutenção da infraestrutura também é importante.",
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "experiment",
+            "title": "Experimente e compare",
+            "text": "Amplie a composição ferroviária e ajuste a capacidade de transporte. Observe o efeito sobre o estoque.\n\nUse os controles da cena. Abra os gráficos para comparar as amostras. Cada série tem escala vertical própria.",
+            "actions": [
+              "addWagon",
+              "boostLine",
+              "produce",
+              "reset"
+            ],
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 180\" width=\"360\" height=\"180\"><title>Fluxo de cargas</title><rect x=\"15\" y=\"45\" width=\"80\" height=\"70\" rx=\"3\" fill=\"#bc6c25\"/><rect x=\"265\" y=\"45\" width=\"80\" height=\"70\" rx=\"3\" fill=\"#527c6a\"/><line x1=\"20\" y1=\"128\" x2=\"340\" y2=\"128\" stroke=\"#b9c7ce\" stroke-width=\"3\"/><line x1=\"20\" y1=\"138\" x2=\"340\" y2=\"138\" stroke=\"#b9c7ce\" stroke-width=\"3\"/><line x1=\"20\" y1=\"123\" x2=\"20\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"36\" y1=\"123\" x2=\"36\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"52\" y1=\"123\" x2=\"52\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"68\" y1=\"123\" x2=\"68\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"84\" y1=\"123\" x2=\"84\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"100\" y1=\"123\" x2=\"100\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"116\" y1=\"123\" x2=\"116\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"132\" y1=\"123\" x2=\"132\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"148\" y1=\"123\" x2=\"148\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"164\" y1=\"123\" x2=\"164\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"180\" y1=\"123\" x2=\"180\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"196\" y1=\"123\" x2=\"196\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"212\" y1=\"123\" x2=\"212\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"228\" y1=\"123\" x2=\"228\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"244\" y1=\"123\" x2=\"244\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"260\" y1=\"123\" x2=\"260\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"276\" y1=\"123\" x2=\"276\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"292\" y1=\"123\" x2=\"292\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"308\" y1=\"123\" x2=\"308\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"324\" y1=\"123\" x2=\"324\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><line x1=\"340\" y1=\"123\" x2=\"340\" y2=\"142\" stroke=\"#896e5c\" stroke-width=\"2\"/><g><rect x=\"100\" y=\"100\" width=\"38\" height=\"25\" rx=\"3\" fill=\"#d66c60\"/><rect x=\"140\" y=\"108\" width=\"36\" height=\"17\" fill=\"#e5b76b\"/><circle cx=\"110\" cy=\"128\" r=\"6\" fill=\"#90a6b3\"/><circle cx=\"163\" cy=\"128\" r=\"6\" fill=\"#90a6b3\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"-5 0;85 0;-5 0\" dur=\"5s\" repeatCount=\"indefinite\"/></g><text x=\"24\" y=\"36\" fill=\"#e8f2f5\" font-size=\"12\">Interior</text><text x=\"277\" y=\"36\" fill=\"#e8f2f5\" font-size=\"12\">Porto</text><text x=\"90\" y=\"163\" fill=\"#e8f2f5\" font-size=\"12\">Capacidade × viagens / tempo</text></svg>",
+              "alt": "Transporte ilustrativo entre armazém e porto. Esquema animado, não dados medidos."
+            },
+            "narration": "Acople vagões. Depois, aumente a velocidade. Compare o estoque e a exportação ao longo do tempo.",
+            "overlay": {
+              "opacity": 0.86,
+              "media": true,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "conclude",
+            "title": "Avalie a experiência",
+            "text": "Tente escoar 40 unidades de carga sem ultrapassar o limite crítico de estoque do modelo.\n\nCompare o resultado observado com sua hipótese.",
+            "narration": "Tente escoar quarenta unidades de carga sem ultrapassar o limite crítico de estoque. Compare o resultado com sua hipótese.",
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true
+            }
+          }
+        ]
+      },
+      "classicalTrack": "bach"
+    }
+  },
+  "geometry": "program\nconst box = (name, pos, size, color, collisionMode = 'solid') =>\n  spatial.create('box', { name, position: pos, size, color, collisionMode });\n\nbox('Terreno · Corredor Ferroviário', [0, -0.1, 0], [14, 0.2, 8], '#4a5759');\n// Trilhos\nbox('Trilho Norte', [0, 0.03, -0.45], [12, 0.05, 0.08], '#adb5bd', 'none');\nbox('Trilho Sul', [0, 0.03, 0.45], [12, 0.05, 0.08], '#adb5bd', 'none');\nfor (let i = -5; i <= 5; i++) {\n  box('Dormente ' + i, [i * 1.0, 0.01, 0], [0.22, 0.03, 1.2], '#582f0e', 'none');\n}\n\n// Estação Produtora (Oeste) e Porto Exportador (Leste)\nbox('Armazem Interior (Oeste)', [-5.2, 0.9, 0], [1.6, 1.8, 2.2], '#bc6c25');\nbox('Terminal Portuário (Leste)', [5.2, 1.0, 0], [1.6, 2.0, 2.4], '#283618');\n\n// Locomotiva animada sobre o trilho\nconst train = box('Locomotiva · Composição', [-4.0, 0.42, 0], [1.5, 0.72, 0.78], '#d62828', 'none');\n\n// Controles da estação\nconst controls = [];\nconst ctl = (id, label, x, color, action, event) => {\n  const target = box(label, [x, 0.95, 2.8], [0.45, 0.16, 0.35], color, 'none');\n  controls.push({ id, label, target, action, ...(event ? { event } : {}), range: 20 });\n  return target;\n};\n\nconst power = ctl('power', 'Operar Linha / Pausar', -1.5, '#2a9d8f', 'toggle');\nctl('addWagon', 'Acoplar Vagão (+Capacidade)', -0.75, '#457b9d', 'event', 'rail.add-capacity');\nctl('boostLine', 'Duplicar Via (+Velocidade)', 0.0, '#f4a261', 'event', 'rail.upgrade-speed');\nctl('produce', 'Safra Extra (+Estoque)', 0.75, '#e76f51', 'event', 'rail.surge');\nctl('reset', 'Reiniciar Operação', 1.5, '#6c757d', 'reset');\n\nfor(const x of [-5.2,5.2]){box('Cobertura terminal '+x,[x,2.05,0],[2.0,0.18,2.7],'#aebcc4','none');for(let i=0;i<3;i++)box('Carga armazenada '+x+' '+i,[x,0.26,1.7+i*.42],[0.43,0.46,0.38],'#d4aa74','none');}\n\nconst observer = box('Referencial de observação', [0,0,0], [0.05,0.05,0.05], '#93b5d0', 'none');\n\nreturn {\n  version: 'spatialseed.stage-presentation/1',\n  direct: true, player: observer, camera: {eye:[0,12,19],look:[0,0.6,0],follow:[false,false,false],fov:48},\n  intervalMs: 30,\n  svgPreview: true,\n  stopWhen: 'rail.over',\n  controls,\n  bindings: [{target:observer,visible:false},\n    { target: train, translate: ['rail.trainDX', 0, 0] }\n  ],\n  indicators: [\n    { anchor: power, kind: 'lamp', ref: 'rail.congestion', offset: [0, 0.18, 0], size: 0.11, color: '#e63946' }\n  ],\n  meters: [\n    { label: 'Estoque no Interior (sacas)', ref: 'rail.stock', graph: true },\n    { label: 'Exportado no Porto', ref: 'rail.exported', graph: true },\n    { label: 'Capacidade do Trem', ref: 'rail.capacity' },\n    { label: 'Status da Linha', ref: 'rail.status' }\n  ]\n};",
+  "system": "program\nconst g = k => ['get', k];\nconst add = (...v) => ['add', ...v];\nconst sub = (a, b) => ['sub', a, b];\nconst mul = (...v) => ['mul', ...v];\nconst min = (...v) => ['min', ...v];\nconst max = (...v) => ['max', ...v];\nconst round = a => ['round', a];\nconst and = (...v) => ['and', ...v];\nconst or = (...v) => ['or', ...v];\nconst lt = (a, b) => ['lt', a, b];\nconst gte = (a, b) => ['gte', a, b];\nconst not = a => ['not', a];\nconst choose = (c, a, b) => ['if', c, a, b];\n\nconst entities = [\n  { id: 'rail', state: { pos: -4.0, dir: 1, speed: 0.12, stock: 12, cargo: 0, capacity: 4, exported: 0, over: false } }\n];\n\nconst derived = [];\nconst d = (entity, field, expr) => derived.push({ entity, field, expr });\n\nd('rail', 'rawPos', add(g('pos'), mul(g('dir'), g('speed'))));\nd('rail', 'atPort', gte(g('rawPos'), 4.0));\nd('rail', 'atFarm', ['lte', g('rawPos'), -4.0]);\nd('rail', 'nextDir', choose(g('atPort'), -1, choose(g('atFarm'), 1, g('dir'))));\nd('rail', 'nextPos', choose(g('atPort'), 4.0, choose(g('atFarm'), -4.0, g('rawPos'))));\n\nd('rail', 'loadedNow', choose(g('atFarm'), min(g('capacity'), round(g('stock'))), 0));\nd('rail', 'nextStock', add(sub(g('stock'), g('loadedNow')), 0.045));\nd('rail', 'nextCargo', choose(g('atPort'), 0, choose(g('atFarm'), g('loadedNow'), g('cargo'))));\nd('rail', 'nextExported', add(g('exported'), choose(g('atPort'), g('cargo'), 0)));\n\nd('rail', 'congestion', gte(g('nextStock'), 22));\nd('rail', 'loss', gte(g('nextStock'), 30));\nd('rail', 'goal', gte(g('nextExported'), 40));\nd('rail', 'trainDX', add(g('pos'), 4.0));\nd('rail', 'status', choose(\n  g('goal'), 'META DE ESCOAMENTO ATINGIDA!',\n  choose(g('loss'), 'COLAPSO: PERDA DE SAFRA',\n  choose(g('congestion'), 'GARGALO NO ARMAZÉM', 'OPERAÇÃO REGULAR'))\n));\n\nconst running = not(g('rail.over'));\nsystem.define({\n  version: 'spatialseed.system/1',\n  id: 'ef9-04-logistica-ferroviaria',\n  timeUnit: 'step',\n  entities,\n  derived,\n  operators: [\n    {\n      id: 'rail-step',\n      entity: 'rail',\n      when: running,\n      set: {\n        pos: g('nextPos'),\n        dir: g('nextDir'),\n        stock: g('nextStock'),\n        cargo: g('nextCargo'),\n        exported: g('nextExported'),\n        over: or(g('loss'), g('goal'))\n      }\n    }\n  ],\n  events: [\n    { id: 'rail.add-capacity', entity: 'rail', rules: [{ set: { capacity: min(12, add(g('capacity'), 2)) } }] },\n    { id: 'rail.upgrade-speed', entity: 'rail', rules: [{ set: { speed: min(0.32, add(g('speed'), 0.05)) } }] },\n    { id: 'rail.surge', entity: 'rail', rules: [{ set: { stock: add(g('stock'), 6) } }] }\n  ],\n  relations: []\n});"
+}

@@ -9,6 +9,7 @@
       "resource-search",
       "undo",
       "redo",
+      "reference-grid",
       "game-mode",
       "workspace-help",
       "workspace-hud-compact"
@@ -21,6 +22,7 @@
           "project-new",
           "project-open",
           "project-save",
+          "project-save-compact",
           "mesh-import-stl",
           "mesh-export-stl",
           "review",
@@ -32,7 +34,6 @@
         "label": "Criar",
         "items": [
           "geometry-create",
-          "experiment-lab",
           "character-import-glb"
         ]
       },
@@ -50,14 +51,20 @@
         ]
       },
       {
-        "id": "program",
-        "label": "Programar",
+        "id": "laboratory",
+        "label": "Laboratório",
         "items": [
-          "animation",
-          "console",
+          "stage-open",
+          "systems-lab-open",
+          "experiment-lab",
+          "historical-experiments",
           "procedure-editor",
           "procedure-library-open",
-          "procedure-library-save"
+          "procedure-library-save",
+          "console",
+          "laboratory-script",
+          "animation",
+          "agent-handbook-export"
         ]
       },
       {

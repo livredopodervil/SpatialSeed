@@ -165,6 +165,9 @@ export class ThreeRegionRenderer {
   #selectionOutlines = null;
   #interactionMode = "select";
   #runtimePresentationMode = "authoring";
+  #stageFurnitureIdsR8b2 = new Set();
+  #referenceGrid = null;
+  #referenceGridRequested = false;
   #selectionOperation = "replace";
   #objectTransformFrame = {
     mode: "world",
@@ -515,6 +518,9 @@ export class ThreeRegionRenderer {
 
     const grid = new THREE.GridHelper(200, 100, 0x6688aa, 0x243142);
     grid.position.y = 0.01;
+    grid.name = "viewer-reference-grid";
+    grid.visible = false;
+    this.#referenceGrid = grid;
     this.scene.add(grid);
 
     this.raycaster = new THREE.Raycaster();
@@ -632,6 +638,22 @@ export class ThreeRegionRenderer {
     this.invalidateRender("initial");
   }
 
+  #meshEditBatchSource(id) {
+    const proxy = this.#meshes.get(id);
+    if (!proxy || proxy.userData.logicalOnly) return null;
+    const location = this.#batchManager.locationOf(id);
+    const batch = location ? this.#batchManager.getBatch(location.batchKey) : null;
+    if (batch) return {batch, instanceId: null};
+    // One drawn stroke has a chunk resource id, distinct from its owner id.
+    // The controller validates the generator before entering; multiple visual
+    // resources are still excluded here.
+    const resources = this.#heterogeneousBatchManager.resourcesForOwner(id);
+    if (!proxy.userData.heterogeneousBatch || resources.length !== 1) return null;
+    const heterogeneous = this.#heterogeneousBatchManager.locationOf(resources[0]);
+    const other = heterogeneous ? this.#heterogeneousBatchManager.getBatch(heterogeneous.batchKey) : null;
+    return other ? {batch: other, instanceId: heterogeneous.instanceId} : null;
+  }
+
   canBeginMeshEdit(objectId) {
     const id = String(objectId ?? "").trim();
     if (!id) return Object.freeze({ ok: false, reason: "object-id-empty" });
@@ -647,12 +669,7 @@ export class ThreeRegionRenderer {
     if (this.#sharedTransformObjectIds.has(id)) {
       return Object.freeze({ ok: false, reason: "shared-preview-active" });
     }
-    const proxy = this.#meshes.get(id);
-    const location = this.#batchManager.locationOf(id);
-    const batch = location
-      ? this.#batchManager.getBatch(location.batchKey)
-      : null;
-    if (!proxy || !batch || proxy.userData.logicalOnly) {
+    if (!this.#meshEditBatchSource(id)) {
       return Object.freeze({ ok: false, reason: "object-not-renderable" });
     }
     return Object.freeze({ ok: true, reason: null });
@@ -661,6 +678,7 @@ export class ThreeRegionRenderer {
   beginMeshEdit({
     objectId,
     geometry,
+    projectGeometry = null,
     objectWorldMatrix,
     selectedIndices = [],
     componentMode = "vertex",
@@ -690,18 +708,17 @@ export class ThreeRegionRenderer {
         "A malha não pode ser editada agora."
       );
     }
-    const proxy = this.#meshes.get(id);
-    const location = this.#batchManager.locationOf(id);
-    const batch = this.#batchManager.getBatch(location.batchKey);
+    const source = this.#meshEditBatchSource(id);
     const descriptor = this.#geometryRegistry.normalize(geometry);
-    const editGeometry = this.#geometryRegistry.create(descriptor);
+    const project = typeof projectGeometry === "function" ? projectGeometry : null;
+    const editGeometry = this.#geometryRegistry.create(project ? project(descriptor) : descriptor);
     const group = new THREE.Group();
     group.name = `mesh-edit:${id}`;
     group.matrixAutoUpdate = false;
     group.matrix.fromArray(objectWorldMatrix);
     group.matrixWorldNeedsUpdate = true;
 
-    const material = this.#cloneBatchMaterial(batch, id);
+    const material = this.#cloneBatchMaterial(source.batch, id, source.instanceId);
     const mesh = new THREE.Mesh(editGeometry, material);
     mesh.name = `mesh-edit-surface:${id}`;
     mesh.castShadow = this.#viewerRenderSettings.shadows.enabled;
@@ -721,6 +738,7 @@ export class ThreeRegionRenderer {
         polygonOffsetUnits: -1
       })
     );
+    wire.visible = !project;
     wire.name = `mesh-edit-wire:${id}`;
     wire.frustumCulled = false;
 
@@ -823,6 +841,7 @@ export class ThreeRegionRenderer {
     this.#meshEdit = {
       objectId: id,
       descriptor,
+      projectGeometry: project,
       objectWorldMatrix: [...objectWorldMatrix],
       group,
       mesh,
@@ -874,11 +893,7 @@ export class ThreeRegionRenderer {
   updateMeshEditGeometry(geometry) {
     const edit = this.#requireMeshEdit();
     const descriptor = this.#geometryRegistry.normalize(geometry);
-    const nextGeometry = this.#geometryRegistry.create(descriptor);
-    const previousGeometry = edit.mesh.geometry;
-    edit.mesh.geometry = nextGeometry;
-    edit.wire.geometry = nextGeometry;
-    if (previousGeometry !== nextGeometry) previousGeometry.dispose?.();
+    if (!edit.projectGeometry) this.#replaceMeshEditSurface(edit, descriptor);
     edit.descriptor = descriptor;
     edit.topology = buildMeshTopology(descriptor);
     edit.lastSnapCandidate = null;
@@ -1054,8 +1069,7 @@ export class ThreeRegionRenderer {
     edit.snapLine.material.dispose?.();
     if (restoreBatch) {
       const proxy = this.#meshes.get(edit.objectId);
-      const matrix = proxy?.userData.canonicalWorldMatrix;
-      if (matrix) this.#meshEditVisibility.setHidden(edit.objectId, false, matrix);
+      if (proxy) this.#meshEditVisibility.setHidden(edit.objectId, false, this.#batchMatrixForProxy(proxy));
     } else {
       this.#meshEditVisibility.remove(edit.objectId);
     }
@@ -1739,6 +1753,26 @@ export class ThreeRegionRenderer {
     });
   }
 
+  // Ephemeral stage-scoped opt-in; original Gamebras ID policy remains unchanged.
+  setStageFurnitureIdsR8b2(ids = []) {
+    if (!Array.isArray(ids) || ids.length > 24 || ids.some(id => typeof id !== "string")) throw Error("Móveis do estágio inválidos");
+    this.#stageFurnitureIdsR8b2 = new Set(ids);
+  }
+
+  setReferenceGridVisible(visible) {
+    this.#referenceGridRequested = Boolean(visible);
+    this.#syncReferenceGrid();
+    return this.#referenceGridRequested;
+  }
+
+  #syncReferenceGrid() {
+    if (this.#referenceGrid) {
+      this.#referenceGrid.visible = this.#referenceGridRequested &&
+        this.#runtimePresentationMode === "authoring";
+      this.invalidateRender("reference-grid");
+    }
+  }
+
   getRuntimePresentationMode() {
     return this.#runtimePresentationMode;
   }
@@ -1752,6 +1786,8 @@ export class ThreeRegionRenderer {
       return Object.freeze({ changed: false, mode: next });
     }
     this.#runtimePresentationMode = next;
+    if (next === "authoring") this.#stageFurnitureIdsR8b2.clear();
+    this.#syncReferenceGrid();
     this.#configureTransformForEditor();
     this.#updateSelectionAppearance();
     this.#updateVertexMarkers();
@@ -4104,7 +4140,7 @@ export class ThreeRegionRenderer {
       mirroredX ? "mirror-x" : "normal",
       this.#viewerRenderSettings.shadows.enabled
     ]);
-    const batchMatrix = this.#batchMatrixForProxy(proxy);
+    const batchMatrix = this.#meshEditVisibility.effectiveMatrix(object.id, this.#batchMatrixForProxy(proxy));
 
     let visual = this.#strokeVisuals.get(String(object.id)) ?? null;
     if (visual && visual.signature !== signature) {
@@ -4287,7 +4323,7 @@ export class ThreeRegionRenderer {
       renderProfile,
       binding
     );
-    const batchMatrix = this.#batchMatrixForProxy(proxy);
+    const batchMatrix = this.#meshEditVisibility.effectiveMatrix(object.id, this.#batchMatrixForProxy(proxy));
     const cell = familyBatchSpatialCell(proxy.matrixWorld, 64);
     const signature = JSON.stringify([
       "heterogeneous-tube",
@@ -4659,7 +4695,7 @@ export class ThreeRegionRenderer {
       }
       const changed = this.#heterogeneousBatchManager.updateOwner(
         objectId,
-        this.#batchMatrixForProxy(proxy)
+        this.#meshEditVisibility.effectiveMatrix(objectId, this.#batchMatrixForProxy(proxy))
       ) > 0;
       this.#updateSpatialObjectIndex(objectId, proxy);
       return changed;
@@ -4832,10 +4868,11 @@ export class ThreeRegionRenderer {
     if (!proxy || proxy.userData.logicalOnly) return Object.freeze([]);
     // Only the Estação furniture uses this projection. Authoring geometry is untouched.
     const asset=this.#runtimeVisuals.get(`static-asset:${id}`);
-    if(id.startsWith("demo-")&&asset?.active&&this.#objectsById.has("floor-demo")){
-      this.#syncRuntimeVisualPose(asset);const matrix=asset.poseRoot.matrixWorld.elements.join(",");
+    const stageFurniture=this.#stageFurnitureIdsR8b2.has(id);
+    if(asset?.active&&(stageFurniture||(id.startsWith("demo-")&&this.#objectsById.has("floor-demo")))){
+      this.#syncRuntimeVisualPose(asset);const matrix=(stageFurniture?"stage:":"legacy:")+asset.poseRoot.matrixWorld.elements.join(",");
       if(asset.collisionJ27?.matrix===matrix)return asset.collisionJ27.records;
-      const records=staticMeshColliderJ27(id,asset.poseRoot);
+      const records=staticMeshColliderJ27(id,asset.poseRoot,{forceCompound:stageFurniture});
       if(records){asset.collisionJ27={matrix,records};return records;}
     }
     const resources = this.#renderResourcesForObject(id);
@@ -6440,9 +6477,14 @@ export class ThreeRegionRenderer {
     });
   }
 
-  #cloneBatchMaterial(batch, objectId) {
-    const material = batch.material.clone();
-    const instanceColor = batch.colorAt(objectId);
+  #cloneBatchMaterial(batch, objectId, instanceId = null) {
+    const material = (batch.material ?? batch.mesh.material).clone();
+    let instanceColor = null;
+    if (instanceId === null) instanceColor = batch.colorAt(objectId);
+    else if (typeof batch.mesh.getColorAt === "function") {
+      instanceColor = new THREE.Color();
+      batch.mesh.getColorAt(instanceId, instanceColor);
+    }
     if (instanceColor && material.color) {
       material.color.multiply(instanceColor);
     }
@@ -6723,7 +6765,7 @@ export class ThreeRegionRenderer {
       const raycaster = new THREE.Raycaster();
       raycaster.setFromCamera(ndc, this.camera);
       const targets = [];
-      if (edit.snap.scope === "active" || edit.snap.self) targets.push(edit.mesh);
+      if (!edit.projectGeometry && (edit.snap.scope === "active" || edit.snap.self)) targets.push(edit.mesh);
       if (edit.snap.scope === "scene") {
         for (const batch of this.#batchManager.batches()) targets.push(batch.mesh);
         for (const batch of this.#heterogeneousBatchManager.batches()) {
@@ -7022,17 +7064,19 @@ export class ThreeRegionRenderer {
       ...edit.descriptor,
       positions
     });
-    const meshAttribute = edit.mesh.geometry.getAttribute("position");
+    // During drag only update control points. Rebuild the derived tube on release.
+    if (edit.projectGeometry) edit.mesh.visible = false;
+    const meshAttribute = edit.projectGeometry ? null : edit.mesh.geometry.getAttribute("position");
     const markerAttribute = edit.markers.geometry.getAttribute("position");
     const indices = changedIndices === null
       ? positions.map((_, index) => index)
       : [...changedIndices];
     for (const index of indices) {
       const point = positions[index];
-      meshAttribute.setXYZ(index, point[0], point[1], point[2]);
+      meshAttribute?.setXYZ(index, point[0], point[1], point[2]);
       markerAttribute?.setXYZ(index, point[0], point[1], point[2]);
     }
-    meshAttribute.needsUpdate = true;
+    if (meshAttribute) meshAttribute.needsUpdate = true;
     if (markerAttribute) markerAttribute.needsUpdate = true;
     else this.#updateMeshEditMarkerGeometry();
     this.#updateMeshEditEdgeGeometry();
@@ -7040,8 +7084,27 @@ export class ThreeRegionRenderer {
     if (finalize) this.#finalizeMeshEditGeometry();
   }
 
+  #replaceMeshEditSurface(edit, descriptor) {
+    const next = this.#geometryRegistry.create(descriptor);
+    const previous = edit.mesh.geometry;
+    edit.mesh.geometry = next;
+    edit.wire.geometry = next;
+    if (previous !== next) previous.dispose?.();
+  }
+
   #finalizeMeshEditGeometry() {
     const edit = this.#requireMeshEdit();
+    if (edit.projectGeometry) {
+      try {
+        this.#replaceMeshEditSurface(edit, edit.projectGeometry(edit.descriptor));
+        edit.mesh.visible = true;
+      } catch (error) {
+        // A temporarily invalid draft remains editable as a control graph.
+        edit.mesh.visible = false;
+        console.warn("Prévia do caminho inválida", error);
+      }
+      return;
+    }
     edit.mesh.geometry.computeVertexNormals();
     edit.mesh.geometry.computeBoundingBox();
     edit.mesh.geometry.computeBoundingSphere();
@@ -7260,7 +7323,7 @@ export class ThreeRegionRenderer {
       left.screenDistance - right.screenDistance ||
       left.cameraDistance - right.cameraDistance
     );
-    if (!edit.options.occlusion) return candidates[0]?.index ?? null;
+    if (edit.projectGeometry || !edit.options.occlusion) return candidates[0]?.index ?? null;
 
     const visibilityRay = new THREE.Raycaster();
     for (const candidate of candidates) {

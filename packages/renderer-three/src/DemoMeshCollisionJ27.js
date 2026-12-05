@@ -8,8 +8,8 @@ function compoundRecordsJ32(id,root){
  return boxes.map((b,i)=>{const broad=new THREE.Box3(new THREE.Vector3(...b.min),new THREE.Vector3(...b.max)).applyMatrix4(root.matrixWorld);return {id:`${id}:compound:${i}`,ownerId:id,broadBounds:{min:broad.min.toArray(),max:broad.max.toArray()},collider:{type:'local-box',localBounds:b,worldMatrix:root.matrixWorld.toArray()}};});
 }
 // Runtime visual pose already includes the exact contain-fit and authoring transform.
-export function staticMeshColliderJ27(id,poseRoot){
- poseRoot.updateMatrixWorld(true);if(movableFurnitureJ32(id)){const records=compoundRecordsJ32(id,poseRoot);if(records.length)return records;}const parts=[],broad=new THREE.Box3();let originalTriangles=0,collisionTriangles=0;
+export function staticMeshColliderJ27(id,poseRoot,{forceCompound=false}={}){
+ poseRoot.updateMatrixWorld(true);if(forceCompound||movableFurnitureJ32(id)){const records=compoundRecordsJ32(id,poseRoot);if(records.length)return records;}const parts=[],broad=new THREE.Box3();let originalTriangles=0,collisionTriangles=0;
  poseRoot.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh)return;const part=freezeMeshPart(o.geometry,o.matrixWorld);if(!part)return;originalTriangles+=part.triangles.length/9;const triangles=simplifyFurnitureTrianglesJ31(part.triangles);collisionTriangles+=triangles.length/9;parts.push(triangles===part.triangles?part:Object.freeze({...part,triangles}));broad.union(new THREE.Box3(new THREE.Vector3(...part.broadBounds.min),new THREE.Vector3(...part.broadBounds.max)));});
  if(!parts.length||broad.isEmpty())return null;
  console.info("[Gamebras J31] Colisor estático",id,{originalTriangles,collisionTriangles});

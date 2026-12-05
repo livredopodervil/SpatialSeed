@@ -1,0 +1,238 @@
+[
+  {
+    "apiVersion": "spatial-seed-experiment-v1",
+    "id": "math.helix",
+    "title": "Hélice espacial",
+    "description": "Amostra uma curva helicoidal com caixas ou esferas.",
+    "tags": [
+      "matemática",
+      "curva",
+      "3d"
+    ],
+    "parameters": [
+      {
+        "id": "radius",
+        "label": "Raio",
+        "type": "number",
+        "control": "slider",
+        "min": 0.5,
+        "max": 12,
+        "step": 0.1,
+        "default": 3
+      },
+      {
+        "id": "height",
+        "label": "Altura",
+        "type": "number",
+        "control": "slider",
+        "min": 0.5,
+        "max": 30,
+        "step": 0.1,
+        "default": 8
+      },
+      {
+        "id": "turns",
+        "label": "Voltas",
+        "type": "number",
+        "control": "slider",
+        "min": 0.25,
+        "max": 12,
+        "step": 0.25,
+        "default": 3
+      },
+      {
+        "id": "count",
+        "label": "Amostras",
+        "type": "integer",
+        "control": "slider",
+        "min": 8,
+        "max": 500,
+        "step": 1,
+        "default": 96
+      },
+      {
+        "id": "pointRadius",
+        "label": "Tamanho dos pontos",
+        "type": "number",
+        "control": "slider",
+        "min": 0.04,
+        "max": 0.6,
+        "step": 0.01,
+        "default": 0.14
+      },
+      {
+        "id": "color",
+        "label": "Cor",
+        "type": "color",
+        "control": "color",
+        "default": "#5b8bd9"
+      },
+      {
+        "id": "shape",
+        "label": "Forma",
+        "type": "select",
+        "control": "select",
+        "options": [
+          {
+            "value": "sphere",
+            "label": "Esfera"
+          },
+          {
+            "value": "box",
+            "label": "Caixa"
+          }
+        ],
+        "default": "sphere"
+      }
+    ],
+    "program": {
+      "mode": "expression",
+      "source": "({radius,height,turns,count,pointRadius=0.14,color,shape=\"sphere\"}) => {\n  const created=[];\n  for(let i=0;i<count;i+=1){\n    const u=count===1?0:i/(count-1);\n    const angle=turns*tau*u;\n    const common={\n      name:\"Hélice \"+(i+1),\n      position:[radius*cos(angle),height*(u-0.5),radius*sin(angle)],\n      color\n    };\n    created.push(shape===\"sphere\"\n      ? spatial.create(\"sphere\",{...common,radius:pointRadius})\n      : spatial.create(\"box\",{\n          ...common,\n          size:[pointRadius*2,pointRadius*2,pointRadius*2]\n        }));\n  }\n  return {experiment:\"math.helix\",count:created.length,created};\n}"
+    }
+  },
+  {
+    "apiVersion": "spatial-seed-experiment-v1",
+    "id": "math.sine-wave",
+    "title": "Onda senoidal",
+    "description": "Plota uma senoide e, opcionalmente, sua reflexão.",
+    "tags": [
+      "matemática",
+      "gráfico",
+      "2d"
+    ],
+    "parameters": [
+      {
+        "id": "amplitude",
+        "label": "Amplitude",
+        "type": "number",
+        "control": "slider",
+        "min": 0.1,
+        "max": 10,
+        "step": 0.1,
+        "default": 2
+      },
+      {
+        "id": "length",
+        "label": "Comprimento",
+        "type": "number",
+        "control": "slider",
+        "min": 1,
+        "max": 40,
+        "step": 0.5,
+        "default": 12
+      },
+      {
+        "id": "cycles",
+        "label": "Ciclos",
+        "type": "number",
+        "control": "slider",
+        "min": 0.25,
+        "max": 10,
+        "step": 0.25,
+        "default": 2
+      },
+      {
+        "id": "count",
+        "label": "Amostras",
+        "type": "integer",
+        "control": "slider",
+        "min": 8,
+        "max": 500,
+        "step": 1,
+        "default": 121
+      },
+      {
+        "id": "pointRadius",
+        "label": "Raio dos pontos",
+        "type": "number",
+        "control": "slider",
+        "min": 0.03,
+        "max": 0.5,
+        "step": 0.01,
+        "default": 0.11
+      },
+      {
+        "id": "color",
+        "label": "Cor",
+        "type": "color",
+        "control": "color",
+        "default": "#d48676"
+      },
+      {
+        "id": "mirror",
+        "label": "Refletir onda",
+        "type": "boolean",
+        "control": "toggle",
+        "default": false
+      }
+    ],
+    "program": {
+      "mode": "expression",
+      "source": "({amplitude,length,cycles,count,pointRadius,color,mirror}) => {\n  const created=[];\n  const add=(x,y,index,suffix=\"\")=>created.push(spatial.create(\"sphere\",{\n    name:\"Senoide \"+(index+1)+suffix,\n    radius:pointRadius,\n    position:[x,y,0],\n    color\n  }));\n  for(let i=0;i<count;i+=1){\n    const u=count===1?0:i/(count-1);\n    const x=length*(u-0.5);\n    const y=amplitude*sin(cycles*tau*u);\n    add(x,y,i);\n    if(mirror&&abs(y)>1e-9)add(x,-y,i,\" refletida\");\n  }\n  return {experiment:\"math.sine-wave\",count:created.length,created};\n}"
+    }
+  },
+  {
+    "apiVersion": "spatial-seed-experiment-v1",
+    "id": "math.polar-flower",
+    "title": "Flor polar",
+    "description": "Desenha uma rosácea pela equação polar modulada.",
+    "tags": [
+      "matemática",
+      "polar",
+      "arte"
+    ],
+    "parameters": [
+      {
+        "id": "petals",
+        "label": "Pétalas",
+        "type": "integer",
+        "control": "slider",
+        "min": 2,
+        "max": 24,
+        "step": 1,
+        "default": 7
+      },
+      {
+        "id": "radius",
+        "label": "Raio",
+        "type": "number",
+        "control": "slider",
+        "min": 0.5,
+        "max": 15,
+        "step": 0.1,
+        "default": 5
+      },
+      {
+        "id": "count",
+        "label": "Amostras",
+        "type": "integer",
+        "control": "slider",
+        "min": 24,
+        "max": 800,
+        "step": 1,
+        "default": 240
+      },
+      {
+        "id": "pointRadius",
+        "label": "Raio dos pontos",
+        "type": "number",
+        "control": "slider",
+        "min": 0.03,
+        "max": 0.5,
+        "step": 0.01,
+        "default": 0.1
+      },
+      {
+        "id": "color",
+        "label": "Cor",
+        "type": "color",
+        "control": "color",
+        "default": "#72b883"
+      }
+    ],
+    "program": {
+      "mode": "expression",
+      "source": "({petals,radius,count,pointRadius,color}) => {\n  const created=[];\n  for(let i=0;i<count;i+=1){\n    const angle=tau*i/count;\n    const distance=radius*(0.55+0.45*cos(petals*angle));\n    created.push(spatial.create(\"sphere\",{\n      name:\"Flor polar \"+(i+1),\n      radius:pointRadius,\n      position:[distance*cos(angle),0,distance*sin(angle)],\n      color\n    }));\n  }\n  return {experiment:\"math.polar-flower\",count:created.length,created};\n}"
+    }
+  }
+]

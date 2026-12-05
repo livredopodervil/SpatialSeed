@@ -182,8 +182,15 @@ export class ToolGestureNavigation {
     event.stopImmediatePropagation?.();
   };
 
+  #onBlur = () => {
+    this.#touches.clear();
+    this.#navigationPointers.clear();
+    this.#hasThreeTouchCentroid = false;
+    this.#cancelOrbitFrame();
+  };
+
   #onPointerEnd = event => {
-    if (String(event.pointerType ?? "") !== "touch") return;
+    if (String(event.pointerType ?? "") !== "touch" && !this.#touches.has(event.pointerId)) return;
     this.#touches.delete(event.pointerId);
     if (this.#touches.size < 3) {
       this.#hasThreeTouchCentroid = false;
@@ -296,6 +303,8 @@ export class ToolGestureNavigation {
     this.#canvas[method]("pointermove", this.#onPointerMove, true);
     this.#canvas[method]("pointerup", this.#onPointerEnd, true);
     this.#canvas[method]("pointercancel", this.#onPointerEnd, true);
+    this.#canvas[method]("lostpointercapture", this.#onPointerEnd, true);
+    this.#canvas.ownerDocument?.defaultView?.[method]("blur", this.#onBlur);
   }
 }
 

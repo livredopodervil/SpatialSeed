@@ -449,7 +449,7 @@ function deleteComponents(mesh, selected, mode, topology, options) {
     .flat();
   mesh.edges = mesh.edges.filter(edge => !edgeKeysToDelete.has(edgeKey(...edge)));
   if (mode === "vertex") {
-    mesh = removeVertices(mesh, verticesToDelete);
+    mesh = removeVertices(mesh, verticesToDelete, { preserveUnused: options.removeUnused === false });
   }
   return {
     mesh,
@@ -747,6 +747,7 @@ function collapseEdges(mesh, selected, mode, topology, options) {
     groups.set(root, group);
   }
   const remap = Array.from({ length: mesh.positions.length }, (_, index) => index);
+  const targets = [];
   for (const group of groups.values()) {
     if (group.length < 2) continue;
     const target = options.target === "first" ? group[0]
@@ -756,17 +757,14 @@ function collapseEdges(mesh, selected, mode, topology, options) {
     if (mesh.uvs.length) {
       mesh.uvs[target] = averagePoints(group.map(index => mesh.uvs[index] ?? [0, 0]));
     }
+    targets.push(target);
     group.forEach(index => { remap[index] = target; });
   }
-  mesh.indices = mesh.indices.map(index => remap[index]);
-  mesh.edges = mesh.edges.map(([a, b]) => [remap[a], remap[b]]);
+  const merged = mergeVertexReferences(mesh, remap, targets);
   return {
-    mesh,
+    mesh: merged.mesh,
     selectionMode: "vertex",
-    selectionVertices: [],
-    selectionPoints: [...groups.values()]
-      .filter(group => group.length > 1)
-      .map(group => averagePoints(group.map(index => mesh.positions[remap[index]]))),
+    selectionVertices: merged.selectionVertices,
     label: "Colapsar arestas"
   };
 }
@@ -933,13 +931,11 @@ function weldVertices(mesh, selected, mode, topology, options) {
   if (uv) mesh.uvs[target] = uv;
   const selectedSet = new Set(vertices);
   const remap = mesh.positions.map((_, index) => selectedSet.has(index) ? target : index);
-  mesh.indices = mesh.indices.map(index => remap[index]);
-  mesh.edges = mesh.edges.map(([a, b]) => [remap[a], remap[b]]);
+  const merged = mergeVertexReferences(mesh, remap, [target]);
   return {
-    mesh,
+    mesh: merged.mesh,
     selectionMode: "vertex",
-    selectionVertices: [],
-    selectionPoints: [position],
+    selectionVertices: merged.selectionVertices,
     label: "Soldar vértices"
   };
 }
@@ -982,7 +978,7 @@ function finalizeMesh(mesh, {
   if (removeUnused && !preserveLooseVertices) {
     const used = new Set(result.indices);
     result.edges.forEach(([a, b]) => { used.add(a); used.add(b); });
-    result = compactToVertices(result, used);
+    result = compactToVertices(result, used).mesh;
   }
   return result;
 }
@@ -992,28 +988,48 @@ function compactToVertices(mesh, used) {
     .sort((a, b) => a - b);
   const remap = new Map(ordered.map((oldIndex, newIndex) => [oldIndex, newIndex]));
   return {
-    ...mesh,
-    positions: ordered.map(index => mesh.positions[index]),
-    uvs: mesh.uvs.length ? ordered.map(index => mesh.uvs[index] ?? [0, 0]) : [],
-    normals: mesh.normals.length === mesh.positions.length
-      ? ordered.map(index => mesh.normals[index] ?? [0, 0, 0])
-      : [],
-    indices: mesh.indices.map(index => remap.get(index)),
-    edges: mesh.edges
-      .filter(([a, b]) => remap.has(a) && remap.has(b))
-      .map(([a, b]) => [remap.get(a), remap.get(b)])
+    remap,
+    mesh: {
+      ...mesh,
+      positions: ordered.map(index => mesh.positions[index]),
+      uvs: mesh.uvs.length ? ordered.map(index => mesh.uvs[index] ?? [0, 0]) : [],
+      normals: mesh.normals.length === mesh.positions.length
+        ? ordered.map(index => mesh.normals[index] ?? [0, 0, 0])
+        : [],
+      indices: mesh.indices.map(index => remap.get(index)),
+      edges: mesh.edges
+        .filter(([a, b]) => remap.has(a) && remap.has(b))
+        .map(([a, b]) => [remap.get(a), remap.get(b)])
+    }
   };
 }
 
-function removeVertices(mesh, verticesToDelete) {
+// Merge topological identity, not spatial coincidence. Both weld and collapse
+// use the same index compaction; unrelated isolated vertices remain valid.
+function mergeVertexReferences(mesh, targetsByIndex, selectedTargets) {
+  mesh.indices = mesh.indices.map(index => targetsByIndex[index]);
+  mesh.edges = mesh.edges.map(([a, b]) => [targetsByIndex[a], targetsByIndex[b]]);
+  const retained = new Set();
+  targetsByIndex.forEach((target, index) => { if (target === index) retained.add(index); });
+  const compacted = compactToVertices(mesh, retained);
+  return {
+    mesh: compacted.mesh,
+    selectionVertices: selectedTargets.map(index => compacted.remap.get(index))
+  };
+}
+
+function removeVertices(mesh, verticesToDelete, { preserveUnused = false } = {}) {
   const used = new Set();
+  if (preserveUnused) {
+    mesh.positions.forEach((_, index) => { if (!verticesToDelete.has(index)) used.add(index); });
+  }
   mesh.indices.forEach(index => { if (!verticesToDelete.has(index)) used.add(index); });
   mesh.edges.forEach(([a, b]) => {
     if (!verticesToDelete.has(a) && !verticesToDelete.has(b)) {
       used.add(a); used.add(b);
     }
   });
-  return compactToVertices(mesh, used);
+  return compactToVertices(mesh, used).mesh;
 }
 
 function freezeDescriptor(mesh) {

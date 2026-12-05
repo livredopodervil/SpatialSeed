@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script id="ss-player-route">(()=>{const u=new URL(location.href);if(!u.search&&!u.hash){location.replace(new URL('./player/',u));return;}if(u.searchParams.get('playerFrame')==='1'&&window.parent!==window)document.documentElement.classList.add('ss-player-frame');})();</script>
+<style>html.ss-player-frame body>:not(#world):not(#game-hud):not(#error-box):not(#ss-player-scene-controls):not(#ss-player-overlay){visibility:hidden!important;pointer-events:none!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111d">
 <meta name="application-name" content="Spatial Seed">
@@ -11,7 +13,7 @@
 <link rel="icon" href="./icons/spatial-seed.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./systems/stage.css">
-<link rel="stylesheet" href="./workspace.css?build=20261202-p5b-o4-r1">
+<link rel="stylesheet" href="./workspace.css?build=20261203-p5c2-camera-r1">
 <title>SpatialSeed 0.2.4 — P5B estabilidade experimental</title>
 <script type="importmap">
 {
@@ -20,6 +22,34 @@
     "three/addons/": "../../vendor/addons/"
   }
 }
+</script>
+<script id="ss-boot-audit">
+(() => {
+  if (new URL(location.href).searchParams.get('bootAudit') !== '1') return;
+  try {
+    const marks=[], cap=2048;
+    performance.setResourceTimingBufferSize?.(cap);
+    let overflow=false, completed=null;
+    performance.addEventListener?.('resourcetimingbufferfull',()=>{overflow=true;});
+    const round=n=>Number.isFinite(n)?Math.round(n*100)/100:null;
+    const path=u=>{try{const x=new URL(u,location.href);return x.origin===location.origin?x.pathname:x.origin;}catch{return 'unknown';}};
+    const mark=d=>{if(marks.length<64)marks.push({stage:String(d.stage),percent:d.percent,ms:d.ms});};
+    const snapshot=(state)=>{
+      const n=performance.getEntriesByType('navigation')[0];
+      const items=performance.getEntriesByType('resource').slice(0,cap).map(r=>({path:path(r.name),type:r.initiatorType,startMs:round(r.startTime),durationMs:round(r.duration),transferBytes:r.transferSize,encodedBytes:r.encodedBodySize,decodedBytes:r.decodedBodySize,workerStartMs:round(r.workerStart),responseEndMs:round(r.responseEnd)}));
+      return {schema:'spatialseed.boot-audit/1',timestamp:new Date().toISOString(),url:path(location.href),build:document.documentElement.dataset.build??null,controllerBuild:document.documentElement.dataset.controllerBuild??null,controller:navigator.serviceWorker?.controller?path(navigator.serviceWorker.controller.scriptURL):null,online:navigator.onLine,visibility:document.visibilityState,standalone:matchMedia('(display-mode: standalone)').matches,scenario:new URL(location.href).searchParams.get('scenario')?.slice(0,40)??null,state,elapsedMs:round(performance.now()),marks:marks.map((m,i)=>({...m,sincePreviousMs:i?m.ms-marks[i-1].ms:m.ms})),navigation:n?Object.fromEntries(['type','startTime','workerStart','fetchStart','responseStart','responseEnd','domInteractive','domContentLoadedEventEnd','loadEventEnd','transferSize','encodedBodySize','decodedBodySize'].map(k=>[k,n[k]])):null,paints:performance.getEntriesByType('paint').map(p=>({name:p.name,ms:round(p.startTime)})),resourceCount:items.length,resourceBufferPossiblyTruncated:overflow||items.length>=cap,transferBytesReported:items.reduce((a,r)=>a+(r.transferBytes||0),0),encodedBytesReported:items.reduce((a,r)=>a+(r.encodedBytes||0),0),slowestResources:[...items].sort((a,b)=>b.durationMs-a.durationMs).slice(0,20),resources:items};
+    };
+    const finish=state=>{try{completed=snapshot(state);}catch(e){console.warn('Auditoria de boot:',e);}};
+    window.__SS_BOOT_AUDIT__={mark,finish};
+    const install=()=>{
+      const b=document.createElement('button');b.type='button';b.textContent='Baixar auditoria';b.setAttribute('aria-label','Baixar auditoria de carregamento');
+      b.style.cssText='position:fixed;top:8px;right:8px;z-index:2147483647;padding:8px 12px;background:#17334e;color:white;border:1px solid #91b9da;border-radius:6px;font:13px sans-serif';
+      b.onclick=()=>{try{const report={...(completed??snapshot('partial'))};try{report.runtimeMetricsAtDownload=window.__SPATIAL_SEED__?.metrics?.()??null;}catch{report.runtimeMetricsAtDownload=null;}const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='spatialseed-boot-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){console.warn('Exportação da auditoria:',e);}};
+      document.body.append(b);
+    };
+    if(document.body)install();else document.addEventListener('DOMContentLoaded',install,{once:true});
+  } catch(e){console.warn('Auditoria indisponível:',e);}
+})();
 </script>
 </head>
 <body>
@@ -66,7 +96,7 @@
 <dialog id="stage-dialog" aria-labelledby="stage-title">
   <h2 id="stage-title">Autoria de ambientes interativos</h2>
   <p>Carregue o exemplo Wilson ou um pacote .stage.json. A preparação não altera a cena; iniciar confirma a criação e entra no modo jogo. Use um projeto novo para o exemplo.</p>
-  <div class="stage-row"><button id="stage-example" type="button">Exemplo Wilson</button><button id="stage-flight" type="button">Corredor orbital</button><label>Importar pacote <input id="stage-file" type="file" accept=".json"></label></div>
+  <div class="stage-row"><button id="stage-example" type="button">Exemplo Wilson</button><label>Importar pacote <input id="stage-file" type="file" accept=".json"></label></div>
   <label>Entrada do jogador (centro X,Y,Z) <input id="stage-entry" value="0,0.85,3.1" type="text"></label>
   <label>Pacote de autoria (JSON com as duas fontes .ss)<textarea id="stage-source" rows="8" spellcheck="false"></textarea></label>
   <div class="stage-row"><button id="stage-prepare" type="button">Preparar SES</button><button id="stage-start" type="button" disabled>Confirmar e jogar</button><button id="stage-close" type="button">Fechar</button></div>
@@ -209,7 +239,10 @@
 <header id="toolbar" aria-label="Ações do projeto">
   <strong id="workspace-brand">SpatialSeed</strong>
   <button id="systems-lab-open" type="button">Sistemas</button>
-  <button id="stage-open" type="button">Experimento 3D</button>
+  <button id="stage-open" type="button">Experimento 3D / abrir pacote</button>
+  <button id="historical-experiments" type="button">Experimentos históricos</button>
+  <button id="laboratory-script" type="button">Abrir script</button>
+  <button id="reference-grid" type="button" aria-pressed="false" title="Mostrar ou ocultar o grid de referência (somente edição)">Grid: off</button>
   <button id="scene-svg-toggle" type="button">Ver SVG</button>
   <button id="scene-svg-download" type="button">Exportar SVG</button>
   <button id="agent-handbook-export" type="button">Exportar capacidades</button>
@@ -281,7 +314,7 @@
   <button id="mesh-editor">Edição detalhada</button>
   <button id="geometry-create">Objetos e geometrias</button>
   <button id="experiment-lab" title="Explorar construções paramétricas">
-    ∿ Experimentos
+    Experimentos paramétricos
   </button>
   <button id="animation" title="Abrir espaço de trabalho de animação">
     ▶ Animar
@@ -303,6 +336,7 @@
     <option value="free">HUD livre configurável</option>
   </select>
   <button id="project-save">Salvar</button>
+  <button id="project-save-compact" type="button" title="Baixar projeto híbrido sem perdas (.ssbin)">Salvar compacto</button>
   <button id="project-open">Abrir</button>
   <button id="project-new">Novo</button>
   <button id="mesh-import-stl" type="button" title="Importar uma malha STL ASCII ou binária como objeto editável">Importar STL</button>
@@ -312,10 +346,11 @@
   <button id="procedure-library-open">Importar procedimentos</button>
   <button id="procedure-editor">Editor de procedimentos</button>
   <button id="pwa-install">Como instalar</button>
-  <input id="project-file-input" type="file"
-    accept=".spatialseed,.json,application/json" hidden>
+  <!-- Android document providers may hide custom extensions under a MIME filter.
+       The existing project gateway and validator check the content instead. -->
+  <input id="project-file-input" type="file" hidden>
   <input id="project-file-input-new-window" type="file"
-    accept=".spatialseed,.json,application/json" hidden>
+    accept=".spatialseed,.ssbin,.json,application/json,application/octet-stream" hidden>
   <input id="mesh-stl-file-input" type="file"
     accept=".stl,model/stl,application/sla" hidden>
   <input id="character-glb-file-input" type="file"
@@ -1436,6 +1471,10 @@
     <button id="close-experiment-panel" type="button">×</button>
   </header>
   <div class="ss-experiment-content">
+    <label>Importar definições de experimentos (.json)
+      <input id="experiment-catalog-file" type="file" accept=".json,application/json">
+    </label>
+    <output id="experiment-import-status" role="status" aria-live="polite"></output>
     <label class="ss-experiment-catalog-field">
       <span>Experimento</span>
       <select data-experiment-catalog></select>
@@ -1627,6 +1666,6 @@
 
 <pre id="error-box" hidden></pre>
 <script type="module" src="./systems/editor-actions.js"></script>
-<script type="module" src="./boot.js?build=20261202-p5b-o4-r1&revision=20260910-0054nf1-s112"></script>
+<script type="module" src="./boot.js?build=20261203-player-r2&revision=20261203-player-r2"></script>
 </body>
 </html>

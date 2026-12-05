@@ -1,0 +1,1 @@
+TimGM6mb SoundFont, GPL-2.0, copyright Tim Brechbill (2004) e David Bolton (2010). Arquivo separado, nao integrado ao SpatialSeed. Origem Debian timgm6mb-soundfont; fonte upstream e atribuicoes em COPYRIGHT-DEBIAN.txt. Binario original sem alteracoes. SHA256 c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854. Carregar o .sf2 no painel MIDI.

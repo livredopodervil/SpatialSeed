@@ -24,6 +24,7 @@ const PROFILE_EXTRACTIONS = Object.freeze([
   "sketch",
   "centerline",
   "contour",
+  "loose-edges",
   "boundary"
 ]);
 
@@ -185,8 +186,10 @@ export class SpatialReferenceResolver {
     }
     const { state, hierarchy, object } = this.#objectContext(normalized);
     const descriptor = this.geometryRegistry.describeLegacyObject(object);
+    let resolvedTopology = null;
+    const getTopology = () => resolvedTopology ??= this.#topology(descriptor);
     const extraction = normalized.extraction === "auto"
-      ? this.#automaticPathExtraction(object, descriptor)
+      ? this.#automaticPathExtraction(object, descriptor, getTopology)
       : normalized.extraction;
     let localPoints;
     let closed = Boolean(normalized.closed);
@@ -204,21 +207,17 @@ export class SpatialReferenceResolver {
       localPoints = descriptor.points.map(point => [...point]);
       closed = normalized.closed ?? Boolean(descriptor.closed);
     } else {
-      const { geometry, topology } = this.#topology(descriptor);
-      try {
-        if (extraction === "loose-edges") {
-          const chain = orderEdgeChain(topology.looseEdges);
-          localPoints = chain.indices.map(index => topology.positions[index]);
-          closed = normalized.closed ?? chain.closed;
-        } else if (extraction === "boundary") {
-          const loop = largestBoundaryLoop(topology);
-          localPoints = loop.map(index => topology.positions[index]);
-          closed = normalized.closed ?? near3(localPoints[0], localPoints.at(-1));
-        } else {
-          throw new RangeError(`Extração de caminho desconhecida: ${extraction}.`);
-        }
-      } finally {
-        geometry.dispose?.();
+      const topology = getTopology();
+      if (extraction === "loose-edges") {
+        const chain = orderEdgeChain(topology.looseEdges);
+        localPoints = chain.indices.map(index => topology.positions[index]);
+        closed = normalized.closed ?? chain.closed;
+      } else if (extraction === "boundary") {
+        const loop = largestBoundaryLoop(topology);
+        localPoints = loop.map(index => topology.positions[index]);
+        closed = normalized.closed ?? near3(localPoints[0], localPoints.at(-1));
+      } else {
+        throw new RangeError(`Extração de caminho desconhecida: ${extraction}.`);
       }
     }
     const worldPoints = transformPoints(
@@ -244,8 +243,10 @@ export class SpatialReferenceResolver {
     const normalized = normalizeReference(reference, PROFILE_EXTRACTIONS);
     const { hierarchy, object } = this.#objectContext(normalized);
     const descriptor = this.geometryRegistry.describeLegacyObject(object);
+    let resolvedTopology = null;
+    const getTopology = () => resolvedTopology ??= this.#topology(descriptor);
     const extraction = normalized.extraction === "auto"
-      ? this.#automaticProfileExtraction(object, descriptor)
+      ? this.#automaticProfileExtraction(object, descriptor, getTopology)
       : normalized.extraction;
     let localPoints;
     if (extraction === "sketch") {
@@ -273,14 +274,15 @@ export class SpatialReferenceResolver {
         );
       }
       localPoints = descriptor.contour.map(([x, y]) => [x, y, 0]);
+    } else if (extraction === "loose-edges") {
+      const topology = getTopology();
+      const chain = orderEdgeChain(topology.looseEdges);
+      if (!chain.closed) throw new Error("O perfil exige uma cadeia fechada.");
+      localPoints = chain.indices.slice(0, -1).map(index => topology.positions[index]);
     } else if (extraction === "boundary") {
-      const { geometry, topology } = this.#topology(descriptor);
-      try {
-        const loop = largestBoundaryLoop(topology);
-        localPoints = stripRepeatedEndpoint(loop.map(index => topology.positions[index]));
-      } finally {
-        geometry.dispose?.();
-      }
+      const topology = getTopology();
+      const loop = largestBoundaryLoop(topology);
+      localPoints = stripRepeatedEndpoint(loop.map(index => topology.positions[index]));
     } else {
       throw new RangeError(`Extração de perfil desconhecida: ${extraction}.`);
     }
@@ -355,12 +357,16 @@ export class SpatialReferenceResolver {
   }
 
   #topology(descriptor) {
+    if (descriptor.type === "buffer") return topologyOf(descriptor);
     const geometry = this.geometryRegistry.create(descriptor);
-    const buffer = bufferDescriptorFromGeometry(geometry);
-    return { geometry, topology: topologyOf(buffer) };
+    try {
+      return topologyOf(bufferDescriptorFromGeometry(geometry));
+    } finally {
+      geometry.dispose?.();
+    }
   }
 
-  #automaticPathExtraction(object, descriptor) {
+  #automaticPathExtraction(object, descriptor, getTopology) {
     const sketch = optionalSemanticSketch(object);
     if (sketch) {
       if (sketch.roles.includes("path")) return "sketch";
@@ -371,20 +377,15 @@ export class SpatialReferenceResolver {
     if (descriptor.type === "tube" && Array.isArray(descriptor.points)) {
       return "centerline";
     }
-    const geometry = this.geometryRegistry.create(descriptor);
-    try {
-      const topology = topologyOf(bufferDescriptorFromGeometry(geometry));
-      if (topology.looseEdges.length) return "loose-edges";
-      if (topology.boundaryLoops.length) return "boundary";
-    } finally {
-      geometry.dispose?.();
-    }
+    const topology = getTopology();
+    if (topology.looseEdges.length) return "loose-edges";
+    if (topology.boundaryLoops.length) return "boundary";
     throw new Error(
       `A geometria ${descriptor.type} não possui linha central, arestas soltas ou contorno aberto.`
     );
   }
 
-  #automaticProfileExtraction(object, descriptor) {
+  #automaticProfileExtraction(object, descriptor, getTopology) {
     const sketch = optionalSemanticSketch(object);
     if (sketch) {
       if (sketch.roles.includes("profile")) return "sketch";
@@ -403,13 +404,9 @@ export class SpatialReferenceResolver {
     ) {
       return "centerline";
     }
-    const geometry = this.geometryRegistry.create(descriptor);
-    try {
-      const topology = topologyOf(bufferDescriptorFromGeometry(geometry));
-      if (topology.boundaryLoops.length) return "boundary";
-    } finally {
-      geometry.dispose?.();
-    }
+    const topology = getTopology();
+    if (topology.boundaryLoops.length) return "boundary";
+    if (!topology.faceCount && topology.looseEdges.length) return "loose-edges";
     throw new Error(
       `A geometria ${descriptor.type} não possui contorno planar aberto.`
     );
@@ -421,17 +418,30 @@ export class SpatialReferenceResolver {
     let curveType = null;
     let geometryClosed = false;
     let topology = null;
+    let bufferGraph = null;
     try {
       const descriptor = this.geometryRegistry.describeLegacyObject(object);
       geometryType = descriptor.type;
       curveType = descriptor.curveType ?? null;
       geometryClosed = Boolean(descriptor.closed);
       topology = this.geometryRegistry.renderProfile(descriptor).topology;
+      if (descriptor.type === "buffer" && descriptor.indices.length === 0) {
+        bufferGraph = { path: false, profile: false };
+        if (descriptor.edges.length) {
+          try {
+            const chain = orderEdgeChain(descriptor.edges);
+            bufferGraph.path = true;
+            bufferGraph.profile = chain.closed;
+          } catch { /* Ramificações não são perfis/caminhos únicos. */ }
+        }
+      }
     } catch {}
     const sketch = optionalSemanticSketch(object);
     const hasSketchPath = sketch?.roles.includes("path");
     const hasSketchProfile = sketch?.roles.includes("profile");
-    const pathExtractions = sketch
+    const pathExtractions = bufferGraph && !sketch
+      ? (bufferGraph.path ? ["auto", "loose-edges"] : [])
+      : sketch
       ? hasSketchPath
         ? ["auto", "sketch", ...(geometryType === "tube" ? ["centerline"] : [])]
         : []
@@ -441,7 +451,9 @@ export class SpatialReferenceResolver {
           ? ["auto", "boundary", "loose-edges"]
           : [];
     const legacyClosedCenterline = geometryType === "tube" && geometryClosed;
-    const profileExtractions = sketch
+    const profileExtractions = bufferGraph && !sketch
+      ? (bufferGraph.profile ? ["auto", "loose-edges"] : [])
+      : sketch
       ? hasSketchProfile
         ? [
             "auto",

@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import {executeProgramRequest} from '../packages/script-runtime/src/index.js';
 const root=new URL('../apps/web/systems/',import.meta.url);
 const examples=JSON.parse(readFileSync(new URL('examples.json',root),'utf8'));
+const optional=JSON.parse(readFileSync(new URL('../examples/catalogs/systems-optional.json',import.meta.url),'utf8'));
+assert.deepEqual(Object.keys(examples),['wilson']);
 const html=readFileSync(new URL('index.html',root),'utf8');
 class Element{
   constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.value='';this.disabled=false;this.textContent='';this.attrs={};}
@@ -15,7 +17,7 @@ class Element{
 }
 const ids=new Map([...html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"/g)].map(([,tag,id])=>[id,new Element(tag)]));
 const $=id=>{assert.ok(ids.has(id),`missing DOM id ${id}`);return ids.get(id);};
-$('example').value='population';$('case').value='hypo';$('steps').value='1';
+$('example').value='wilson';$('case').value='hypo';$('steps').value='1';
 let downloads=[];globalThis.document={getElementById:$,createElement:t=>{const e=new Element(t);if(t==='a')e.click=()=>downloads.push(e.download);return e;},createElementNS:(_,t)=>new Element(t)};
 globalThis.fetch=async()=>({ok:true,json:async()=>structuredClone(examples)});
 let evaluate;if(process.argv.includes('--ses')){await import('../vendor/ses/ses.umd.min.js');globalThis.lockdown({errorTaming:'safe',consoleTaming:'safe',overrideTaming:'severe'});evaluate=(src,endowments)=>new globalThis.Compartment(globalThis.harden(endowments)).evaluate(src);}else{const {runInNewContext}=await import('node:vm');evaluate=(src,endowments)=>runInNewContext(src,{...endowments},{timeout:5000});}
@@ -24,7 +26,7 @@ globalThis.Worker=class{listeners=new Map();addEventListener(k,f){this.listeners
 await import('../apps/web/systems/lab.js');
 const click=async id=>{await $(id).onclick();};
 async function prepare(){await click('prepare');assert.equal($('start').disabled,false,$('status').textContent);await click('start');assert.equal($('run').disabled,false,$('status').textContent);}
-await prepare();await click('run');assert.match($('status').textContent,/tempo 50 step/);assert.ok($('chart').children.some(e=>e.tag==='polyline'));
+$('systems-catalog-file').files=[{size:100,text:async()=>JSON.stringify(optional)}];await $('systems-catalog-file').onchange();assert.equal($('example').value,'population');await prepare();await click('run');assert.match($('status').textContent,/tempo 50 step/);assert.ok($('chart').children.some(e=>e.tag==='polyline'));
 $('source').value='program system.define({});';$('source').oninput();assert.equal($('start').disabled,true);await click('prepare');assert.equal($('start').disabled,true);assert.equal($('status').dataset.error,'true');
 $('example').value='queue';$('example').onchange();await prepare();await click('run');assert.match($('status').textContent,/tempo 3 minute/);assert.ok($('state').children.some(e=>e.children[0].textContent.includes('personagem abstrato')));
 $('example').value='diabetes';$('example').onchange();await prepare();await click('run');assert.match($('status').textContent,/tempo 26 minute/);assert.equal($('series').value,'patient.g');await click('save-state');await click('save-plan');assert.deepEqual(downloads,['spatialseed-system-snapshot.json','spatialseed-system-plan.json']);

@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {createRealtimeAudio,bridgeGameAudio,instrumentNotes,percussionKeys} from '../apps/web/bootstrap/realtime-audio.mjs';
+import {recordedDefaultsJ32} from '../apps/web/bootstrap/recorded-defaults-i2.mjs';
+import {mountRealtimeInstrument} from '../apps/web/player/realtime-instrument.mjs';
+let tick=10;const clock={now:()=>tick+=.05,timeOrigin:1700000000000};
+const starts=[],stops=[];let decodes=0,creates=0,closed=0;
+const node=()=>({connect(){},disconnect(){}});
+const ctx={state:'suspended',sampleRate:24000,baseLatency:.006,outputLatency:.012,destination:{},createGain(){return {...node(),gain:{value:1}}},createBuffer(ch,n,r){const data=new Float32Array(n);return {duration:n/r,getChannelData(){return data}}},async decodeAudioData(data){assert(data.byteLength>100);decodes++;return {duration:1}},createBufferSource(){return {...node(),start(...args){starts.push(args)},stop(){stops.push(1)}}},async resume(){this.state='running'},async close(){closed++;this.state='closed'}};
+const audio=createRealtimeAudio({makeContext:()=>{creates++;return ctx},clock});
+assert.equal(await audio.prepare(),true);assert.equal(decodes,5);assert.equal(audio.status().preparedKeys,17);assert.equal(audio.play(60),false);await audio.unlock();assert.equal(ctx.state,'running');
+for(const key of [...instrumentNotes,...percussionKeys])assert(audio.play(key,{eventTime:5}));assert.equal(starts.length,11);assert.equal(audio.status().activeVoices,8);assert.equal(stops.length,3);assert(audio.status().eventAgeMeanMs>0);assert(audio.status().dispatchMaxMs<1);
+const legacyCalls=[];const legacy={configure(v){legacyCalls.push(['configure',v]);return {}},playEffect(...a){legacyCalls.push(['effect',...a]);return Promise.resolve(true)},playMusic(){return 'music'},stopMusic(){},stopEffects(){},stopAll(){},status(){return {legacy:true}}};
+const game=bridgeGameAudio(legacy,audio);game.configure({effects:{punch:{src:'assets/audio/r9a-swing.wav',volume:.55},hit:{src:'assets/audio/r9a-impact.wav',volume:.65},land:{src:'assets/audio/j27-land.wav'},custom:{src:'custom.wav'}}});
+const before=starts.length;assert(await game.playEffect('punch'));assert(await game.playEffect('hit'));assert(await game.playEffect('land'));assert.equal(starts.length,before+3);assert.equal(starts.at(-1)[1],.29);assert.equal(legacyCalls.length,1);
+await game.playEffect('custom');await game.playEffect('hit',{src:'authored.wav'});assert.equal(legacyCalls.length,3);assert.equal(legacyCalls.at(-1)[2].src,'authored.wav');
+assert.equal(game.playMusic(),'music');game.stopAll();assert.equal(audio.status().activeVoices,8);
+// Independent non-primary touches bypass stage controls entirely.
+const el=()=>({children:[],dataset:{},append(...v){this.children.push(...v)},setAttribute(){},remove(){this.removed=true}});
+const doc={createElement:el},parent=el(),panel=mountRealtimeInstrument({doc,parent,audio});const keys=parent.children[0].children[2].children;
+const e={pointerId:2,pointerType:'touch',isPrimary:false,timeStamp:5,preventDefault(){},stopPropagation(){}};const old=starts.length;keys[0].onpointerdown(e);keys[1].onpointerdown({...e,pointerId:1,isPrimary:true});assert.equal(starts.length,old+2);keys[0].onclick({detail:1,pointerType:'touch'});assert.equal(starts.length,old+2);panel.dispose();assert.equal(audio.status().activeVoices,0);
+audio.deactivate();assert.equal(audio.play(60),false);assert(await audio.prepare());assert.equal(creates,1);assert(audio.play(60));audio.dispose();assert.equal(closed,1);assert.equal(audio.play(60),false);assert.equal(await audio.prepare(),false);
+assert.equal(Object.keys(recordedDefaultsJ32).length,5);assert.equal(Object.values(recordedDefaultsJ32).reduce((n,r)=>n+Buffer.from(r.src.split(',')[1],'base64').length,0),74883);
+console.log('PASS I2: predecoded 5 recordings; 12 synthesized keys; synchronous dispatch; polyphony; original routing; overrides; secondary pointer; resident lifecycle');

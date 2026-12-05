@@ -185,3 +185,19 @@ confirmação do autor. Benchmarks antes/depois continuam obrigatórios.
 Preserve autoridade do DynamicSystem, GUI/CLI e contratos prévios. Entrada normalizada deve escrever somente slots explicitamente declarados. O modo direto reutiliza GameRuntime e controles nativos sem física humanoide; regras de movimento/colisão analítica pertencem à fonte do autor. SVG é observador de buffers geométricos e estados existentes, com orçamento e desligamento; não implemente um segundo motor geométrico ou relógio. Compare as mesmas cargas antes/depois e faça aceitação visual Android antes de publicar. Não alegue exportação autônoma, colisão física móvel, interpolação ou persistência de vínculos nesta fatia. Base P5A publicada `b33c6c128cf5efe6bd7f78248a77062b2aacde61`; confirme HEAD real. Veja `docs/authoring/INTERACTIVE_STAGES.md`.
 
 - Cada mudança distribuída no PWA precisa de identidade de build própria, alinhada a boot/platform e precache. Cache de execução imutável por build; metadados online não sobrescrevem o fallback offline. Não remover armazenamento do usuário para resolver atualização. Autoria deve convergir na mesma superfície, com adaptadores de formatos versionados e revisão de plano, não novos interpretadores nem novas janelas independentes.
+
+## Convergência matemática e geométrica
+
+- Antes de introduzir uma operação, inventariar funções, contratos, dependências e algoritmos equivalentes no projeto. Reutilizar ou generalizar a implementação existente; especializar apenas quando a diferença matemática justificar. Evitar estruturas paralelas responsáveis pelo mesmo conceito.
+- Compor abstrações de nível superior a partir de primitivas encapsuladas, testáveis e independentes de GUI/renderização; melhorias de algoritmo nas primitivas devem beneficiar todos os consumidores, sem duplicar implementações.
+- Desenho planar, edição de malhas e modelagem 3D devem compartilhar invariantes, operadores e transações quando matematicamente equivalentes. Separar geometria conceitual, apresentação e materialização explícita. Não transformar linhas em tubos implicitamente.
+- Verificar regressões, identidade/conectividade, desempenho antes/depois com cargas equivalentes e aceitação visual real quando pertinente. Não confundir testes de núcleo com validação de interface.
+
+
+## Continuidade operacional — 2026-12-03 · LAB-R1
+
+A cada operação relevante, registrar base (branch, HEAD, build), escopo, decisões, arquivos, testes realmente executados, limitações e próximo passo em `docs/project/DISTRIBUTED_WORLDS_HANDOFF.md` e na documentação viva pertinente. Preservar histórico e atualizar o handout gerado quando suas fontes mudarem. Três cópias: checkout local do usuário (autoridade operacional), snapshot/patch de trabalho da IA (parcial quando for diagnóstico), remoto GitHub (última publicação autorizada). Registrar divergências; não declarar sincronização, commit remoto ou teste humano sem evidência. Não fazer push, merge ou reset automaticamente. Entregáveis usam identificador de versão único, sem sufixo `(1)`.
+
+## Diretriz acústica — I5.1
+
+Princípio de Rogério Duarte: descrever, instanciar e transformar o som com a mesma generalidade da geometria, separando representação e realização. Priorizar repertório clássico de domínio público e edições MIDI com licença compatível comprovada (inclusive atribuições); preferências Bach, Mozart, Wagner e Vivaldi. Bancos instrumentais externos só com proveniência e licença auditáveis; manter opcional e independente quando apropriado. Não inferir licença pela idade da obra. Explicar o escopo da próxima entrega no handoff.

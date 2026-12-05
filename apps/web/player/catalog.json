@@ -1,0 +1,80 @@
+{
+  "version": "spatialseed.player-index/1",
+  "entries": [
+    {
+      "title": "Corredor Orbital · Neon",
+      "path": "./catalog/corredor-orbital-neon-r1.stage.json",
+      "description": "Voo contínuo acelerado, manobras rápidas, escudo e trilha procedural."
+    },
+    {
+      "title": "Corredor Orbital · Zaxxon (I4)",
+      "path": "./catalog/corredor-orbital-zaxxon-i4.stage.json",
+      "description": "Versão original recuperada; controle por inclinação opcional, laser, propulsor e trilha própria."
+    },
+    {
+      "title": "Grand Prix 360° · sonoro",
+      "path": "./catalog/grand-prix-360-a2.stage.json",
+      "description": "Corrida em circuito fechado, direção rápida, turbo e trilha procedural."
+    },
+    {
+      "title": "Grand Prix 360° R3",
+      "path": "./catalog/grand-prix-360-p5c-r3.stage.json",
+      "description": "Circuito R3 com direção rápida, impacto e trilha procedural própria."
+    },
+    {
+      "title": "Autódromo estocástico",
+      "path": "./catalog/autodromo-estocastico-p5b.stage.json",
+      "description": "Pista procedural reciclável, ritmo acelerado e música."
+    },
+    {
+      "title": "Autódromo sinuoso",
+      "path": "./catalog/autodromo-sinuoso-p5b.stage.json",
+      "description": "Pista curva de extensão finita, ritmo acelerado e música."
+    },
+    {
+      "title": "Matemática · Parábolas",
+      "path": "./catalog/EF9-01-matematica-parabolas.stage.json",
+      "description": "EF9 · EF9-01 · Experimento educacional"
+    },
+    {
+      "title": "Ciências · Câmara de Wilson — laboratório R2",
+      "path": "./catalog/EF9-02-ciencias-camara-wilson.stage.json",
+      "description": "Rastros de condensação, campo magnético, história, GIL e decisões comentadas."
+    },
+    {
+      "title": "Geografia · Ilhas de calor",
+      "path": "./catalog/EF9-03-geografia-ilhas-calor.stage.json",
+      "description": "EF9 · EF9-03 · Experimento educacional"
+    },
+    {
+      "title": "História · Logística ferroviária",
+      "path": "./catalog/EF9-04-historia-logistica-ferroviaria.stage.json",
+      "description": "EF9 · EF9-04 · Experimento educacional"
+    },
+    {
+      "title": "Educação física · Alavancas",
+      "path": "./catalog/EF9-08-ed-fisica-alavancas.stage.json",
+      "description": "EF9 · EF9-08 · Experimento educacional"
+    },
+    {
+      "title": "Gamebras · Estação — interação física",
+      "path": "./catalog/estacao-port-r1.stage.json",
+      "description": "Personagens GLB, escadas, escala, assentos, móveis móveis e patrulha opcional; perfil de sombras."
+    },
+    {
+      "title": "Cubo sonoro · exemplo LLM",
+      "path": "./catalog/cubo-sonoro-llm-r2.stage.json",
+      "description": "Exemplo mínimo de controle e áudio procedural."
+    },
+    {
+      "title": "Laboratório musical · R9b.1",
+      "path": "./catalog/laboratorio-musical-r9b1.stage.json",
+      "description": "Teclado multitouch com glissando, bateria, mixagem de três pistas, osciloscópio real e nível GIL."
+    },
+    {
+      "title": "Cordas desenháveis · Harpa geométrica",
+      "path": "./catalog/harpa-geometrica-i51.stage.json",
+      "description": "Desenhe e toque cordas: comprimento, inclinação, aceleração e MIDI."
+    }
+  ]
+}

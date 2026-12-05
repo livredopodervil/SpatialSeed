@@ -88,6 +88,7 @@ export class GameRuntime {
   #domain183 = null;
   #bodyScale190 = 1;
   #inputLockedJ21 = false;
+  #stageRolesR8b2=null;
   #dragJ32=null;
   #furnitureJ32=new Map();
   #demoLocalScaleJ21 = false;
@@ -454,23 +455,40 @@ export class GameRuntime {
     this.#inputLockedJ21=locked;this.#input=initialInput();this.#jumpQueued=false;
     return {locked:this.#inputLockedJ21};
   }
+  // A stage opts into the native behaviors by binding its own generated IDs.
+  // The legacy Gamebras path keeps its original identifiers and defaults.
+  configureStageRolesR8b2({floor,stairs=[],furniture=[],enemy=null}={}){
+    if(this.state!=="running"||!this.#physics||this.#stageRolesR8b2)throw Error("Papéis espaciais indisponíveis");
+    const solid=id=>typeof id==='string'&&id!==this.characterId&&this.#colliders.some(c=>c.ownerId===id);
+    if(!solid(floor)||!Array.isArray(stairs)||stairs.length>16||!stairs.every(solid)||!Array.isArray(furniture)||furniture.length>24)throw Error("Papéis espaciais inválidos");
+    const ids=new Set([floor,...stairs]);if(ids.size!==stairs.length+1)throw Error("Papéis duplicados");
+    const properties=Object.create(null);
+    for(const f of furniture){if(!solid(f.id)||ids.has(f.id)||!Object.hasOwn(furniturePropertiesJ33,f.profile))throw Error("Móvel inválido");ids.add(f.id);properties[f.id]=furniturePropertiesJ33[f.profile];}
+    if(enemy&&(!enemy.id||ids.has(enemy.id)||enemy.id===this.characterId||!Array.isArray(enemy.route)||enemy.route.length<2||enemy.route.length>16||!enemy.route.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))))throw Error("Patrulha inválida");
+    this.#stageRolesR8b2={floor,stairs:new Set(stairs),properties:Object.freeze(properties),enemy:enemy?structuredClone(enemy):null};
+  }
+  #demoFloorR8b2(){return this.#stageRolesR8b2?.floor??'floor-demo';}
+  #demoFurnitureR8b2(){return this.#stageRolesR8b2?.properties??furniturePropertiesJ33;}
   setupDemoEnemyJ27({id,bounds,autonomous=false,seats=[]}={}){
-    if(this.#enemyJ27||!this.#isDemoJ26()||this.state!=="running"||id!=="demo-enemy"||!bounds?.min||!bounds?.max||![...bounds.min,...bounds.max].every(Number.isFinite)||!bounds.min.every((v,i)=>v<bounds.max[i]))throw Error("Adversário inválido");
+    if(this.#enemyJ27||!this.#isDemoJ26()||this.state!=="running"||id!==(this.#stageRolesR8b2?this.#stageRolesR8b2.enemy?.id:"demo-enemy")||!bounds?.min||!bounds?.max||![...bounds.min,...bounds.max].every(Number.isFinite)||!bounds.min.every((v,i)=>v<bounds.max[i]))throw Error("Adversário inválido");
     const a=this.characterAnimation;
     if(!a?.status?.(id)?.loaded||!["Idle_No_Loop","Hit_Knockback","LayToIdle"].every(name=>a.clips(id).some(c=>c.name===name))||typeof a.backend?.combatBodyJ27!=="function"||typeof a.backend?.combatHandsJ27!=="function")throw Error("Rig do adversário incompleto");
+    const previousColliders=this.#colliders;let captured=null;
+    try{
     a.activate(id);a.play(id,{clip:"Idle_No_Loop",loop:true,fadeSeconds:0});
     const pivot=bounds.min.map((v,i)=>(v+bounds.max[i])/2);
     const e={id,bounds:structuredClone(bounds),hp:3,phase:"ready",remaining:0,hits:0,behavior:"idle",actionTime:2,routeIndex:0,autonomous:Boolean(autonomous),seats:structuredClone(seats),seat:null};
     if(autonomous){
-      e.targets=this.surface.captureAnimationTargets([id],{overlayId:"demo-enemy-j28"});
+      e.targets=captured=this.surface.captureAnimationTargets([id],{overlayId:"demo-enemy-j28"});
       if(!e.targets.units.length)throw Error("Projeção do Dummy ausente");
       e.pivot=[...e.targets.units[0].pivot];e.physics=createCharacterPhysicsState({pivot:e.pivot,bounds,config:this.config});
       // The authored proxy faces pi at spawn; keep rotation relative to the first pose.
       e.physics.yaw=e.physics.facingYaw=e.physics.baseYaw=Math.PI;
       e.config=normalizeCharacterGameConfig({...this.config,walkSpeed:1.1,demoStepAssistJ26:true});
-      e.route=[[2,1.8],[2,3.7],[5.3,3.7],[2,3.7],[2,-1],[5.8,-1],[2,-1]];
+      e.route=this.#stageRolesR8b2?structuredClone(this.#stageRolesR8b2.enemy.route):[[2,1.8],[2,3.7],[5.3,3.7],[2,3.7],[2,-1],[5.8,-1],[2,-1]];
     }
     this.#enemyJ27=e;this.#syncEnemyCollisionJ29();return this.status().demoEnemyJ27;
+    }catch(error){if(captured)this.surface.restoreAnimationTargets(captured,{overlayId:captured.overlayId});a.deactivate?.(id);this.#enemyJ27=null;this.#enemyBaseJ29=null;this.#enemySolidsJ29=Object.freeze([]);this.#enemyMergedJ29=null;this.#colliders=previousColliders;throw error;}
   }
   #enemyClipJ28(e,name,loop=true){
     const a=this.characterAnimation;if(!a.clips(e.id).some(c=>c.name===name))return false;
@@ -548,7 +566,7 @@ export class GameRuntime {
     const target=e.route[e.routeIndex],dx=target[0]-p.position[0],dz=target[1]-p.position[2],distance=Math.hypot(dx,dz);
     if(distance<.20){
       const reached=e.routeIndex;e.routeIndex=(e.routeIndex+1)%e.route.length;p.velocity=[0,0,0];e.behavior="idle";e.actionTime=1.5;
-      const originalSeat=e.seats.find(x=>x.id==="demo-bench"),seat=originalSeat&&furnitureAnchorJ33(originalSeat,this.#furnitureJ32.get(originalSeat.id));
+      const originalSeat=e.seats.find(x=>x.id===(this.#stageRolesR8b2?.enemy?.seat??"demo-bench")),seat=originalSeat&&furnitureAnchorJ33(originalSeat,this.#furnitureJ32.get(originalSeat.id));
       if(reached===2&&seat&&Math.hypot(p.position[0]-seat.position[0],p.position[2]-seat.position[2])<1.8&&this.#dragJ32?.id!==seat.id&&this.#seatJ22?.id!==seat.id&&a.clips(e.id).some(c=>c.name==="Sit")){
         const trial=seatPoseJ22(p,seat,characterWorldBounds),solid=world.filter(c=>String(c.ownerId??c.id)!==seat.id&&String(c.id)!==seat.id);
         if(!queryCharacterBodyOverlaps(characterBodyWorldObb(trial),solid,0).length){e.seat={id:seat.id,standing:structuredClone(p)};Object.assign(p,trial);e.behavior="seated";e.actionTime=5;this.#enemyClipJ28(e,"Sit",false);this.#drawEnemyJ28(e);return;}
@@ -584,30 +602,30 @@ export class GameRuntime {
   #toggleDragJ32(anchors){
     if(this.#dragJ32){this.#dragJ32=null;return {dragging:null};}
     const p=this.#physics;if(!this.#isDemoJ26()||!p.grounded||this.#seatJ22||this.#crouchJ22||this.#bodyScale190!==1||this.#demoScaleJ23?.phase==='escala'||this.#pickupJ24||this.#attackJ22>0)throw Error('Arrastar: fique em pé, no chão, em tamanho 1× e com as mãos livres');
-    const near=anchors.filter(x=>movableJ32(x.id)&&furniturePushRatioJ32(x.id,1)>0&&this.#enemyJ27?.seat?.id!==x.id).map(x=>{const f=this.#furnitureJ32.get(x.id),position=furnitureAnchorJ33(x,f).position;return {...x,position,d:Math.hypot(p.position[0]-position[0],p.position[2]-position[2])};}).filter(x=>x.d<=1.15+Math.max(x.size[0],x.size[2])/2).sort((a,b)=>a.d-b.d)[0];
+    const near=anchors.filter(x=>movableJ32(x.id,this.#demoFurnitureR8b2())&&furniturePushRatioJ32(x.id,1,this.#demoFurnitureR8b2())>0&&this.#enemyJ27?.seat?.id!==x.id).map(x=>{const f=this.#furnitureJ32.get(x.id),position=furnitureAnchorJ33(x,f).position;return {...x,position,d:Math.hypot(p.position[0]-position[0],p.position[2]-position[2])};}).filter(x=>x.d<=1.15+Math.max(x.size[0],x.size[2])/2).sort((a,b)=>a.d-b.d)[0];
     if(!near)throw Error('Aproxime-se de uma cadeira ou banco livre');
-    const handHeight=characterWorldBounds(p).min[1]+.8;const target=[near.position[0],Math.min(handHeight,near.position[1]+near.size[1]/2),near.position[2]];if(castCollisionSegment([p.position[0],handHeight,p.position[2]],target,normalizeCollisionWorld(this.#colliders.filter(c=>c.ownerId!==near.id&&c.ownerId!=='floor-demo'))))throw Error('Móvel inacessível');const records=this.#colliders.filter(c=>c.ownerId===near.id);if(!records.length||records.some(c=>c.collider.type!=='local-box'))throw Error('Colisor composto indisponível');
-    const floor=this.#colliders.find(c=>c.ownerId==='floor-demo');if(!floor||Math.abs(characterWorldBounds(p).min[1]-floor.broadBounds.max[1])>.08)throw Error('Arraste apenas sobre o piso');
+    const handHeight=characterWorldBounds(p).min[1]+.8;const target=[near.position[0],Math.min(handHeight,near.position[1]+near.size[1]/2),near.position[2]];if(castCollisionSegment([p.position[0],handHeight,p.position[2]],target,normalizeCollisionWorld(this.#colliders.filter(c=>c.ownerId!==near.id&&c.ownerId!==this.#demoFloorR8b2()))))throw Error('Móvel inacessível');const records=this.#colliders.filter(c=>c.ownerId===near.id);if(!records.length||records.some(c=>c.collider.type!=='local-box'))throw Error('Colisor composto indisponível');
+    const floor=this.#colliders.find(c=>c.ownerId===this.#demoFloorR8b2());if(!floor||Math.abs(characterWorldBounds(p).min[1]-floor.broadBounds.max[1])>.08)throw Error('Arraste apenas sobre o piso');
     let f=this.#furnitureJ32.get(near.id);if(!f){const targets=this.surface.captureAnimationTargets([near.id],{overlayId:'demo-furniture-j32:'+near.id});if(!targets.units.length){this.surface.restoreAnimationTargets(targets,{overlayId:targets.overlayId});throw Error('Móvel sem projeção');}f={id:near.id,targets,offset:[0,0,0],yaw:0,center:furnitureBoundsJ33(records).center};this.#furnitureJ32.set(near.id,f);}this.#dragJ32=f;return {dragging:f.id};
   }
   #pushFurnitureJ32(worldX,worldZ,cfg,dt){
     const p=this.#physics;if(!this.#isDemoJ26()||this.#dragJ32||!p.grounded||this.#seatJ22||this.#jumpQueued||this.#inputLockedJ21)return;
     const input=[worldX,0,worldZ],length=Math.hypot(worldX,worldZ);if(length<1e-5)return;
-    const floor=this.#colliders.find(c=>c.ownerId==='floor-demo');if(!floor||Math.abs(characterWorldBounds(p).min[1]-floor.broadBounds.max[1])>Math.max(.002,.06*this.#bodyScale190))return;
+    const floor=this.#colliders.find(c=>c.ownerId===this.#demoFloorR8b2());if(!floor||Math.abs(characterWorldBounds(p).min[1]-floor.broadBounds.max[1])>Math.max(.002,.06*this.#bodyScale190))return;
     // Only a horizontal contact opposing the actual movement can push.
     // Never move a chair occupied by the autonomous agent.
     const attempted=new Set();for(const c of p.contacts){const axis=c.axis;if(c.kind!=='blocked'||axis===1||input[axis]*c.normal[axis]>=-1e-5)continue;
       const hit=this.#colliders.find(x=>x.id===c.colliderId),id=hit?.ownerId;
-      if(!movableJ32(id)||this.#enemyJ27?.seat?.id===id||attempted.has(id))continue;
-      attempted.add(id);const ratio=furniturePushRatioJ32(id,this.#bodyScale190);if(ratio<=0)continue;
+      if(!movableJ32(id,this.#demoFurnitureR8b2())||this.#enemyJ27?.seat?.id===id||attempted.has(id))continue;
+      attempted.add(id);const ratio=furniturePushRatioJ32(id,this.#bodyScale190,this.#demoFurnitureR8b2());if(ratio<=0)continue;
       const records=this.#colliders.filter(x=>x.ownerId===id);if(!records.length||records.some(x=>x.collider.type!=='local-box'))continue;
       const speed=cfg.walkSpeed*(this.#input.sprint?cfg.sprintMultiplier:1),delta=[0,0,0];
-      delta[axis]=Math.sign(input[axis])*Math.min(.06*furniturePropertiesJ33[id].mobility,speed*dt*ratio*Math.abs(input[axis])/Math.max(1,length));
+      delta[axis]=Math.sign(input[axis])*Math.min(.06*this.#demoFurnitureR8b2()[id].mobility,speed*dt*ratio*Math.abs(input[axis])/Math.max(1,length));
       if(Math.abs(delta[axis])<1e-6)continue;
       const existing=this.#furnitureJ32.get(id),center=existing?existing.center.map((v,i)=>v+existing.offset[i]):furnitureBoundsJ33(records).center;
-      const torque=furnitureTorqueJ33(records,center,c.point??p.position,delta,id),other=this.#worldWithoutFurnitureJ32(id),body=characterBodyWorldObb(p);
+      const torque=furnitureTorqueJ33(records,center,c.point??p.position,delta,id,this.#demoFurnitureR8b2()),other=this.#worldWithoutFurnitureJ32(id),body=characterBodyWorldObb(p);
       // If rotating into an obstacle, try translation alone; no teleport or penetration.
-      let yaw=torque;if(!furnitureMoveAllowedJ32(records,delta,other,body,yaw,center)){yaw=0;if(!torque||!furnitureMoveAllowedJ32(records,delta,other,body))continue;}
+      let yaw=torque;if(!furnitureMoveAllowedJ32(records,delta,other,body,yaw,center,this.#demoFloorR8b2())){yaw=0;if(!torque||!furnitureMoveAllowedJ32(records,delta,other,body,0,[0,0,0],this.#demoFloorR8b2()))continue;}
       let f=this.#furnitureJ32.get(id);if(!f){const targets=this.surface.captureAnimationTargets([id],{overlayId:'demo-furniture-j32:'+id});if(!targets.units.length){this.surface.restoreAnimationTargets(targets,{overlayId:targets.overlayId});return;}f={id,targets,offset:[0,0,0],yaw:0,center:[...center]};this.#furnitureJ32.set(id,f);}
       this.#moveFurnitureJ33(f,delta,yaw);
       // Keep the input velocity alive rather than accelerating from zero on every contact.
@@ -640,7 +658,7 @@ export class GameRuntime {
     if(!p.grounded||Math.abs(p.position[1]-before.position[1])>.06){Object.assign(p,before);p.velocity=[0,0,0];return;}
     if(Math.hypot(...delta)<1e-8)return;
     const records=this.#colliders.filter(c=>c.ownerId===f.id),other=this.#worldWithoutFurnitureJ32(f.id);
-    if(!records.length||!furnitureMoveAllowedJ32(records,delta,other,characterBodyWorldObb(p))){Object.assign(p,before);p.velocity=[0,0,0];return;}
+    if(!records.length||!furnitureMoveAllowedJ32(records,delta,other,characterBodyWorldObb(p),0,[0,0,0],this.#demoFloorR8b2())){Object.assign(p,before);p.velocity=[0,0,0];return;}
     this.#moveFurnitureJ33(f,delta,0);
   }
   demoActionJ22({op,anchors=[]}={}) {
@@ -775,6 +793,7 @@ export class GameRuntime {
     if(this.#inputLockedJ21||this.state!=="running"||!p||this.#domain183||this.#scaleExtra161.length||this.#freeCamera168||this.#safety191)throw Error("Escala local indisponível");
     if(this.#demoScaleJ23?.phase==="escala")throw Error("Mudança de tamanho em curso");
     if(this.#seatJ22)throw Error("Levante-se primeiro: assento ancorado ao móvel");
+    if(this.#stageRolesR8b2&&this.#dragJ32)throw Error("Solte o móvel primeiro");
     if(!["in","out"].includes(direction))throw Error("Direção inválida");
     const from=this.#bodyScale190,{level:targetLevel,factor:target}=nominalTargetJ27(from,direction),duration=scaleDuration175(acceleration)/2;
     if(target===from)throw Error("Limite: 1/1024× a 256×");
@@ -1220,7 +1239,7 @@ export class GameRuntime {
     const previous191=guarded191?copyPhysics191(this.#physics):null;
     const guided=!!this.scaleJump157&&!this.scaleJump157.local174&&!["cancelado","transferido"].includes(this.scaleJump157.phase);
     const cfg191={...exteriorConfig190(this.config,this.#bodyScale190,{guided,gameplay:this.#scaleExtra161.length>0||this.#demoLocalScaleJ21})};
-    if(this.#isDemoJ26()){cfg191.demoStepAssistJ26=true;cfg191.demoCompoundJ32=true;cfg191.demoHeavyPushJ33=true;}
+    if(this.#isDemoJ26()){cfg191.demoStepAssistJ26=true;cfg191.demoCompoundJ32=true;cfg191.demoHeavyPushJ33=true;cfg191.demoFloorJ32=this.#demoFloorR8b2();cfg191.demoFurnitureJ32=this.#demoFurnitureR8b2();}
     if(this.#dragJ32&&(this.#jumpQueued||this.#demoScaleJ23?.phase==="escala"))this.#dragJ32=null;
     const dragBefore=this.#dragJ32?structuredClone(this.#physics):null;
     const physicsWorld=this.#dragJ32?this.#worldWithoutFurnitureJ32(this.#dragJ32.id):this.#colliders;
@@ -1453,14 +1472,14 @@ export class GameRuntime {
     }
   }
 
-  #isDemoJ26(){return !this.#domain183&&!this.#scaleExtra161.length&&this.#colliders.some(c=>c.ownerId==="floor-demo");}
+  #isDemoJ26(){return !this.#domain183&&!this.#scaleExtra161.length&&this.#colliders.some(c=>c.ownerId===this.#demoFloorR8b2());}
   #applyStairFeetJ26(){
     if(!this.#isDemoJ26())return;
     const backend=this.characterAnimation?.backend,p=this.#physics;
     if(!backend?.applyStairFeetJ26)return;
     if(!p.grounded||this.#seatJ22||this.#crouchJ22||this.#attackJ22>0){backend.applyStairFeetJ26(this.characterId,null);return;}
     const scale=this.#bodyScale190,bounds=characterWorldBounds(p),baseY=bounds.min[1],step=this.config.stepHeight*scale,skin=this.config.collisionSkin*scale;
-    const isStair=id=>["demo-step1","demo-step2","demo-platform"].includes(id);
+    const isStair=id=>this.#stageRolesR8b2?this.#stageRolesR8b2.stairs.has(id):["demo-step1","demo-step2","demo-platform"].includes(id);
     // Avoid skinning corrections and raycasts while the avatar is far from the stair course.
     const reach=.5*scale;
     const near=this.#colliders.some(c=>isStair(c.ownerId)&&[0,1,2].every(i=>c.broadBounds.max[i]>=bounds.min[i]-reach&&c.broadBounds.min[i]<=bounds.max[i]+reach));
@@ -1666,6 +1685,7 @@ export class GameRuntime {
   }
 
   #resetSession() {
+    this.#stageRolesR8b2=null;
     this.#directPosition=null;this.#directEdges={jump:false,sprint:false};
     this.#dragJ32=null;this.#furnitureJ32.clear();
     this.#enemyJ27=null;this.#punchJ27=null;this.#enemyBaseJ29=null;this.#enemySolidsJ29=Object.freeze([]);this.#enemyMergedJ29=null;

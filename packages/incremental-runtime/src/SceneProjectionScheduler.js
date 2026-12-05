@@ -6,6 +6,7 @@ export class SceneProjectionScheduler {
   #applyIncremental;
   #applyFull;
   #interactionActive;
+  #defer;
   #queue = [];
   #handle = null;
   #disposed = false;
@@ -28,13 +29,15 @@ export class SceneProjectionScheduler {
     lastAppliedRevision: 0
   };
 
-  constructor({ applyIncremental, applyFull, interactionActive = () => false }) {
+  constructor({ applyIncremental, applyFull, interactionActive = () => false, defer = null }) {
     if (typeof applyIncremental !== "function" || typeof applyFull !== "function") {
       throw new TypeError("SceneProjectionScheduler exige aplicadores.");
     }
     this.#applyIncremental = applyIncremental;
     this.#applyFull = applyFull;
     this.#interactionActive = interactionActive;
+    if (defer !== null && typeof defer !== "function") throw new TypeError("Adaptação do scheduler inválida.");
+    this.#defer = defer;
   }
 
   enqueue(state, classification) {
@@ -169,15 +172,22 @@ export class SceneProjectionScheduler {
       if (this.#queue.length) this.#schedule();
     };
 
+    const dispatch = () => {
+      if (this.#disposed) return;
+      if (!this.#defer) { run(); return; }
+      // Keep the original frame pacing and explicit flush barriers.
+      try { this.#handle = {kind: "deferred", cancel: this.#defer(run)}; }
+      catch { run(); } // Do not lose a committed projection on queue saturation.
+    };
     if (typeof globalThis.requestAnimationFrame === "function") {
       this.#handle = {
         kind: "frame",
-        id: globalThis.requestAnimationFrame(run)
+        id: globalThis.requestAnimationFrame(dispatch)
       };
     } else {
       this.#handle = {
         kind: "timeout",
-        id: globalThis.setTimeout(run, 16)
+        id: globalThis.setTimeout(dispatch, 16)
       };
     }
   }
@@ -197,7 +207,9 @@ export class SceneProjectionScheduler {
 
   #cancel() {
     if (!this.#handle) return;
-    if (this.#handle.kind === "frame" &&
+    if (this.#handle.kind === "deferred") {
+      this.#handle.cancel();
+    } else if (this.#handle.kind === "frame" &&
         typeof globalThis.cancelAnimationFrame === "function") {
       globalThis.cancelAnimationFrame(this.#handle.id);
     } else {

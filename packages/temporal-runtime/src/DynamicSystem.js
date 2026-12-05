@@ -13,6 +13,23 @@ const scalar = x => x === null || ['string','boolean'].includes(typeof x) || typ
 const record = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const sameType = (a,b) => a === null ? b === null : b !== null && typeof a === typeof b;
 const ops = {add:2,sub:2,mul:2,div:2,min:2,max:2,round:1,eq:2,ne:2,lt:2,lte:2,gt:2,gte:2,not:1,and:-1,or:-1,if:3,concat:-1};
+// Pure numeric extensions. The host owns evaluation, never author callbacks.
+const mathOps = Object.freeze({
+  sin: [1, Math.sin], cos: [1, Math.cos], atan2: [2, Math.atan2],
+  sqrt: [1, Math.sqrt], hypot: [2, Math.hypot], abs: [1, Math.abs],
+  floor: [1, Math.floor], ceil: [1, Math.ceil],
+  clamp: [3, (x,lo,hi)=>{require(lo<=hi,'clamp: limites invertidos');return Math.min(hi,Math.max(lo,x));}],
+  mod: [2, (x,m)=>{require(m>0,'mod: período deve ser positivo');const r=x%m;const v=r<0?r+m:r;return v===0||v===m?0:v;}],
+  lerp: [3, (a,b,t)=>a*(1-t)+b*t],
+  // Stateless integer hash; exact unsigned 32-bit seed/index, no ambient RNG.
+  hash1d: [2, (seed,index)=>{
+    require([seed,index].every(n=>Number.isInteger(n)&&n>=0&&n<=0xffffffff),'hash1d: seed/index uint32');
+    let x=(Math.imul(seed,0x9e3779b1)+index)>>>0;
+    x=Math.imul(x^(x>>>16),0x21f0aaad);x=Math.imul(x^(x>>>15),0x735a2d97);
+    return ((x^(x>>>15))>>>0)/4294967296;
+  }]
+});
+const associative = new Set(['add','mul','min','max']);
 // A bounded portable expression contract, compatible with the elementary Gamebras clinical AST.
 // No eval, source strings, callbacks, external commands, or ambient capabilities.
 function compile(x, resolve, depth=0, counter={n:0}) {
@@ -21,7 +38,9 @@ function compile(x, resolve, depth=0, counter={n:0}) {
   require(Array.isArray(x) && typeof x[0]==='string','Expressão inválida');
   const [op,...args]=x;
   if(op==='get') {require(args.length===1 && typeof args[0]==='string','get exige referência');const id=resolve(args[0]);return {deps:[id],read:get=>get(id)};}
-  require(Object.hasOwn(ops,op) && (ops[op]===-1 ? args.length>=1 && args.length<=32 : args.length===ops[op]),`Operador/aridade inválida: ${op}`);
+  const numeric=Object.hasOwn(mathOps,op)?mathOps[op]:null;
+  const arity=associative.has(op)?args.length>=2&&args.length<=32:numeric?args.length===numeric[0]:Object.hasOwn(ops,op)&&(ops[op]===-1?args.length>=1&&args.length<=32:args.length===ops[op]);
+  require(arity,`Operador/aridade inválida: ${op}`);
   const children=args.map(a=>compile(a,resolve,depth+1,counter));
   const deps=[...new Set(children.flatMap(c=>c.deps))];
   const read=get=>{
@@ -31,6 +50,16 @@ function compile(x, resolve, depth=0, counter={n:0}) {
     if(op==='if')return a(0)?a(1):a(2);
     if(op==='not')return !a(0);
     if(op==='concat')return children.map(c=>c.read(get)).join('');
+    if(numeric || (associative.has(op)&&children.length>2)){
+      const values=children.map(c=>c.read(get));
+      require(values.every(v=>typeof v==='number'&&Number.isFinite(v)),'Operação exige números finitos');
+      let out;
+      if(numeric)out=numeric[1](...values);
+      else if(op==='add')out=values.reduce((a,b)=>a+b);
+      else if(op==='mul')out=values.reduce((a,b)=>a*b);
+      else out=op==='min'?Math.min(...values):Math.max(...values);
+      require(typeof out==='number'&&Number.isFinite(out),'Resultado não finito');return out;
+    }
     const v=a(0),w=children.length>1?a(1):undefined;
     if(op==='eq')return v===w;if(op==='ne')return v!==w;
     if(['lt','lte','gt','gte'].includes(op) && (typeof v!=='number'||typeof w!=='number'))return false;

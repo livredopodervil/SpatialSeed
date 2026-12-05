@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readStageCamera,sameStageCamera} from '../apps/web/systems/stage-camera.js';
+import {validateStagePresentation} from '../apps/web/systems/stage-contract.js';
+const h={id:'p',kind:'object'},geometry={commands:[{command:'object.create.geometry',args:{handle:h,collisionMode:'none'}}]};
+const system={get:r=>({'car.yaw':90,'car.invalid':false,'car.large':10001}[r]),snapshot:()=>({model:{}})};
+const raw={version:'spatialseed.stage-presentation/1',direct:true,player:h,bindings:[{target:h,translate:[0,0,0]}],camera:{eye:[0,4,8],look:[0,1,-3],follow:[true,false,true]}};
+const fixed=validateStagePresentation(raw,geometry,system).camera;
+const c=validateStagePresentation({...raw,camera:{...raw.camera,yawRef:'car.yaw'}},geometry,system).camera;
+for(const yawRef of ['car.invalid','car.large','$playing','car.unknown',90,null])assert.throws(()=>validateStagePresentation({...raw,camera:{...raw.camera,yawRef}},geometry,system));
+const p=[10,20,30],o=[1,2,3],near=(a,b)=>a.forEach((v,i)=>assert.ok(Math.abs(v-b[i])<1e-10,`${v} != ${b[i]}`));
+const a=readStageCamera(fixed,p,o,()=>{throw Error('no ref expected');});assert.deepEqual(a,{eye:[10,6,38],look:[10,3,27],fov:45});
+const b=readStageCamera(c,p,o,()=>90);near(b.eye,[18,6,30]);near(b.look,[7,3,30]);assert.equal(sameStageCamera(a,b),false);assert.equal(sameStageCamera(b,readStageCamera(c,p,o,()=>450)),true);
+for(const [yaw,eye] of [[0,[10,6,38]],[180,[10,6,22]],[270,[2,6,30]],[360,[10,6,38]],[-90,[2,6,30]]])near(readStageCamera(c,p,o,()=>yaw).eye,eye);
+for(const val of [NaN,Infinity,10001,'90',null])assert.throws(()=>readStageCamera(c,p,o,()=>val));
+assert.equal(sameStageCamera(null,b),false);assert.equal(sameStageCamera(b,{...b,fov:50}),false);
+console.log('PASS P5C-2 camera: legacy, quarter turns, wrap, masked follow, invalid refs and yaw, rotation-only invalidation');

@@ -1,6 +1,6 @@
 import {
   shouldStartDefaultDemoAfterRecovery
-} from "../../packages/platform-web/src/index.js?build=20261202-p5b-o4-r1";
+} from "../../packages/platform-web/src/index.js?build=20261203-p1c2-storage-r1";
 
 const $ = id => document.getElementById(id);
 
@@ -114,11 +114,16 @@ export async function startApplication(
     const {bindStageInterface}=await import("./systems/stage-ui.js");
     application.runtime.onDispose(bindStageInterface(application));
   }
+  if (document.documentElement.classList.contains("ss-player-frame")) {
+    const { bindPlayerFrame } = await import("./player/frame.mjs");
+    application.runtime.onDispose(bindPlayerFrame(application));
+  }
   return application;
 }
 
 function bootStage(stage, percent) {
   const detail = {stage, percent, ms: Math.round(performance.now()), url: location.href, controller: navigator.serviceWorker?.controller?.scriptURL ?? null};
   window.__SS_BOOT_PROGRESS__ = detail;
+  window.__SS_BOOT_AUDIT__?.mark(detail);
   if (parent !== window) parent.postMessage({type:"spatialseed.boot", ...detail}, location.origin);
 }
