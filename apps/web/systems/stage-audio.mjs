@@ -2,7 +2,8 @@
 import {renderComposition,encodeWav} from '../../../packages/acoustic-runtime/src/SignalComposition.mjs';
 import {GameAudioRuntime} from '../../../packages/game-runtime/src/GameAudioRuntime.js';
 import {createStageMusic} from './stage-music.mjs';
-export function createStageAudio(spec,{makeUrl=bytes=>URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})),revokeUrl=url=>URL.revokeObjectURL(url),makeRuntime=()=>new GameAudioRuntime(),now=()=>performance.now(),makeMusic=createStageMusic}={}){
+export function createStageAudio(spec,{makeUrl=bytes=>URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})),revokeUrl=url=>URL.revokeObjectURL(url),makeRuntime=()=>new GameAudioRuntime(),now=()=>performance.now(),makeMusic=createStageMusic,makeGeometric=null}={}){
+  if(spec.geometric&&makeGeometric)return makeGeometric(spec);
   const urls=new Map(),ownedUrls=new Set(),voices=new Map(),previous=new Map();let disposed=false,error=null,generation=0,started=0;
   const t0=now();let frames=0,work=0,music=null;
   function pause(){music?.pause();generation++;previous.clear();for(const pool of voices.values())for(const v of pool.items)v.stopAll();}

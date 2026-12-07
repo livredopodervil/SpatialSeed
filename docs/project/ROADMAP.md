@@ -303,6 +303,9 @@ Correção de área útil, câmera 2D, zoom/pan, grade numerada, lock e alinhame
 ### I5.3 — Banco instrumental e modulação
 Seleção de TimGM6mb local, síntese procedural e SF2 importado; mapeamento independente de sensores, calibração e profundidades configuráveis. Validação Android e revisão da redistribuição do banco pendentes. Próxima: R10 auditoria computacional integrada, depois RC.
 
+### I5.4 — Composição geométrica após publicação I5.3
+I5.3 publicada na main 04df9b66 (relatório do usuário); backup 7b27b41b. I5.4a/b inicial: seleção por toque/retângulo e grupos via Selection, instrumento por corda, captura de eventos live, pistas e monitor em loop, MIDI SMF1 e JSON de eventos. Candidato local, não publicado. Próximas: edição de notas/automação/arrasto/undo, persistência integral, exportação WAV/MP3 e adaptadores MPE/MIDI 2.0 (UMP), mantendo representação nativa independente. R10 auditoria computacional posterior, incluir latência e monitor. Ver PLAYER_I54_GEOMETRIC_COMPOSER.md.
+
 ## I5.3 — publicação experimental antes da R10
 
 Decisão do autor: promover I5.3 à main, preservando a main anterior em branch de backup. R10 (auditoria computacional integrada) será posterior à publicação. Harpa Geométrica: concepção de Rogério Duarte; desenho planar, zoom, grade numerada, alinhamento, MIDI, SoundFont e modulação independente por inclinação/aceleração. Pendências: homologação ampla Android, desempenho, mixer legado, Sinuoso e licenças de recursos. Não declarar versão estável ou auditoria R10 concluída.

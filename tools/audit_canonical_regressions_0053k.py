@@ -48,8 +48,10 @@ checks = {
         'this.#emitTransformPreview("commit", session)',
         "new MeshEditVisibility",
     ),
-    "packages/renderer-three/src/LocalBoundsScale.js": (
+    "packages/math-affine/src/BoundsScale.js": (
         "if (Math.abs(factor) >= floor) return factor",
+    ),
+    "packages/renderer-three/src/LocalBoundsScale.js": (
         'throw new RangeError("A escala não pode ser singular.")',
     ),
     "tools/test_canonical_regressions_0053k.mjs": (

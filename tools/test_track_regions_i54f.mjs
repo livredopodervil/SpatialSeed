@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {makeClip,expandArrangement} from '../packages/acoustic-runtime/src/PerformanceArrangement.mjs';
+import {editTrackRegion,regionPlans} from '../packages/acoustic-runtime/src/TrackRegions.mjs';
+import {stringContact} from '../packages/acoustic-runtime/src/StringContact.mjs';
+const a={x:100,y:0},b={x:100,y:200},point=x=>({x,y:100});let state,prev=point(80),hits=[];
+for(const x of [93,96,99,100,101,100,99,104,103,101,100,97,98,103,120,103]){const r=stringContact(prev,point(x),a,b,12,state);if(r.hit)hits.push(x);state=r.state;prev=point(x);}assert.deepEqual(hits,[93,104,97,103,103]);assert.equal(stringContact({x:10,y:90},{x:10,y:90},{x:0,y:0},{x:100,y:100},5).hit,false);
+const note=(id,start,duration,note=60)=>({id,stringId:'s',start,duration,note,velocity:100,instrument:{source:'procedural',program:24},modulation:[{time:0,cents:0,expression:.65},{time:duration/2,cents:25,expression:.8}]});
+const take={version:'spatialseed.performance-take/1',duration:4,notes:[note('n1',.5,1),note('n2',2,1)]};
+const project={version:'spatialseed.performance-project/1',tracks:[{id:'a',gain:1,pan:64,region:{from:1,to:2.5,mode:'loop'},clips:[makeClip(take,{id:'c',repeats:2})]},{id:'b',gain:1,pan:64,region:{from:0,to:2,mode:'loop'},clips:[makeClip(take,{id:'d'})]}]};
+const plans=regionPlans(project);assert.deepEqual(plans.map(p=>p.period),[1.5,2]);assert.equal(plans[0].events[0].m.cents,25);assert.equal(plans[0].events.at(-1).time,1.5);assert.ok(plans.every(p=>p.loop));
+const range=project.tracks[0].region;let p=editTrackRegion(project,'a',range,{operation:'trimBefore'});assert.equal(p.tracks[0].clips[0].take.duration,7);assert.equal(p.tracks[0].clips[0].take.notes[0].start,0);assert.equal(p.tracks[0].clips[0].take.notes[0].duration,.5);assert.deepEqual(p.tracks[1],project.tracks[1]);
+p=editTrackRegion(project,'a',range,{operation:'trimAfter'});assert.equal(p.tracks[0].clips[0].take.duration,2.5);assert.equal(p.tracks[0].clips[0].take.notes.at(-1).duration,.5);
+p=editTrackRegion(project,'a',range,{operation:'move',shift:1});assert.equal(p.tracks[0].region.from,2);assert.ok(p.tracks[0].clips[0].take.notes.some(n=>n.start===2&&n.duration===.5));
+p=editTrackRegion(project,'a',range,{operation:'transpose',transpose:2});assert.ok(p.tracks[0].clips[0].take.notes.some(n=>n.start===1&&n.note===62));assert.ok(p.tracks[0].clips[0].take.notes.some(n=>n.start===.5&&n.note===60));
+p=editTrackRegion(project,'a',range,{operation:'delete'});assert.ok(expandArrangement(p).notes.filter(n=>n.trackId==='a').every(n=>n.start+n.duration<=1||n.start>=2.5));assert.equal(project.tracks[0].clips[0].repeats,2);
+console.log('PASS I5.4f: thick string hysteresis, retrigger within contact, false diagonal hit rejected, independent periods, clipped automation, trim before/after, move, transpose, delete; other track unchanged.');

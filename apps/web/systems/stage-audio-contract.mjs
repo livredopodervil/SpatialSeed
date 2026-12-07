@@ -1,13 +1,17 @@
 // RD Universão / SpatialSeed — autoria do projeto: Rogério Duarte.
 // Portable descriptor validation. No audio host or side effects.
 import {validateComposition,RATES} from '../../../packages/acoustic-runtime/src/SignalComposition.mjs';
+import {geometricMusicCatalog} from '../../../packages/acoustic-runtime/src/GeometricMusicLibrary.mjs';
 import {validateMusicScore} from '../../../packages/acoustic-runtime/src/MusicScore.mjs';
 const req=(ok,msg)=>{if(!ok)throw Error('Áudio: '+msg);};
 const fields=(o,keys)=>req(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>keys.includes(k)),'campos inválidos');
 const id=x=>typeof x==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,47}$/.test(x);
 const gain=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1;
+// One policy for the stage runtime and its UI: explicit legacy opt-out only.
+export const preferGeometricAudio=(spec,search='')=>!!spec?.geometric&&new URLSearchParams(search).get('geometricAudio')!=='0';
+export const autoplayClassical=({spec,search='',strings=false,classical,keyboard=false})=>!!classical&&!strings&&!keyboard&&!preferGeometricAudio(spec,search);
 export function validateStageAudio(audio,ref){
-  if(audio?.version==='spatialseed.stage-audio/3'){fields(audio,['version','sampleRate','compositions','files','mix','cues','music']);const {music,...base}=audio;const normalized=validateStageAudio({...base,version:'spatialseed.stage-audio/2'},ref);const score=validateMusicScore(music,ref);const cues=normalized.cues.reduce((sum,c)=>sum+c.gain*c.voices*normalized.mix[c.bus],0);const musicGain=score.tracks.reduce((sum,t)=>sum+t.gain,0)*normalized.mix.music;req((cues+musicGain)*normalized.mix.master<=1.000000001,'orçamento combinado de música e efeitos excedido');return {...normalized,version:audio.version,music:score};}
+  if(audio?.version==='spatialseed.stage-audio/3'){fields(audio,['version','sampleRate','compositions','files','mix','cues','music','geometric']);const {music,geometric,...base}=audio;const normalized=validateStageAudio({...base,version:'spatialseed.stage-audio/2'},ref);const score=validateMusicScore(music,ref);const cues=normalized.cues.reduce((sum,c)=>sum+c.gain*c.voices*normalized.mix[c.bus],0);const musicGain=score.tracks.reduce((sum,t)=>sum+t.gain,0)*normalized.mix.music;req((cues+musicGain)*normalized.mix.master<=1.000000001,'orçamento combinado de música e efeitos excedido');let native;if(geometric!==undefined){fields(geometric,['music','effects']);req(geometricMusicCatalog.some(x=>x.id===geometric.music&&x.kind==='music'),'música geométrica desconhecida');req(geometric.effects&&typeof geometric.effects==='object'&&!Array.isArray(geometric.effects)&&Object.keys(geometric.effects).length===normalized.cues.length,'mapa de efeitos geométricos inválido');for(const cue of normalized.cues)req(geometricMusicCatalog.some(x=>x.id===geometric.effects[cue.id]&&x.kind==='effect'),'efeito geométrico desconhecido: '+cue.id);native={music:geometric.music,effects:Object.fromEntries(normalized.cues.map(c=>[c.id,geometric.effects[c.id]]))};}return {...normalized,version:audio.version,music:score,...(native?{geometric:native}:{})};}
   const v2=audio?.version==='spatialseed.stage-audio/2';
   fields(audio,v2?['version','sampleRate','compositions','files','mix','cues']:['version','sampleRate','compositions','cues']);
   req(v2||audio.version==='spatialseed.stage-audio/1','versão inválida');

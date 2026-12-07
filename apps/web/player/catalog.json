@@ -4,7 +4,7 @@
     {
       "title": "Corredor Orbital · Neon",
       "path": "./catalog/corredor-orbital-neon-r1.stage.json",
-      "description": "Voo contínuo acelerado, manobras rápidas, escudo e trilha procedural."
+      "description": "Voo contínuo acelerado, manobras rápidas, escudo e trilha procedural. Música geométrica · 140 BPM."
     },
     {
       "title": "Corredor Orbital · Zaxxon (I4)",
@@ -14,22 +14,22 @@
     {
       "title": "Grand Prix 360° · sonoro",
       "path": "./catalog/grand-prix-360-a2.stage.json",
-      "description": "Corrida em circuito fechado, direção rápida, turbo e trilha procedural."
+      "description": "Corrida em circuito fechado, direção rápida, turbo e trilha procedural. Música geométrica · 136 BPM."
     },
     {
       "title": "Grand Prix 360° R3",
       "path": "./catalog/grand-prix-360-p5c-r3.stage.json",
-      "description": "Circuito R3 com direção rápida, impacto e trilha procedural própria."
+      "description": "Circuito R3 com direção rápida, impacto e trilha procedural própria. Música geométrica · 132 BPM."
     },
     {
       "title": "Autódromo estocástico",
       "path": "./catalog/autodromo-estocastico-p5b.stage.json",
-      "description": "Pista procedural reciclável, ritmo acelerado e música."
+      "description": "Pista procedural reciclável, ritmo acelerado e música. Música geométrica · 128 BPM."
     },
     {
       "title": "Autódromo sinuoso",
       "path": "./catalog/autodromo-sinuoso-p5b.stage.json",
-      "description": "Pista curva de extensão finita, ritmo acelerado e música."
+      "description": "Pista curva de extensão finita, ritmo acelerado e música. Música geométrica · 124 BPM."
     },
     {
       "title": "Matemática · Parábolas",
@@ -59,7 +59,7 @@
     {
       "title": "Gamebras · Estação — interação física",
       "path": "./catalog/estacao-port-r1.stage.json",
-      "description": "Personagens GLB, escadas, escala, assentos, móveis móveis e patrulha opcional; perfil de sombras."
+      "description": "Personagens GLB, escadas, escala, assentos, móveis móveis e patrulha opcional; perfil de sombras. Música geométrica · 120 BPM."
     },
     {
       "title": "Cubo sonoro · exemplo LLM",
@@ -74,7 +74,7 @@
     {
       "title": "Cordas desenháveis · Harpa geométrica",
       "path": "./catalog/harpa-geometrica-i51.stage.json",
-      "description": "Desenhe e toque cordas: comprimento, inclinação, aceleração e MIDI."
+      "description": "Desenhe e toque cordas: comprimento, inclinação, aceleração e MIDI. Inclui 12 exemplos musicais editáveis."
     }
   ]
 }

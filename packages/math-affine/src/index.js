@@ -7,3 +7,4 @@ export {
 } from "./Matrix4.js";
 export { composeAffineOperations, affineCopies } from "./AffineSequence.js";
 export { resolvePlacementFrame } from "./PlacementFrame.js";
+export { normalizeScaleAxes, createLocalBoundsScaleHandleSet, proportionalScaleFactor2D, scaleFactorsForAxes } from "./BoundsScale.js";

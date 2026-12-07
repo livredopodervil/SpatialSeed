@@ -16,8 +16,8 @@ export function readSoundFont(buffer){
  const zones=(items,bags,gens,index)=>{if(index<0||index+1>=items.length)bad();const a=items[index].bag,b=items[index+1].bag;if(a>b||b>=bags.length)bad();const z=[];for(let i=a;i<b;i++){if(bags[i]>bags[i+1]||bags[i+1]>gens.length)bad();z.push(gens.slice(bags[i],bags[i+1]));}return z;};
  const combine=(global,local)=>{const m=new Map(global.map(x=>[x[0],x]));for(const x of local)m.set(x[0],x);return [...m.values()];};
  const pick=(zones,id,n,v)=>{let global=[];const result=[];for(const z of zones){if(!z.some(g=>g[0]===id)){global=z;continue;}if(contains(global,n,v)&&contains(z,n,v))result.push(combine(global,z));}return result;};
- const cache=new WeakMap();
- function find(program,note,velocity,drum=false){const idx=presets.findIndex((p,i)=>i<presets.length-1&&p.program===(drum?0:program)&&p.bank===(drum?128:0));if(idx<0)return null;
+ const cache=new WeakMap(),zoneCache=new Map();
+ function findZone(program,note,velocity,drum=false){const idx=presets.findIndex((p,i)=>i<presets.length-1&&p.program===(drum?0:program)&&p.bank===(drum?128:0));if(idx<0)return null;
   for(const p of pick(zones(presets,pbag,pgen,idx),41,note,velocity))for(const i of pick(zones(inst,ibag,igen,p.find(g=>g[0]===41)[2]),53,note,velocity)){
    const sid=i.find(g=>g[0]===53)[2],s=samples[sid];if(!s||sid>=samples.length-1||s.type&0x8000||s.rate<4000||s.rate>96000)continue;
    const ig=(id,def=0)=>i.find(g=>g[0]===id)?.[1]??def,pg=id=>p.find(g=>g[0]===id)?.[1]??0,g=id=>ig(id)+pg(id);
@@ -27,6 +27,7 @@ export function readSoundFont(buffer){
    return {sid,start,end,rate:s.rate,loopStart:ls,loopEnd:le,loop:((ig(54)&3)===1||(ig(54)&3)===3)&&ls>=start&&le<=end&&le-ls>2,root,cents:g(51)*100+g(52)+s.correction,attenuation:10**(-limit(g(48),0,960)/200),attack:seconds(34,-12000),decay:seconds(36,-12000),sustain:10**(-limit(g(37),0,1440)/200),release:limit(seconds(38,-4800),.03,2)};
   }return null;
  }
+ function find(program,note,velocity,drum=false){const key=`${program}:${note}:${velocity}:${drum}`;if(zoneCache.has(key))return zoneCache.get(key);const z=findZone(program,note,velocity,drum);if(zoneCache.size>=4096)zoneCache.delete(zoneCache.keys().next().value);zoneCache.set(key,z);return z;}
  function audioBuffer(ctx,zone){let c=cache.get(ctx);if(!c){c=new Map();cache.set(ctx,c);}const key=`${zone.sid}:${zone.start}:${zone.end}`;if(c.has(key)){const b=c.get(key);c.delete(key);c.set(key,b);return b;}const n=zone.end-zone.start,b=ctx.createBuffer(1,n,zone.rate),out=b.getChannelData(0);for(let j=0;j<n;j++)out[j]=i16(smpl[0]+(zone.start+j)*2)/32768;c.set(key,b);let bytes=[...c.values()].reduce((sum,x)=>sum+x.length*4,0);while(bytes>16*1024*1024&&c.size>1){const first=c.keys().next().value;bytes-=c.get(first).length*4;c.delete(first);}return b;}
  return Object.freeze({programCount:presets.filter((p,i)=>i<presets.length-1&&p.bank===0).length,find,audioBuffer});
 }

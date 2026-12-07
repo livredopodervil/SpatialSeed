@@ -15,12 +15,15 @@ export function createInputRuntime({clock=globalThis.performance,edgeCapacity=51
   const axis=x=>Math.max(-1,Math.min(1,x));
   const wrap=x=>((x+180)%360+360)%360-180;
   function disableSensors(){sensorEpoch++;sensorDetach?.();sensorDetach=null;sensorState='off';orientation=acceleration=neutral=null;}
-  function calibrateSensors(){neutral=orientation?{beta:orientation.beta,gamma:orientation.gamma,angle:orientation.angle}:null;}
+  function calibrateSensors(){neutral=orientation?{alpha:orientation.alpha,beta:orientation.beta,gamma:orientation.gamma,angle:orientation.angle}:null;}
   function sensorStatus(){return {state:sensorState,orientationAgeMs:orientation?Math.max(0,now()-orientation.received):null,hasOrientation:!!orientation,hasMotion:!!acceleration};}
   function motionAxes(){if(sensorState!=='enabled'||!orientation||!neutral||now()-orientation.received>350||orientation.angle!==neutral.angle)return null;
     const x=wrap(orientation.gamma-neutral.gamma),y=wrap(orientation.beta-neutral.beta),a=orientation.angle*Math.PI/180;
     const dead=v=>Math.abs(v)<2?0:axis((v-Math.sign(v)*2)/23);
     return {strafe:dead(x*Math.cos(a)+y*Math.sin(a)),forward:dead(y*Math.cos(a)-x*Math.sin(a))};}
+  function musicalMotionAxes(reference=25){if(sensorState!=='enabled'||!orientation||!neutral||now()-orientation.received>350||orientation.angle!==neutral.angle)return null;
+    const x=wrap(orientation.gamma-neutral.gamma),y=wrap(orientation.beta-neutral.beta),a=orientation.angle*Math.PI/180,z=orientation.alpha===null||neutral.alpha===null?0:wrap(orientation.alpha-neutral.alpha),r=Math.max(3,Number(reference)||25);
+    const dead=v=>Math.abs(v)<2?0:axis((v-Math.sign(v)*2)/(r-2));return {x:dead(x*Math.cos(a)+y*Math.sin(a)),y:dead(y*Math.cos(a)-x*Math.sin(a)),z:dead(z)};}
   async function enableSensors(){
     if(!sensorHost)return 'unavailable';disableSensors();const owner=sensorEpoch,host=sensorHost;
     const orientationAPI=host.DeviceOrientationEvent,motionAPI=host.DeviceMotionEvent;
@@ -119,5 +122,5 @@ export function createInputRuntime({clock=globalThis.performance,edgeCapacity=51
     detach=()=>{disableSensors();sensorHost=null;for(const type of types)target.removeEventListener(type,receive,opts);doc?.removeEventListener?.('visibilitychange',receive,opts);pointers.clear();keys.clear();detach=null;};
     return ()=>detach?.();
   }
-  return Object.freeze({attach,dispose:()=>detach?.(),cursor,status,enableSensors,disableSensors,calibrateSensors,motionAxes,sensorStatus,latest:()=>({pointers:[...pointers.values()],keys:[...keys]})});
+  return Object.freeze({attach,dispose:()=>detach?.(),cursor,status,enableSensors,disableSensors,calibrateSensors,motionAxes,musicalMotionAxes,sensorStatus,latest:()=>({pointers:[...pointers.values()],keys:[...keys]})});
 }

@@ -56,9 +56,9 @@ export function createRealtimeAudio({host=globalThis,makeContext=()=>new (host.A
  }
  function original(name,clip){if(!enabled||!clip||clip.src!==defaultEffects[name]||!records[name])return null;const r=records[name];return {src:r.src,volume:clip.volume??1,offsetSeconds:r.offset,startSeconds:r.start,endSeconds:r.end};}
  function gameEffect(name,clip){const r=original(name,clip);if(!r)return {handled:false,clip:null};const from=r.startSeconds+Math.max(0,-r.offsetSeconds);if(r.offsetSeconds<=0&&play(name,{group:'game',volume:r.volume,offset:from,duration:r.endSeconds==null?null:r.endSeconds-from}))return {handled:true,clip:null};fallback++;return {handled:false,clip:r};}
- function createMidiSession({getSoundFont=()=>soundFont}={}){
+ function createMidiSession({getSoundFont=()=>soundFont,performanceMode=false}={}){
   if(disposed||!enabled||!ctx||!master)throw Error('Áudio direto indisponível');
-  const engine=createMidiTransport({context:ctx,output:master,getSoundFont});
+  const engine=createMidiTransport({context:ctx,output:master,getSoundFont,performanceMode,maxVoices:performanceMode?64:32});
   const session=Object.freeze({...engine,dispose(){midiSessions.delete(session);engine.dispose();}});midiSessions.add(session);return session;
  }
  function deactivate(){for(const session of [...midiSessions])session.dispose();enabled=false;stop();}

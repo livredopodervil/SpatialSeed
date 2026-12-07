@@ -1,3 +1,6 @@
+import {registerGeometricMusicCommands} from '../../../packages/acoustic-runtime/src/GeometricMusicCommands.mjs';
+import {preferGeometricAudio} from '../systems/stage-audio-contract.mjs';
+import {createGeometricStageAudio} from '../systems/stage-geometric-audio.mjs';
 import {createStageAudio} from '../systems/stage-audio.mjs';
 import {createStageMusic} from '../systems/stage-music.mjs';
 import {createCooperativeScheduler} from "./cooperative-scheduler.mjs";
@@ -2695,7 +2698,7 @@ export async function createWebRuntime({
     return programSession.run({runId:`program-context-${crypto.randomUUID()}`,baseVersion,seed,source,mode:"program",snapshot:context===null?null:{scene:sceneContext.inspect(context)}});
   },{category:"procedures",mutates:false,asynchronous:true});
   const stageRuntime=createStageRuntime({commands,sandbox,gameRuntime,
-    createAudio:spec=>createStageAudio(spec,{makeMusic:(score,mix)=>createStageMusic(score,mix,{sharedBus:realtimeAudio.sharedMusicBus()})}),
+    createAudio:spec=>createStageAudio(spec,{makeGeometric:preferGeometricAudio(spec,globalThis.location?.search)?s=>createGeometricStageAudio(s,{audio:realtimeAudio}):null,makeMusic:(score,mix)=>createStageMusic(score,mix,{sharedBus:realtimeAudio.sharedMusicBus()})}),
     readMotionAxes:()=>inputRuntime.motionAxes(),
     configureFurnitureProjection: ids=>renderer.setStageFurnitureIdsR8b2(ids),
     createVisual: presentation=>{
@@ -3065,6 +3068,7 @@ export async function createWebRuntime({
     };
   };
 
+  const bindGeometricMusicCommands=registerGeometricMusicCommands(commands);
   const runtime = new SpatialSeedRuntime({
     commands,
     queries,
@@ -4219,6 +4223,7 @@ export async function createWebRuntime({
       modules,
       runtimeExtensions: activeWebExtensions.manifests,
       devConsole,
+      bindGeometricMusicCommands,
       procedureCatalog,
       procedureCatalogEditor,
       procedureCatalogUiPanel,

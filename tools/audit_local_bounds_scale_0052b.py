@@ -20,7 +20,7 @@ if build.get("build") != BUILD:
     raise SystemExit(f"Build incorreto: {build.get('build')!r}; esperado {BUILD}.")
 
 renderer = read("packages/renderer-three/src/ThreeRegionRenderer.js")
-local = read("packages/renderer-three/src/LocalBoundsScale.js")
+local = read("packages/math-affine/src/BoundsScale.js")
 
 checks = [
     (renderer, 'from "./LocalBoundsScale.js?build=20260807-0052b"', "LocalBoundsScale não conectado ao renderer"),
