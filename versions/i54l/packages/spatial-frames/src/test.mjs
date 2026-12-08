@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {edge,enter,leave,relative,point} from './frames.mjs';
+const close=(a,b)=>a.forEach((x,i)=>assert.ok(Math.abs(x-b[i])<1e-7));
+const a=edge({position:[2,3,4],scale:.01}),b=edge({position:[1,2,3],scale:.1});
+close(enter(a,leave(a,[1,2,3])),[1,2,3]);
+close(point(relative([a,b]),[1,2,3]),leave(a,leave(b,[1,2,3])));
+const c=edge({rotation:[0,Math.SQRT1_2,0,Math.SQRT1_2],scale:.001});
+close(enter(c,leave(c,[3,4,5])),[3,4,5]);
+for(let i=0;i<1000;i++)close(enter(a,leave(a,[1,2,3])),[1,2,3]);
+assert.throws(()=>edge({scale:0}));console.log('5 checks passed');

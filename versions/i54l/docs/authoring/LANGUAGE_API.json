@@ -1,0 +1,365 @@
+{
+  "schemaVersion": 1,
+  "build": "20261202-p5b-stability-r2",
+  "version": "0.2.4",
+  "status": "experimental",
+  "sourceFormat": {
+    "extension": ".ss",
+    "prefix": "program",
+    "language": "synchronous JavaScript in SES",
+    "commit": "plan commit",
+    "preview": "plan status",
+    "discard": "plan discard",
+    "maxSourceChars": 100000
+  },
+  "capabilities": [
+    {
+      "name": "spatial.create",
+      "returns": "object handle",
+      "args": [
+        "type",
+        "options"
+      ],
+      "options": [
+        "name",
+        "position",
+        "rotation",
+        "scale",
+        "parent",
+        "color",
+        "geometry",
+        "placement",
+        "materialMaps",
+        "collisionMode",
+        "semantic",
+        "provider-specific fields"
+      ],
+      "requirements": [
+        "authorized geometry provider",
+        "parent earlier ordinary group handle or existing ordinary group ID",
+        "materialMaps capability when used"
+      ],
+      "planFamily": "creation"
+    },
+    {
+      "name": "spatial.group",
+      "returns": "group handle",
+      "options": [
+        "name",
+        "parent",
+        "position",
+        "rotation",
+        "scale",
+        "domain"
+      ],
+      "planFamily": "creation"
+    },
+    {
+      "name": "spatial.domain",
+      "returns": "group handle",
+      "options": [
+        "name",
+        "parent",
+        "position",
+        "rotation",
+        "scale",
+        "bounds"
+      ],
+      "required": [
+        "bounds"
+      ],
+      "planFamily": "creation"
+    },
+    {
+      "name": "spatial.room",
+      "returns": "group handle",
+      "options": [
+        "name",
+        "parent",
+        "position",
+        "rotation",
+        "scale",
+        "size",
+        "thickness",
+        "door",
+        "wallColor",
+        "floorColor"
+      ],
+      "planFamily": "creation"
+    },
+    {
+      "name": "spatial.stats",
+      "returns": "stats"
+    },
+    {
+      "name": "spatial.map",
+      "requiresCapability": "appearance.maps.m2.set",
+      "planFamily": "maps",
+      "target": "existing IDs"
+    },
+    {
+      "name": "spatial.scatter",
+      "requiresCapability": "surface.scatter.s1.set",
+      "planFamily": "scatter",
+      "target": "existing IDs"
+    }
+  ],
+  "geometryCatalogQuery": "runtime query geometry.catalog {}",
+  "capabilityCatalogQuery": "runtime query scene.context.contracts {}",
+  "queries": [
+    {
+      "id": "scene.context.inspect",
+      "fields": [
+        "identity",
+        "transform",
+        "geometry",
+        "appearance",
+        "hierarchy",
+        "semantic",
+        "domain"
+      ],
+      "maxItems": 200,
+      "maxBytes": 65536
+    },
+    {
+      "id": "scene.context.diff",
+      "args": [
+        "before"
+      ]
+    },
+    {
+      "id": "scene.domain.contains",
+      "required": [
+        "domainId"
+      ],
+      "oneOf": [
+        "point",
+        "entityId"
+      ],
+      "optional": [
+        "expectedRevision"
+      ],
+      "returns": [
+        "version",
+        "revision",
+        "domainId",
+        "entityId",
+        "point",
+        "local",
+        "inside",
+        "mode"
+      ]
+    },
+    {
+      "id": "scene.svg.preview",
+      "returns": [
+        "svg",
+        "triangles",
+        "omitted"
+      ],
+      "mutates": false,
+      "note": "Orthographic projection from resident geometry and active camera; editor or game; bounded; no SVG picking"
+    }
+  ],
+  "bounds": {
+    "min": "finite numeric vector3",
+    "max": "finite numeric vector3",
+    "constraints": [
+      "abs(component)<=1e9",
+      "min_i<max_i"
+    ],
+    "boundaryToleranceLocal": 1e-09
+  },
+  "coordinateConvention": {
+    "vertical": "Y",
+    "rotation": "quaternion xyzw",
+    "roomFront": "+Z"
+  },
+  "notImplemented": [
+    "stage",
+    "geometric character authoring",
+    "portal",
+    "asset instantiation through procedure",
+    "objective",
+    "dialogue",
+    "stage transitions",
+    "domain occupancy enumeration",
+    "full object volume containment",
+    "domain-runtime transfer",
+    "automatic multiplayer discovery"
+  ],
+  "examples": [
+    "examples/procedures/ubs-p4b3.ss"
+  ],
+  "validation": [
+    "tools/test_domain_language_p4b3.mjs",
+    "tools/test_distributed_p4b.mjs"
+  ],
+  "headlessSystem": {
+    "contract": "spatialseed.system/1",
+    "status": "implemented-experimental-cli-and-visual-lab",
+    "capability": "system.define",
+    "availableIn": "tools/system_cli.mjs prepare; apps/web/systems/ (Worker SES); not spatial editor console",
+    "prepare": "node tools/system_cli.mjs prepare source.ss plan.json [context.json]",
+    "execute": "node tools/system_cli.mjs run plan.json scenario.json",
+    "modelFields": [
+      "version",
+      "id",
+      "timeUnit",
+      "entities",
+      "derived",
+      "operators",
+      "events",
+      "relations"
+    ],
+    "entityKinds": [
+      "entity",
+      "character"
+    ],
+    "timeUnits": [
+      "second",
+      "minute",
+      "step"
+    ],
+    "expressionOperators": [
+      "get",
+      "add",
+      "sub",
+      "mul",
+      "div",
+      "min",
+      "max",
+      "round",
+      "sin",
+      "cos",
+      "atan2",
+      "sqrt",
+      "hypot",
+      "abs",
+      "floor",
+      "ceil",
+      "clamp",
+      "mod",
+      "lerp",
+      "hash1d",
+      "eq",
+      "ne",
+      "lt",
+      "lte",
+      "gt",
+      "gte",
+      "not",
+      "and",
+      "or",
+      "if",
+      "concat"
+    ],
+    "limits": {
+      "entities": 256,
+      "fieldsPerEntity": 256,
+      "derived": 512,
+      "operators": 512,
+      "events": 512,
+      "relations": 4096,
+      "stepsPerRun": 10000
+    },
+    "examples": [
+      "examples/systems/population.ss",
+      "examples/systems/queue.ss",
+      "examples/systems/diabetes-pbl.ss",
+      "examples/systems/wilson.ss"
+    ],
+    "validation": [
+      "tools/test_p4c_dynamic.mjs --ses",
+      "tools/test_system_cli.mjs"
+    ],
+    "notImplemented": [
+      "binding to geometry or game player",
+      "mixed spatial/dynamic plans",
+      "project embedding of dynamic system",
+      "session resume",
+      "stage progression",
+      "continuous integrator",
+      "3D/clinical PBL-specific interface"
+    ]
+  },
+  "visualLab": {
+    "entry": "apps/web/systems/",
+    "editorButton": "Sistemas",
+    "documentationExport": "Exportar capacidades",
+    "reviewRequired": true,
+    "snapshotIndependentOf3D": true,
+    "maxStepsPerCommand": 1000,
+    "maxStepsPerSession": 10000,
+    "projection": {
+      "type": "paired-numeric-fields",
+      "maxEntities": 32,
+      "maxSamples": 300,
+      "maxFields": 512,
+      "circleGuideOptional": true,
+      "updatesState": false
+    },
+    "playPause": true
+  },
+  "interactiveStage": {
+    "status": "P5B-R2-experimental-candidate",
+    "contract": "spatialseed.stage/1",
+    "presentation": "spatialseed.stage-presentation/1",
+    "entry": "apps/web/ (Experimento 3D)",
+    "commands": [
+      "stage.prepare",
+      "stage.start",
+      "stage.advance",
+      "stage.control",
+      "stage.stop"
+    ],
+    "queries": [
+      "stage.status",
+      "stage.svg"
+    ],
+    "sources": [
+      "geometry",
+      "system"
+    ],
+    "entryPoint": "center of player root proxy [x,y,z]",
+    "controlActions": [
+      "play",
+      "pause",
+      "toggle",
+      "reset",
+      "event"
+    ],
+    "projectionKinds": [
+      "track",
+      "lamp",
+      "needle",
+      "meter",
+      "transform",
+      "visibility",
+      "native-mesh-svg"
+    ],
+    "documentation": "INTERACTIVE_STAGES.md",
+    "example": "apps/web/systems/wilson.stage.json",
+    "notImplemented": [
+      "persistent stage links in project",
+      "analog drag of physical dials",
+      "native orthographic WebGL and frame interpolation",
+      "physical collision response to projections",
+      "campaign progression",
+      "automatic gesture mapping",
+      "library avatar chooser",
+      "arbitrary SVG widget authoring and standalone interactive SVG export"
+    ],
+    "direct": {
+      "player": "root handle; collisionMode none; no humanoid",
+      "inputs": "system.inputs [{ref,kind:axis|button}] plus presentation.inputs [{channel,ref}]; channels forward,strafe,jump,sprint,jumpPressed,sprintPressed",
+      "camera": "{eye,look,follow?,fov?,yawRef?}; yawRef numeric degrees about +Y; offsets rotate with heading when present; follow mask in world axes; perspective WebGL, orthographic SVG",
+      "bindings": "[{target,translate?,rotate?,scale?,visible?}]; translation world delta; rotation XYZ degrees and scale factor around canonical pivot",
+      "actionLabels": "optional {jump,sprint}",
+      "stopWhen": "boolean state ref",
+      "audio": "optional spatialseed.stage-audio/1 descriptor; compositions (signal-composition/1), sampleRate, boolean rising-edge cues, gain and optional gainRef; see INTERACTIVE_STAGES.md; no audio capability in SES",
+      "svgPreview": "optional boolean; stage.svg returns SVG string, triangles, omitted; native controls remain active",
+      "example": "apps/web/systems/orbital.stage.json"
+    }
+  }
+}

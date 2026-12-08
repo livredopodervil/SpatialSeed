@@ -1,0 +1,5507 @@
+{
+  "schema": "gamebras-assets-j14a-v1",
+  "roots": [
+    "apps/web/assets",
+    "apps/asset-lab-s116",
+    "apps/asset-lab-s117",
+    "apps/gamebras-s147/assets"
+  ],
+  "missingRoots": [],
+  "models": [
+    {
+      "path": "apps/web/assets/characters/Fox.glb",
+      "bytes": 162852,
+      "format": "glb",
+      "asset": {
+        "copyright": "CC-BY 4.0 Model by PixelMannen https://opengameart.org/content/fox-and-shiba and @tomkranis https://sketchfab.com/3d-models/low-poly-fox-by-pixelmannen-animated-371dea88d7e04a76af5763f2a36866bc and @AsoboStudio with @scurest https://github.com/KhronosGroup/glTF-Sample-Models/pull/150#issuecomment-406300118",
+        "version": "2.0"
+      },
+      "clips": [
+        {
+          "name": "Survey",
+          "duration": 3.4166667461395264,
+          "channels": 21
+        },
+        {
+          "name": "Walk",
+          "duration": 0.7083333134651184,
+          "channels": 21
+        },
+        {
+          "name": "Run",
+          "duration": 1.1583333015441895,
+          "channels": 21
+        }
+      ],
+      "meshes": 1,
+      "materials": 1,
+      "images": 1,
+      "skins": [
+        {
+          "name": null,
+          "joints": 24,
+          "jointNames": [
+            "_rootJoint",
+            "b_Root_00",
+            "b_Hip_01",
+            "b_Spine01_02",
+            "b_Spine02_03",
+            "b_Neck_04",
+            "b_Head_05",
+            "b_RightUpperArm_06",
+            "b_RightForeArm_07",
+            "b_RightHand_08",
+            "b_LeftUpperArm_09",
+            "b_LeftForeArm_010",
+            "b_LeftHand_011",
+            "b_Tail01_012",
+            "b_Tail02_013",
+            "b_Tail03_014",
+            "b_LeftLeg01_015",
+            "b_LeftLeg02_016",
+            "b_LeftFoot01_017",
+            "b_LeftFoot02_018",
+            "b_RightLeg01_019",
+            "b_RightLeg02_020",
+            "b_RightFoot01_021",
+            "b_RightFoot02_022"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/web/assets/characters/RiggedFigure.glb",
+      "bytes": 50116,
+      "format": "glb",
+      "asset": {
+        "generator": "COLLADA2GLTF",
+        "version": "2.0"
+      },
+      "clips": [
+        {
+          "name": "animation-0",
+          "duration": 1.25,
+          "channels": 57
+        }
+      ],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 19,
+          "jointNames": [
+            "torso_joint_1",
+            "torso_joint_2",
+            "torso_joint_3",
+            "neck_joint_1",
+            "neck_joint_2",
+            "arm_joint_L_1",
+            "arm_joint_R_1",
+            "arm_joint_L_2",
+            "arm_joint_R_2",
+            "arm_joint_L_3",
+            "arm_joint_R_3",
+            "leg_joint_L_1",
+            "leg_joint_R_1",
+            "leg_joint_L_2",
+            "leg_joint_R_2",
+            "leg_joint_L_3",
+            "leg_joint_R_3",
+            "leg_joint_L_5",
+            "leg_joint_R_5"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/web/assets/characters/kinemiq-locomotion.glb",
+      "bytes": 1789992,
+      "format": "glb",
+      "asset": {
+        "version": "2.0",
+        "generator": "Verge3D"
+      },
+      "clips": [
+        {
+          "name": "Idle",
+          "duration": 2.5,
+          "channels": 67
+        },
+        {
+          "name": "Walk",
+          "duration": 1.2999999523162842,
+          "channels": 67
+        },
+        {
+          "name": "Run",
+          "duration": 0.8666666746139526,
+          "channels": 67
+        },
+        {
+          "name": "Jump",
+          "duration": 1.2333333492279053,
+          "channels": 67
+        },
+        {
+          "name": "Fall",
+          "duration": 2.5,
+          "channels": 67
+        },
+        {
+          "name": "Land",
+          "duration": 1.2333333492279053,
+          "channels": 67
+        },
+        {
+          "name": "Sit",
+          "duration": 1.6666666269302368,
+          "channels": 67
+        },
+        {
+          "name": "Talk",
+          "duration": 2.933333396911621,
+          "channels": 67
+        },
+        {
+          "name": "Interact",
+          "duration": 2,
+          "channels": 67
+        }
+      ],
+      "meshes": 3,
+      "materials": 3,
+      "images": 1,
+      "skins": [
+        {
+          "name": null,
+          "joints": 66,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "head_leaf",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        },
+        {
+          "name": null,
+          "joints": 66,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "head_leaf",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        },
+        {
+          "name": null,
+          "joints": 66,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "head_leaf",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/0/hospital-ward-light.glb",
+      "bytes": 1698564,
+      "format": "glb",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v5.2.39",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 5,
+      "materials": 10,
+      "images": 2,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_emissive_strength"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/1/hospital-ward.glb",
+      "bytes": 3127944,
+      "format": "glb",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v5.2.39",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 5,
+      "materials": 10,
+      "images": 3,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_emissive_strength"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf",
+      "bytes": 31656,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.3.47",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 3,
+      "images": 7,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
+      "bytes": 30989,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.3.47",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 3,
+      "images": 7,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Eyebrows_Female.gltf",
+      "bytes": 2855,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.0.44",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Eyebrows_Regular.gltf",
+      "bytes": 2018,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.0.44",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Beard.gltf",
+      "bytes": 2005,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.0.44",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Buns.gltf",
+      "bytes": 2243,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.0.44",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Buzzed.gltf",
+      "bytes": 2006,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.0.44",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_BuzzedFemale.gltf",
+      "bytes": 2191,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.0.44",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Long.gltf",
+      "bytes": 2056,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.0.44",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_SimpleParted.gltf",
+      "bytes": 2010,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.0.44",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Female.gltf",
+      "bytes": 25053,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.3.47",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Regular.gltf",
+      "bytes": 23117,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.3.47",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Beard.gltf",
+      "bytes": 23104,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.3.47",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.gltf",
+      "bytes": 23807,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.3.47",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.gltf",
+      "bytes": 23108,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.3.47",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_BuzzedFemale.gltf",
+      "bytes": 23779,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.3.47",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.gltf",
+      "bytes": 23813,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.3.47",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.gltf",
+      "bytes": 23114,
+      "format": "gltf",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.3.47",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 2,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/3/Universal Animation Library 2[Standard]/Female Mannequin/Unreal-Godot/Mannequin_F.glb",
+      "bytes": 1442824,
+      "format": "glb",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.3.47",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/3/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+      "bytes": 8091444,
+      "format": "glb",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.5.48",
+        "version": "2.0"
+      },
+      "clips": [
+        {
+          "name": "A_TPose",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Chest_Open",
+          "duration": 1.3666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "ClimbUp_1m",
+          "duration": 0.6666666666666666,
+          "channels": 195
+        },
+        {
+          "name": "Consume",
+          "duration": 1.3333333333333333,
+          "channels": 195
+        },
+        {
+          "name": "Farm_Harvest",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Farm_PlantSeed",
+          "duration": 2.7666666666666666,
+          "channels": 195
+        },
+        {
+          "name": "Farm_Watering",
+          "duration": 3.8,
+          "channels": 195
+        },
+        {
+          "name": "Hit_Knockback",
+          "duration": 0.8333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Idle_FoldArms_Loop",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_Lantern_Loop",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_No_Loop",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_Rail_Call",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_Rail_Loop",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_Shield_Break",
+          "duration": 1.0666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "Idle_Shield_Loop",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_TalkingPhone_Loop",
+          "duration": 2.933333333333333,
+          "channels": 195
+        },
+        {
+          "name": "LayToIdle",
+          "duration": 1.5333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Melee_Hook",
+          "duration": 0.4666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "Melee_Hook_Rec",
+          "duration": 0.6,
+          "channels": 195
+        },
+        {
+          "name": "NinjaJump_Idle_Loop",
+          "duration": 2,
+          "channels": 195
+        },
+        {
+          "name": "NinjaJump_Land",
+          "duration": 1.2666666666666666,
+          "channels": 195
+        },
+        {
+          "name": "NinjaJump_Start",
+          "duration": 0.9666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "OverhandThrow",
+          "duration": 1.3333333333333333,
+          "channels": 195
+        },
+        {
+          "name": "Shield_Dash",
+          "duration": 1.1,
+          "channels": 195
+        },
+        {
+          "name": "Shield_OneShot",
+          "duration": 0.8333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Slide_Exit",
+          "duration": 0.5,
+          "channels": 195
+        },
+        {
+          "name": "Slide_Loop",
+          "duration": 2,
+          "channels": 195
+        },
+        {
+          "name": "Slide_Start",
+          "duration": 0.8333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Block",
+          "duration": 1.2333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Dash",
+          "duration": 1.5666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Heavy_Combo",
+          "duration": 4.333333333333333,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_A",
+          "duration": 0.43333333333333335,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_A_Rec",
+          "duration": 0.9666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_B",
+          "duration": 0.5333333333333333,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_B_Rec",
+          "duration": 1.0333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_C",
+          "duration": 2,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_Combo",
+          "duration": 3,
+          "channels": 195
+        },
+        {
+          "name": "TreeChopping_Loop",
+          "duration": 0.9666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "Walk_Carry_Loop",
+          "duration": 2,
+          "channels": 195
+        },
+        {
+          "name": "Yes",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Zombie_Idle_Loop",
+          "duration": 1.3333333333333333,
+          "channels": 195
+        },
+        {
+          "name": "Zombie_Scratch",
+          "duration": 1.8,
+          "channels": 195
+        },
+        {
+          "name": "Zombie_Walk_Fwd_Loop",
+          "duration": 1.3333333333333333,
+          "channels": 195
+        }
+      ],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/3/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard_RM.glb",
+      "bytes": 8095936,
+      "format": "glb",
+      "asset": {
+        "generator": "Khronos glTF Blender I/O v4.5.48",
+        "version": "2.0"
+      },
+      "clips": [
+        {
+          "name": "A_TPose",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Chest_Open",
+          "duration": 1.3666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "ClimbUp_1m",
+          "duration": 0.6666666666666666,
+          "channels": 195
+        },
+        {
+          "name": "Consume",
+          "duration": 1.3333333333333333,
+          "channels": 195
+        },
+        {
+          "name": "Farm_Harvest",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Farm_PlantSeed",
+          "duration": 2.7666666666666666,
+          "channels": 195
+        },
+        {
+          "name": "Farm_Watering",
+          "duration": 3.8,
+          "channels": 195
+        },
+        {
+          "name": "Hit_Knockback",
+          "duration": 0.8333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Idle_FoldArms_Loop",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_Lantern_Loop",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_No_Loop",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_Rail_Call",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_Rail_Loop",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_Shield_Break",
+          "duration": 1.0666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "Idle_Shield_Loop",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Idle_TalkingPhone_Loop",
+          "duration": 2.933333333333333,
+          "channels": 195
+        },
+        {
+          "name": "LayToIdle",
+          "duration": 1.5333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Melee_Hook",
+          "duration": 0.4666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "Melee_Hook_Rec",
+          "duration": 0.6,
+          "channels": 195
+        },
+        {
+          "name": "NinjaJump_Idle_Loop",
+          "duration": 2,
+          "channels": 195
+        },
+        {
+          "name": "NinjaJump_Land",
+          "duration": 1.2666666666666666,
+          "channels": 195
+        },
+        {
+          "name": "NinjaJump_Start",
+          "duration": 0.9666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "OverhandThrow",
+          "duration": 1.3333333333333333,
+          "channels": 195
+        },
+        {
+          "name": "Shield_Dash",
+          "duration": 1.1,
+          "channels": 195
+        },
+        {
+          "name": "Shield_OneShot",
+          "duration": 0.8333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Slide_Exit",
+          "duration": 0.5,
+          "channels": 195
+        },
+        {
+          "name": "Slide_Loop",
+          "duration": 2,
+          "channels": 195
+        },
+        {
+          "name": "Slide_Start",
+          "duration": 0.8333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Block",
+          "duration": 1.2333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Dash",
+          "duration": 1.5666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Heavy_Combo",
+          "duration": 4.333333333333333,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_A",
+          "duration": 0.43333333333333335,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_A_Rec",
+          "duration": 0.9666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_B",
+          "duration": 0.5333333333333333,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_B_Rec",
+          "duration": 1.0333333333333334,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_C",
+          "duration": 2,
+          "channels": 195
+        },
+        {
+          "name": "Sword_Regular_Combo",
+          "duration": 3,
+          "channels": 195
+        },
+        {
+          "name": "TreeChopping_Loop",
+          "duration": 0.9666666666666667,
+          "channels": 195
+        },
+        {
+          "name": "Walk_Carry_Loop",
+          "duration": 2,
+          "channels": 195
+        },
+        {
+          "name": "Yes",
+          "duration": 2.5,
+          "channels": 195
+        },
+        {
+          "name": "Zombie_Idle_Loop",
+          "duration": 1.3333333333333333,
+          "channels": 195
+        },
+        {
+          "name": "Zombie_Scratch",
+          "duration": 1.8,
+          "channels": 195
+        },
+        {
+          "name": "Zombie_Walk_Fwd_Loop",
+          "duration": 1.3333333333333333,
+          "channels": 195
+        }
+      ],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [
+        {
+          "name": "Armature",
+          "joints": 65,
+          "jointNames": [
+            "root",
+            "pelvis",
+            "spine_01",
+            "spine_02",
+            "spine_03",
+            "neck_01",
+            "Head",
+            "clavicle_l",
+            "upperarm_l",
+            "lowerarm_l",
+            "hand_l",
+            "index_01_l",
+            "index_02_l",
+            "index_03_l",
+            "index_04_leaf_l",
+            "middle_01_l",
+            "middle_02_l",
+            "middle_03_l",
+            "middle_04_leaf_l",
+            "pinky_01_l",
+            "pinky_02_l",
+            "pinky_03_l",
+            "pinky_04_leaf_l",
+            "ring_01_l",
+            "ring_02_l",
+            "ring_03_l",
+            "ring_04_leaf_l",
+            "thumb_01_l",
+            "thumb_02_l",
+            "thumb_03_l",
+            "thumb_04_leaf_l",
+            "clavicle_r",
+            "upperarm_r",
+            "lowerarm_r",
+            "hand_r",
+            "index_01_r",
+            "index_02_r",
+            "index_03_r",
+            "index_04_leaf_r",
+            "middle_01_r",
+            "middle_02_r",
+            "middle_03_r",
+            "middle_04_leaf_r",
+            "pinky_01_r",
+            "pinky_02_r",
+            "pinky_03_r",
+            "pinky_04_leaf_r",
+            "ring_01_r",
+            "ring_02_r",
+            "ring_03_r",
+            "ring_04_leaf_r",
+            "thumb_01_r",
+            "thumb_02_r",
+            "thumb_03_r",
+            "thumb_04_leaf_r",
+            "thigh_l",
+            "calf_l",
+            "foot_l",
+            "ball_l",
+            "ball_leaf_l",
+            "thigh_r",
+            "calf_r",
+            "foot_r",
+            "ball_r",
+            "ball_leaf_r"
+          ]
+        }
+      ],
+      "extensions": []
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bathroomCabinet.glb",
+      "bytes": 7216,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bathroomCabinetDrawer.glb",
+      "bytes": 34744,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bathroomMirror.glb",
+      "bytes": 6792,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bathroomSink.glb",
+      "bytes": 22536,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bathroomSinkSquare.glb",
+      "bytes": 15108,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bathtub.glb",
+      "bytes": 35500,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bear.glb",
+      "bytes": 11884,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bedBunk.glb",
+      "bytes": 40784,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 5,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bedDouble.glb",
+      "bytes": 23368,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 4,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bedSingle.glb",
+      "bytes": 18636,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bench.glb",
+      "bytes": 10756,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/benchCushion.glb",
+      "bytes": 12500,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/benchCushionLow.glb",
+      "bytes": 10268,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bookcaseClosed.glb",
+      "bytes": 23132,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bookcaseClosedDoors.glb",
+      "bytes": 22644,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bookcaseClosedWide.glb",
+      "bytes": 23140,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bookcaseOpen.glb",
+      "bytes": 18020,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/bookcaseOpenLow.glb",
+      "bytes": 11520,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/books.glb",
+      "bytes": 6864,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/cabinetBed.glb",
+      "bytes": 7496,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/cabinetBedDrawer.glb",
+      "bytes": 16088,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/cabinetBedDrawerTable.glb",
+      "bytes": 12200,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/cabinetTelevision.glb",
+      "bytes": 10524,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/cabinetTelevisionDoors.glb",
+      "bytes": 16876,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/cardboardBoxClosed.glb",
+      "bytes": 5400,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/cardboardBoxOpen.glb",
+      "bytes": 5404,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/ceilingFan.glb",
+      "bytes": 15284,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/chair.glb",
+      "bytes": 10756,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/chairCushion.glb",
+      "bytes": 12588,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/chairDesk.glb",
+      "bytes": 39016,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/chairModernCushion.glb",
+      "bytes": 7376,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/chairModernFrameCushion.glb",
+      "bytes": 18592,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/chairRounded.glb",
+      "bytes": 17156,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/coatRack.glb",
+      "bytes": 9948,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/coatRackStanding.glb",
+      "bytes": 13288,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/computerKeyboard.glb",
+      "bytes": 3476,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/computerMouse.glb",
+      "bytes": 5868,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/computerScreen.glb",
+      "bytes": 6404,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/desk.glb",
+      "bytes": 15048,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/deskCorner.glb",
+      "bytes": 17984,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/doorway.glb",
+      "bytes": 14532,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/doorwayFront.glb",
+      "bytes": 13016,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/doorwayOpen.glb",
+      "bytes": 3256,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/dryer.glb",
+      "bytes": 17760,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/floorCorner.glb",
+      "bytes": 2524,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/floorCornerRound.glb",
+      "bytes": 5168,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/floorFull.glb",
+      "bytes": 2260,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/floorHalf.glb",
+      "bytes": 2264,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/hoodLarge.glb",
+      "bytes": 4652,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/hoodModern.glb",
+      "bytes": 3968,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenBar.glb",
+      "bytes": 6004,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenBarEnd.glb",
+      "bytes": 11084,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenBlender.glb",
+      "bytes": 18728,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenCabinet.glb",
+      "bytes": 10444,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenCabinetCornerInner.glb",
+      "bytes": 5184,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenCabinetCornerRound.glb",
+      "bytes": 13656,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenCabinetDrawer.glb",
+      "bytes": 15384,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenCabinetUpper.glb",
+      "bytes": 8168,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenCabinetUpperCorner.glb",
+      "bytes": 13712,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenCabinetUpperDouble.glb",
+      "bytes": 18184,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenCabinetUpperLow.glb",
+      "bytes": 7216,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenCoffeeMachine.glb",
+      "bytes": 13332,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenFridge.glb",
+      "bytes": 20116,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenFridgeBuiltIn.glb",
+      "bytes": 22616,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 5,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenFridgeLarge.glb",
+      "bytes": 30632,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenFridgeSmall.glb",
+      "bytes": 12988,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenMicrowave.glb",
+      "bytes": 11248,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenSink.glb",
+      "bytes": 23480,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 6,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenStove.glb",
+      "bytes": 54324,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 5,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/kitchenStoveElectric.glb",
+      "bytes": 18604,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 6,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/lampRoundFloor.glb",
+      "bytes": 6600,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/lampRoundTable.glb",
+      "bytes": 6604,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/lampSquareCeiling.glb",
+      "bytes": 5628,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/lampSquareFloor.glb",
+      "bytes": 5624,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/lampSquareTable.glb",
+      "bytes": 5624,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/lampWall.glb",
+      "bytes": 4828,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/laptop.glb",
+      "bytes": 5540,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/loungeChair.glb",
+      "bytes": 9648,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/loungeChairRelax.glb",
+      "bytes": 13904,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/loungeDesignChair.glb",
+      "bytes": 9136,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/loungeDesignSofa.glb",
+      "bytes": 9128,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/loungeDesignSofaCorner.glb",
+      "bytes": 13744,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/loungeSofa.glb",
+      "bytes": 9644,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/loungeSofaCorner.glb",
+      "bytes": 13412,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/loungeSofaLong.glb",
+      "bytes": 13112,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/loungeSofaOttoman.glb",
+      "bytes": 6960,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/paneling.glb",
+      "bytes": 3960,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/pillow.glb",
+      "bytes": 5044,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/pillowBlue.glb",
+      "bytes": 5056,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/pillowBlueLong.glb",
+      "bytes": 5088,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/pillowLong.glb",
+      "bytes": 5072,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/plantSmall1.glb",
+      "bytes": 8224,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/plantSmall2.glb",
+      "bytes": 12996,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/plantSmall3.glb",
+      "bytes": 8424,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/pottedPlant.glb",
+      "bytes": 7576,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/radio.glb",
+      "bytes": 25020,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/rugDoormat.glb",
+      "bytes": 13812,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/rugRectangle.glb",
+      "bytes": 3188,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/rugRound.glb",
+      "bytes": 10164,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/rugRounded.glb",
+      "bytes": 10876,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/rugSquare.glb",
+      "bytes": 3180,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/shower.glb",
+      "bytes": 52020,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/showerRound.glb",
+      "bytes": 72048,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 4,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/sideTable.glb",
+      "bytes": 8800,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/sideTableDrawers.glb",
+      "bytes": 19072,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/speaker.glb",
+      "bytes": 15744,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/speakerSmall.glb",
+      "bytes": 15244,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/stairs.glb",
+      "bytes": 21616,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/stairsCorner.glb",
+      "bytes": 21576,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/stairsOpen.glb",
+      "bytes": 39924,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/stairsOpenSingle.glb",
+      "bytes": 24600,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/stoolBar.glb",
+      "bytes": 11816,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/stoolBarSquare.glb",
+      "bytes": 9784,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/table.glb",
+      "bytes": 8196,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/tableCloth.glb",
+      "bytes": 9920,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/tableCoffee.glb",
+      "bytes": 8256,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/tableCoffeeGlass.glb",
+      "bytes": 9428,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/tableCoffeeGlassSquare.glb",
+      "bytes": 9448,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/tableCoffeeSquare.glb",
+      "bytes": 8276,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/tableCross.glb",
+      "bytes": 12140,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/tableCrossCloth.glb",
+      "bytes": 13852,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/tableGlass.glb",
+      "bytes": 9848,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/tableRound.glb",
+      "bytes": 6444,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/televisionAntenna.glb",
+      "bytes": 4500,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 1,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/televisionModern.glb",
+      "bytes": 6368,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/televisionVintage.glb",
+      "bytes": 19392,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/toaster.glb",
+      "bytes": 14924,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/toilet.glb",
+      "bytes": 18112,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/toiletSquare.glb",
+      "bytes": 17548,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/trashcan.glb",
+      "bytes": 6452,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 2,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/wall.glb",
+      "bytes": 3340,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/wallCorner.glb",
+      "bytes": 4460,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/wallCornerRond.glb",
+      "bytes": 10448,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/wallDoorway.glb",
+      "bytes": 6444,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/wallDoorwayWide.glb",
+      "bytes": 6468,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/wallHalf.glb",
+      "bytes": 3348,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 1,
+      "materials": 3,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/wallWindow.glb",
+      "bytes": 10744,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/wallWindowSlide.glb",
+      "bytes": 14564,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 4,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/washer.glb",
+      "bytes": 48104,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 2,
+      "materials": 6,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    },
+    {
+      "path": "apps/asset-lab-s116/models/4/Models/GLTF format/washerDryerStacked.glb",
+      "bytes": 64060,
+      "format": "glb",
+      "asset": {
+        "generator": "UniGLTF-1.24",
+        "version": "2.0"
+      },
+      "clips": [],
+      "meshes": 3,
+      "materials": 6,
+      "images": 0,
+      "skins": [],
+      "extensions": [
+        "KHR_materials_unlit"
+      ]
+    }
+  ],
+  "textures": {
+    "count": 761,
+    "bytes": 128242280,
+    "examples": [
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Preview.png",
+        "bytes": 2109533
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Brown.png",
+        "bytes": 35958
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Normal.png",
+        "bytes": 15099
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_BaseColor.png",
+        "bytes": 1570376
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_BaseColor_png.png",
+        "bytes": 1570376
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_Normal.png",
+        "bytes": 4326126
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_BaseColor.png",
+        "bytes": 1729467
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_BaseColor_png.png",
+        "bytes": 1729467
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_Normal.png",
+        "bytes": 4710013
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Dark_BaseColor.png",
+        "bytes": 1319410
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Normal.png",
+        "bytes": 3940537
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Roughness.png",
+        "bytes": 3277022
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Dark.png",
+        "bytes": 1384380
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Normal.png",
+        "bytes": 4252937
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Roughness.png",
+        "bytes": 3152049
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Eye_Brown.png",
+        "bytes": 35958
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Eye_Normal.png",
+        "bytes": 15097
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Hair_1_BaseColor.png",
+        "bytes": 1570376
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Hair_1_Normal.png",
+        "bytes": 3770683
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Hair_2_BaseColor.png",
+        "bytes": 1729467
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Hair_2_Normal.png",
+        "bytes": 4109628
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Dark_BaseColor.png",
+        "bytes": 1319410
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Light_BaseColor.png",
+        "bytes": 1317541
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Normal.png",
+        "bytes": 3420584
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Roughness.png",
+        "bytes": 1997719
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Dark.png",
+        "bytes": 1384380
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Ligh.png",
+        "bytes": 1389170
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Normal.png",
+        "bytes": 3687166
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Roughness.png",
+        "bytes": 1912686
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/Normals Unity - Godot/T_Eye_Normal.png",
+        "bytes": 15099
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/Normals Unity - Godot/T_Hair_1_Normal.png",
+        "bytes": 4326126
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/Normals Unity - Godot/T_Hair_2_Normal.png",
+        "bytes": 4710013
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/Normals Unity - Godot/T_Superhero_Female_Normal.png",
+        "bytes": 3940537
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Base Characters/Textures/Normals Unity - Godot/T_Superhero_Male_Normal.png",
+        "bytes": 4252937
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/T_Hair_1_BaseColor.png",
+        "bytes": 1570376
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/T_Hair_1_Normal.png",
+        "bytes": 4326126
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/T_Hair_2_BaseColor.png",
+        "bytes": 1729467
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/T_Hair_2_Normal.png",
+        "bytes": 4710013
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_BaseColor.png",
+        "bytes": 1570376
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_Normal.png",
+        "bytes": 4326126
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_BaseColor.png",
+        "bytes": 1729467
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_Normal.png",
+        "bytes": 4710013
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Textures/T_Hair_1_BaseColor.png",
+        "bytes": 1570376
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Textures/T_Hair_1_Normal.png",
+        "bytes": 3770683
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Textures/T_Hair_2_BaseColor.png",
+        "bytes": 1729467
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Textures/T_Hair_2_Normal.png",
+        "bytes": 4109628
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Textures/Normals Unity - Godot/T_Hair_1_Normal.png",
+        "bytes": 4326126
+      },
+      {
+        "path": "apps/asset-lab-s116/models/2/Universal Base Characters[Standard]/Hairstyles/Textures/Normals Unity - Godot/T_Hair_2_Normal.png",
+        "bytes": 4710013
+      },
+      {
+        "path": "apps/asset-lab-s116/models/3/Universal Animation Library 2[Standard]/Godot_Setup.png",
+        "bytes": 499312
+      },
+      {
+        "path": "apps/asset-lab-s116/models/3/Universal Animation Library 2[Standard]/Unity_Setup.png",
+        "bytes": 237945
+      },
+      {
+        "path": "apps/asset-lab-s116/models/3/Universal Animation Library 2[Standard]/Unreal_Setup.png",
+        "bytes": 148412
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Preview.png",
+        "bytes": 149661
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Sample.png",
+        "bytes": 143718
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomCabinetDrawer_NE.png",
+        "bytes": 2785
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomCabinetDrawer_NW.png",
+        "bytes": 2743
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomCabinetDrawer_SE.png",
+        "bytes": 3154
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomCabinetDrawer_SW.png",
+        "bytes": 3213
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomCabinet_NE.png",
+        "bytes": 1309
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomCabinet_NW.png",
+        "bytes": 1358
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomCabinet_SE.png",
+        "bytes": 1585
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomCabinet_SW.png",
+        "bytes": 1558
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomMirror_NE.png",
+        "bytes": 1591
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomMirror_NW.png",
+        "bytes": 1585
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomMirror_SE.png",
+        "bytes": 2087
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomMirror_SW.png",
+        "bytes": 2099
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomSinkSquare_NE.png",
+        "bytes": 2827
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomSinkSquare_NW.png",
+        "bytes": 2807
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomSinkSquare_SE.png",
+        "bytes": 2677
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomSinkSquare_SW.png",
+        "bytes": 2629
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomSink_NE.png",
+        "bytes": 2382
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomSink_NW.png",
+        "bytes": 2544
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomSink_SE.png",
+        "bytes": 2756
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathroomSink_SW.png",
+        "bytes": 2698
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathtub_NE.png",
+        "bytes": 5151
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathtub_NW.png",
+        "bytes": 5042
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathtub_SE.png",
+        "bytes": 5018
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bathtub_SW.png",
+        "bytes": 4931
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bear_NE.png",
+        "bytes": 1915
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bear_NW.png",
+        "bytes": 1935
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bear_SE.png",
+        "bytes": 2584
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bear_SW.png",
+        "bytes": 2634
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedBunk_NE.png",
+        "bytes": 8609
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedBunk_NW.png",
+        "bytes": 8621
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedBunk_SE.png",
+        "bytes": 8268
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedBunk_SW.png",
+        "bytes": 9094
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedDouble_NE.png",
+        "bytes": 5229
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedDouble_NW.png",
+        "bytes": 5248
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedDouble_SE.png",
+        "bytes": 5795
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedDouble_SW.png",
+        "bytes": 5888
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedSingle_NE.png",
+        "bytes": 4519
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedSingle_NW.png",
+        "bytes": 4387
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedSingle_SE.png",
+        "bytes": 4693
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bedSingle_SW.png",
+        "bytes": 4925
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/benchCushionLow_NE.png",
+        "bytes": 2126
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/benchCushionLow_NW.png",
+        "bytes": 2140
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/benchCushionLow_SE.png",
+        "bytes": 2112
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/benchCushionLow_SW.png",
+        "bytes": 2138
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/benchCushion_NE.png",
+        "bytes": 2795
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/benchCushion_NW.png",
+        "bytes": 2802
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/benchCushion_SE.png",
+        "bytes": 3012
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/benchCushion_SW.png",
+        "bytes": 3077
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bench_NE.png",
+        "bytes": 2927
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bench_NW.png",
+        "bytes": 3099
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bench_SE.png",
+        "bytes": 3087
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bench_SW.png",
+        "bytes": 3089
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosedDoors_NE.png",
+        "bytes": 3535
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosedDoors_NW.png",
+        "bytes": 3578
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosedDoors_SE.png",
+        "bytes": 2803
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosedDoors_SW.png",
+        "bytes": 2929
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosedWide_NE.png",
+        "bytes": 5605
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosedWide_NW.png",
+        "bytes": 5503
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosedWide_SE.png",
+        "bytes": 4833
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosedWide_SW.png",
+        "bytes": 5115
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosed_NE.png",
+        "bytes": 4389
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosed_NW.png",
+        "bytes": 4380
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosed_SE.png",
+        "bytes": 4352
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseClosed_SW.png",
+        "bytes": 4398
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseOpenLow_NE.png",
+        "bytes": 3162
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseOpenLow_NW.png",
+        "bytes": 3185
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseOpenLow_SE.png",
+        "bytes": 3259
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseOpenLow_SW.png",
+        "bytes": 3259
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseOpen_NE.png",
+        "bytes": 4540
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseOpen_NW.png",
+        "bytes": 4569
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseOpen_SE.png",
+        "bytes": 4417
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/bookcaseOpen_SW.png",
+        "bytes": 4464
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/books_NE.png",
+        "bytes": 1411
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/books_NW.png",
+        "bytes": 1432
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/books_SE.png",
+        "bytes": 1436
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/books_SW.png",
+        "bytes": 1405
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBedDrawerTable_NE.png",
+        "bytes": 1955
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBedDrawerTable_NW.png",
+        "bytes": 1946
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBedDrawerTable_SE.png",
+        "bytes": 2003
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBedDrawerTable_SW.png",
+        "bytes": 2018
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBedDrawer_NE.png",
+        "bytes": 1805
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBedDrawer_NW.png",
+        "bytes": 1818
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBedDrawer_SE.png",
+        "bytes": 2098
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBedDrawer_SW.png",
+        "bytes": 2127
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBed_NE.png",
+        "bytes": 1596
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBed_NW.png",
+        "bytes": 1686
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBed_SE.png",
+        "bytes": 2051
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetBed_SW.png",
+        "bytes": 2085
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetTelevisionDoors_NE.png",
+        "bytes": 2372
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetTelevisionDoors_NW.png",
+        "bytes": 2397
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetTelevisionDoors_SE.png",
+        "bytes": 3361
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetTelevisionDoors_SW.png",
+        "bytes": 3312
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetTelevision_NE.png",
+        "bytes": 2390
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetTelevision_NW.png",
+        "bytes": 2397
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetTelevision_SE.png",
+        "bytes": 3598
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cabinetTelevision_SW.png",
+        "bytes": 3538
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cardboardBoxClosed_NE.png",
+        "bytes": 1811
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cardboardBoxClosed_NW.png",
+        "bytes": 1804
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cardboardBoxClosed_SE.png",
+        "bytes": 1790
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cardboardBoxClosed_SW.png",
+        "bytes": 1832
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cardboardBoxOpen_NE.png",
+        "bytes": 2258
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cardboardBoxOpen_NW.png",
+        "bytes": 2292
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cardboardBoxOpen_SE.png",
+        "bytes": 2300
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/cardboardBoxOpen_SW.png",
+        "bytes": 2299
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/ceilingFan_NE.png",
+        "bytes": 2059
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/ceilingFan_NW.png",
+        "bytes": 2066
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/ceilingFan_SE.png",
+        "bytes": 2062
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/ceilingFan_SW.png",
+        "bytes": 2075
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairCushion_NE.png",
+        "bytes": 2416
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairCushion_NW.png",
+        "bytes": 2215
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairCushion_SE.png",
+        "bytes": 2424
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairCushion_SW.png",
+        "bytes": 2376
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairDesk_NE.png",
+        "bytes": 2805
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairDesk_NW.png",
+        "bytes": 2714
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairDesk_SE.png",
+        "bytes": 3533
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairDesk_SW.png",
+        "bytes": 3480
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairModernCushion_NE.png",
+        "bytes": 1871
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairModernCushion_NW.png",
+        "bytes": 1887
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairModernCushion_SE.png",
+        "bytes": 2240
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairModernCushion_SW.png",
+        "bytes": 2216
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairModernFrameCushion_NE.png",
+        "bytes": 2302
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairModernFrameCushion_NW.png",
+        "bytes": 2290
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairModernFrameCushion_SE.png",
+        "bytes": 2408
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairModernFrameCushion_SW.png",
+        "bytes": 2385
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairRounded_NE.png",
+        "bytes": 2393
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairRounded_NW.png",
+        "bytes": 2382
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairRounded_SE.png",
+        "bytes": 2530
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chairRounded_SW.png",
+        "bytes": 2535
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chair_NE.png",
+        "bytes": 2334
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chair_NW.png",
+        "bytes": 2295
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chair_SE.png",
+        "bytes": 2439
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/chair_SW.png",
+        "bytes": 2420
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/coatRackStanding_NE.png",
+        "bytes": 2545
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/coatRackStanding_NW.png",
+        "bytes": 2483
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/coatRackStanding_SE.png",
+        "bytes": 2472
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/coatRackStanding_SW.png",
+        "bytes": 2479
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/coatRack_NE.png",
+        "bytes": 2086
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/coatRack_NW.png",
+        "bytes": 2068
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/coatRack_SE.png",
+        "bytes": 2327
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/coatRack_SW.png",
+        "bytes": 2290
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerKeyboard_NE.png",
+        "bytes": 1446
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerKeyboard_NW.png",
+        "bytes": 1468
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerKeyboard_SE.png",
+        "bytes": 1527
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerKeyboard_SW.png",
+        "bytes": 1562
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerMouse_NE.png",
+        "bytes": 464
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerMouse_NW.png",
+        "bytes": 470
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerMouse_SE.png",
+        "bytes": 478
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerMouse_SW.png",
+        "bytes": 483
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerScreen_NE.png",
+        "bytes": 2088
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerScreen_NW.png",
+        "bytes": 2031
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerScreen_SE.png",
+        "bytes": 2130
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/computerScreen_SW.png",
+        "bytes": 2201
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/deskCorner_NE.png",
+        "bytes": 4353
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/deskCorner_NW.png",
+        "bytes": 4440
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/deskCorner_SE.png",
+        "bytes": 4162
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/deskCorner_SW.png",
+        "bytes": 4583
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/desk_NE.png",
+        "bytes": 3421
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/desk_NW.png",
+        "bytes": 3459
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/desk_SE.png",
+        "bytes": 3131
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/desk_SW.png",
+        "bytes": 3077
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorwayFront_NE.png",
+        "bytes": 2851
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorwayFront_NW.png",
+        "bytes": 2803
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorwayFront_SE.png",
+        "bytes": 2842
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorwayFront_SW.png",
+        "bytes": 2773
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorwayOpen_NE.png",
+        "bytes": 1596
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorwayOpen_NW.png",
+        "bytes": 1783
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorwayOpen_SE.png",
+        "bytes": 1626
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorwayOpen_SW.png",
+        "bytes": 1886
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorway_NE.png",
+        "bytes": 3784
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorway_NW.png",
+        "bytes": 3830
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorway_SE.png",
+        "bytes": 3933
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/doorway_SW.png",
+        "bytes": 3811
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/dryer_NE.png",
+        "bytes": 2680
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/dryer_NW.png",
+        "bytes": 2800
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/dryer_SE.png",
+        "bytes": 2949
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/dryer_SW.png",
+        "bytes": 2942
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorCornerRound_NE.png",
+        "bytes": 2223
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorCornerRound_NW.png",
+        "bytes": 2198
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorCornerRound_SE.png",
+        "bytes": 2172
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorCornerRound_SW.png",
+        "bytes": 2163
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorCorner_NE.png",
+        "bytes": 2179
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorCorner_NW.png",
+        "bytes": 2186
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorCorner_SE.png",
+        "bytes": 2161
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorCorner_SW.png",
+        "bytes": 2090
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorFull_NE.png",
+        "bytes": 2954
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorFull_NW.png",
+        "bytes": 3015
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorFull_SE.png",
+        "bytes": 2964
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorFull_SW.png",
+        "bytes": 3010
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorHalf_NE.png",
+        "bytes": 2486
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorHalf_NW.png",
+        "bytes": 2515
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorHalf_SE.png",
+        "bytes": 2428
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/floorHalf_SW.png",
+        "bytes": 2499
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/hoodLarge_NE.png",
+        "bytes": 2392
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/hoodLarge_NW.png",
+        "bytes": 2442
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/hoodLarge_SE.png",
+        "bytes": 2830
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/hoodLarge_SW.png",
+        "bytes": 2899
+      },
+      {
+        "path": "apps/asset-lab-s116/models/4/Isometric/hoodModern_NE.png",
+        "bytes": 2555
+      }
+    ],
+    "examplesTruncated": true
+  },
+  "creditFiles": [
+    "apps/asset-lab-s117/LICENSES.json"
+  ],
+  "note": "Metadados e nomes de arquivos não provam licença de redistribuição. Nenhum asset foi copiado."
+}

@@ -1,0 +1,16 @@
+# Player — Corredor Orbital · Neon R1
+
+Base local informada e conferida por diagnóstico: HEAD `cb02b0e17af8e180f1d9245291695639c84d5e82`, branch `experiment/distributed-worlds-p4b3`, build R7.3.1. Diagnóstico 03:00:21: 12/12 arquivos servidos correspondem aos arquivos em disco; browser_audits vazio. Usuário confirmou que o acetato apareceu. Causa da visibilidade intermitente não comprovada.
+
+## Decisões e escopo
+- Revisão individual do primeiro jogo antes de publicação. O catálogo preferencial apresenta uma única entrada Orbital; as duas versões anteriores não são alteradas nem removidas. Não modificar os outros experimentos.
+- Revisão derivada do pacote Orbital sonoro e código P5C já recuperado. Não há comprovação independente de que seja a edição Gemini exata recordada.
+- 65 objetos, seis módulos de 16 m em anel de 96 m, coordenadas locais limitadas. Reciclagem de módulos, obstáculos e alvos individual após cruzar +26 m, para longe da câmera. Não é criação estocástica infinita de setores novos; repete um percurso modular.
+- Nave rígida com asas afiladas e propulsores, paleta de azul/ciano/âmbar/verde/magenta. Câmera acompanha X/Y, FOV 54°, referencial Z estável. Velocidade nominal 10 m/s (0,30 m/passo de 30 ms), turbo inicial 16,67 m/s; resposta lateral nominal 9,67 m/s, altitude 5,33 m/s; aceleração por interpolação. Escudo 3 impactos, intervalo de proteção de 30 passos. Laser com cruzamento, pontos e reposição de combustível.
+- Reutiliza runtime residente, materialMaps, bindings, áudio A2 e guia R7.3.1. Campo opcional `overlay.telemetry` projeta valores de `meters` sem janela. Gráfico recolhido inicialmente; botão SVG de reset, controles nativos de navegação/laser/turbo preservados. GIL Timeline 0.1: scanner decorativo em loop de 6 s, relógio independente, não radar físico. Três páginas narráveis, sem música automática. Não amplia SES, física, biblioteca GLB nem interpretador GIL.
+- Material HTML publicado no Player e guia LLM; diagrama conceitual, não screenshot. Nenhum commit/push remoto autorizado nesta etapa. Não iniciar revisão dos outros experimentos antes do teste do usuário.
+
+## Verificação
+- Teste isolado do compilador AST recuperado: dois setores completos, 12 reciclagens, espaçamento de 16 m sem lacunas, limites laterais, turbo, impacto único, laser/reabastecimento/pontos e projeção de toda a nave em três proporções. Validação inicial da geometria/apresentação: 65 objetos, 68 derivadas, 3 cues. GIL original compilou, quadros diferentes e loop. Contratos dos 15 arquivos (12 ativos + 3 históricos) aprovados em fixture; registro real não disponível.
+- Gates locais de importação/ZIP/guia/overlay/telemetria/reutilização aprovados na cópia parcial. Chromium bloqueado por ERR_BLOCKED_BY_ADMINISTRATOR; não houve teste visual WebGL nem áudio real. Teste novo `tools/test_orbital_r1.mjs` usa SES e DynamicSystem real; executar no checkout via instalador. Não chamar esta etapa validada no Android até confirmação.
+- Critérios Android: nova entrada única; nave integralmente visível em retrato inclusive nas bordas; resposta rápida sem saltos; passagem de setor sem corte; scanner GIL visível, HUD legível e controles acessíveis; voltar ao catálogo e abrir outro experimento sem regressão. Só publicar com autorização explícita após curadoria.

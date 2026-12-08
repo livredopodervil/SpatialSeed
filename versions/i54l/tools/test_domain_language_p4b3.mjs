@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {executeProgramRequest} from '../packages/script-runtime/src/ProgramWorkerKernel.js';
+import {SpatialPlanCommitService} from '../packages/script-runtime/src/SpatialPlanCommitService.js';
+import {TransformHierarchyKernel} from '../packages/transform-hierarchy/src/index.js';
+import {compactSceneToInstanceGraph,projectInstanceGraphScene,normalizeInstanceGraph,normalizeDomainBounds,duplicateReferenceRoots,resolveInstanceOccurrence,resolveInstanceNode,updateInstanceOccurrenceRoot} from '../packages/instance-graph/src/index.js';
+import {SceneContextQuery} from '../packages/runtime-api/src/SceneContextQuery.mjs';
+const evaluate=(src,e)=>Function(...Object.keys(e),'return ('+src+')')(...Object.values(e)); // trusted fixture, NOT SES
+const source=readFileSync(new URL('../examples/procedures/ubs-p4b3.ss',import.meta.url),'utf8').replace(/^program\s+/,'');
+const run=src=>executeProgramRequest({runId:'p4b3',baseVersion:0,source:src,mode:'program',seed:0,geometryTypes:['box'],allowedCommands:['object.create.geometry'],maxCommands:100,maxOutput:10},{evaluate});
+const sandbox={revision:0,getSnapshot:()=>({objects:[]}),dispatch:()=>{throw Error('Unexpected mutation')}};
+let serial=0;
+const service=new SpatialPlanCommitService({sandbox,editor:{selection:{replaceMany(){}}},regionId:'test',geometryRegistry:{normalize:g=>({...g}),label:()=> 'box'},appearanceRuntime:{internLegacyMaterial(){throw Error('Unexpected asset mutation')}},createId:()=>`domain-${++serial}`});
+const result=run(source);assert.equal(result.type,'program.completed',JSON.stringify(result.error));
+const {objects}=service.validate(result.plan);
+const root=objects.find(o=>o.name==='UBS');const room=objects.find(o=>o.name==='Consultório');const table=objects.find(o=>o.name==='Mesa');const outside=objects.find(o=>o.name==='Marcador externo');
+assert.deepEqual(root.domain,{min:[-10,0,-8],max:[10,4,8]});assert.deepEqual(room.domain,{min:[-3,0,-2.5],max:[3,3,2.5]});
+assert.equal(outside.parentId,undefined);assert.ok(room.parentId===root.id);
+function context(nodes){const byId=new Map(nodes.map(o=>[o.id,o]));const kernel=new TransformHierarchyKernel(nodes);return new SceneContextQuery({sandbox:{revision:7,getObject:id=>byId.get(id),getObjectWorldMatrix:id=>kernel.worldMatrixOf(id)},selection:()=>({members:[]})});}
+const query=context(objects);const near=(a,b)=>assert.ok(a.every((v,i)=>Math.abs(v-b[i])<1e-7),JSON.stringify([a,b]));
+const k=new TransformHierarchyKernel(objects);const point=k.worldPointOf(room.id,[1,1,1]);
+let out=query.contains({domainId:room.id,point,expectedRevision:7});assert.equal(out.inside,true);near(out.local,[1,1,1]);
+assert.equal(query.contains({domainId:room.id,point:k.worldPointOf(room.id,[4,1,0])}).inside,false);
+assert.equal(query.contains({domainId:room.id,point:k.worldPointOf(room.id,[3,0,2.5])}).inside,true);
+assert.equal(query.contains({domainId:room.id,entityId:table.id}).inside,true);
+assert.equal(query.contains({domainId:root.id,entityId:outside.id}).inside,false);
+// No hierarchy requirement: an independent world-space point can be inside.
+assert.equal(query.contains({domainId:room.id,point:k.worldPointOf(room.id,[0,1,0])}).inside,true);
+assert.throws(()=>query.contains({domainId:room.id,point:[0,0,0],entityId:table.id}),/exatamente/);
+assert.throws(()=>query.contains({domainId:room.id,point:[0,0,0],expectedRevision:6}),/Cena mudou/);
+assert.throws(()=>query.contains({domainId:room.id,point:[NaN,0,0]}),/Ponto/);
+assert.throws(()=>query.contains({domainId:table.id,point:[0,0,0]}),/Domínio inexistente/);
+assert.deepEqual(query.inspect({scope:'ids',ids:[room.id],fields:['domain']}).items[0].domain,room.domain);
+const raw=JSON.parse(JSON.stringify(compactSceneToInstanceGraph({objects})));const nodes=projectInstanceGraphScene(raw).objects;
+const saved=nodes.find(o=>o.name===room.name);assert.deepEqual(saved.domain,room.domain);assert.deepEqual(nodes.find(o=>o.id===root.id).domain,root.domain);
+const k2=new TransformHierarchyKernel(nodes);near(k2.worldPointOf(saved.id,[1,1,1]),point);
+assert.equal(context(nodes).contains({domainId:saved.id,point}).inside,true);
+assert.deepEqual(resolveInstanceNode(raw,raw.objects.find(o=>o.id===root.id)).domain,root.domain);
+assert.deepEqual(resolveInstanceOccurrence(raw,saved.id).object.domain,room.domain);
+// Force the non-compiled projection path with a nested transform override.
+const changed=updateInstanceOccurrenceRoot(raw.objects.find(o=>o.id===root.id),saved.instancePath,{name:'Sala alterada'});
+const overridden={...raw,objects:raw.objects.map(o=>o.id===root.id?changed:o)};
+assert.deepEqual(projectInstanceGraphScene(overridden).objects.find(o=>o.name==='Sala alterada').domain,room.domain);
+const copy=duplicateReferenceRoots(raw,[{sourceId:root.id,id:'copy',position:[100,0,0]}]).scene;
+const copyNodes=projectInstanceGraphScene(copy).objects;assert.deepEqual(copyNodes.find(o=>o.id==='copy').domain,root.domain);
+assert.ok(copyNodes.some(o=>o.instanceRootId==='copy'&&o.name===room.name&&JSON.stringify(o.domain)===JSON.stringify(room.domain)));
+const invalidGraph=structuredClone(raw.instanceGraph);Object.values(invalidGraph.definitions).find(d=>d.domain).domain.max=[-1,-1,-1];assert.throws(()=>normalizeInstanceGraph(invalidGraph),/Domínio/);
+for(const bad of [null,{min:[0,0,0],max:[0,1,1]},{min:[0,0,'0'],max:[1,1,1]},{min:new Array(3),max:[1,1,1]},{min:[0,0,0],max:[1,Infinity,1]},{min:[0,0,0],max:[1,1,1],authority:'x'}]) assert.throws(()=>normalizeDomainBounds(bad));
+for(const src of ['spatial.domain({})','spatial.domain({bounds:{min:[0,0,0],max:[0,1,1]}})','spatial.create("box",{domain:{min:[0,0,0],max:[1,1,1]}})']) assert.equal(run(src).type,'program.failed',src);
+const forged=structuredClone(result.plan);forged.commands[0].args.domain.max=[0,0,0];assert.throws(()=>service.validate(forged),/Domínio/);
+console.log('PASS P4B3: nested domains, affine point containment, independent references, roundtrip, occurrence lookup, overrides, duplicate, malformed plans and graph (trusted fixture; not SES).');

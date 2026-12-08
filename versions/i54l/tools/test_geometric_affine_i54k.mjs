@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';
+import {planarMatrix,planarPoint,planarTransform,planarScaleHandles,scaleHandleMatrix,compilePlanarScript,evaluatePlanarScript,transformStringMatrix} from '../packages/acoustic-runtime/src/GeometricAffine.mjs';
+import {createLocalBoundsScaleHandleSet} from '../packages/math-affine/src/BoundsScale.js';
+const eq=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+const p={x:30,y:40},m=planarTransform({center:{x:10,y:20},angle:Math.PI/2,scaleX:2,scaleY:3,dx:1,dy:2}),v=planarPoint(m,p);eq(v.x,-29);eq(v.y,82);
+assert.equal(createLocalBoundsScaleHandleSet({min:[0,0,0],max:[10,10,10]}).handles.length,8);
+const handles=planarScaleHandles([{x:0,y:0},{x:100,y:50}],1);assert.equal(handles.length,8);const right=handles.find(h=>h.kind==='edge'&&h.point[0]===100&&h.axes.x);const stretch=scaleHandleMatrix(right,{x:200,y:25});assert.deepEqual(planarPoint(stretch,{x:0,y:50}),{x:0,y:50});assert.deepEqual(planarPoint(stretch,{x:100,y:50}),{x:200,y:50});const diagonal=handles.find(h=>h.kind==='corner'&&h.point[0]===100&&h.point[1]===50);const both=scaleHandleMatrix(diagonal,{x:200,y:100});assert.deepEqual(planarPoint(both,{x:100,y:50}),{x:200,y:100});
+const script=compilePlanarScript([{type:'move',value:['20*sin(pi*t/2)',0,0]},{type:'matrix',value:[1,0,0,0,.5,1,0,0,0,0,1,0,0,0,0,1]}]);assert.deepEqual(planarPoint(evaluatePlanarScript(script,{time:1}),{x:10,y:20}),{x:40,y:20});assert.throws(()=>planarMatrix([{type:'rotate',value:[30,0,0]}]),/plano XY/);assert.throws(()=>planarMatrix([{type:'scale',value:[0,1,1]}]),/singular/);assert.throws(()=>transformStringMatrix([{a:{x:0,y:0},b:{x:25,y:0}}],planarTransform({scaleX:.1})),/mínimo/);
+console.log('PASS I5.4k: kernel nativo, 8 alças planas, pivô oposto, escala de um eixo e uniforme, cisalhamento, expressões e rejeição de transformação inválida.');

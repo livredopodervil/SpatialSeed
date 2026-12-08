@@ -1,0 +1,21 @@
+{
+  "version": "spatialseed.stage/1",
+  "title": "Cordas desenháveis · Harpa geométrica",
+  "entry": [
+    0,
+    0.5,
+    0
+  ],
+  "context": {
+    "presentation": {
+      "title": "Harpa geométrica",
+      "hudMode": "overlay",
+      "text": "Desenhe cordas retas com o dedo. O comprimento determina a frequência (tensão e densidade constantes). Mude para tocar e atravesse as cordas. Incline o telefone para variar o volume; acelere lateralmente para modular a afinação. Ative áudio e sensores explicitamente. Use os botões de zoom ou a pinça de dois dedos em Desenhar/Navegar/Editar; no modo Tocar os dedos continuam independentes. Grade numerada, Lock grade, Alinhar H/V e edição das extremidades usam coordenadas lógicas; zoom não altera a frequência. Experimento proposto por Rogério Duarte.",
+      "stringInstrument": true,
+      "classicalTrack": "bach",
+      "musicScope": false
+    }
+  },
+  "geometry": "program\nconst cube=spatial.create('box',{name:'Referência do instrumento',position:entry,size:[0.1,0.1,0.1],color:'#182736',collisionMode:'none'});\nreturn {version:'spatialseed.stage-presentation/1',direct:true,player:cube,intervalMs:40,camera:{eye:[0,3,6],look:[0,0,0],follow:[false,false,false],fov:45},inputs:[],controls:[{id:'power',label:'Iniciar / Pausar',action:'toggle'}],bindings:[{target:cube,visible:false}]};",
+  "system": "program\nsystem.define({version:'spatialseed.system/1',id:'harpa-geometrica',timeUnit:'step',entities:[{id:'instrument',state:{ready:1}}],inputs:[],derived:[],operators:[],events:[],relations:[]});"
+}

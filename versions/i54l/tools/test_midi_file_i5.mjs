@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {parseMidiFile} from '../packages/acoustic-runtime/src/MidiFile.mjs';
+const str=s=>Array.from(s,c=>c.charCodeAt(0));
+const be=(n,k)=>Array.from({length:k},(_,i)=>(n>>>((k-i-1)*8))&255);
+const smf=(tracks,format=tracks.length===1?0:1,ppqn=480)=>Uint8Array.from([...str('MThd'),0,0,0,6,...be(format,2),...be(tracks.length,2),...be(ppqn,2),...tracks.flatMap(t=>[...str('MTrk'),...be(t.length,4),...t])]);
+const eot=[0,255,47,0], tempo=[0,255,81,3,7,161,32,0x83,0x60,255,81,3,15,66,64,...eot];
+const notes=[0,0xc0,5,0,0x90,60,100,0,64,90,0x83,0x60,60,0,0,0x80,64,20,0,0xb0,64,127,0,0x90,67,120,0x83,0x60,67,0,0,0xb0,64,0,...eot];
+const r=parseMidiFile(smf([tempo,notes]));assert.equal(r.trackCount,2);assert.equal(r.durationSeconds,1.5);assert.deepEqual(r.events.filter(x=>x.type==='noteOn').map(x=>[x.note,x.seconds]),[[60,0],[64,0],[67,.5]]);assert.deepEqual(r.events.filter(x=>x.type==='noteOff').map(x=>[x.note,x.seconds]),[[60,.5],[64,.5],[67,1.5]]);assert.equal(r.events.filter(x=>x.type==='controlChange').length,2);assert.equal(r.events.find(x=>x.type==='programChange').program,5);
+const other=parseMidiFile(smf([[0,0xf0,2,1,0xf7,0,0xe9,0,64,0,0xd9,44,...eot]]));assert.equal(other.events[0].value,0);assert.equal(other.events[0].channel,9);assert.equal(other.events[1].pressure,44);
+for(const data of [smf([[0,60,100,...eot]]),smf([[0,0x90,200,1,...eot]]),smf([[0,0x90,60,1]]),smf([eot],2),smf([eot],0,0xe728),smf([[0x81,0x81,0x81,0x81,0,...eot]]),smf([notes]).subarray(0,-1)])assert.throws(()=>parseMidiFile(data),/MIDI:/);
+assert.throws(()=>parseMidiFile(smf([notes]),{maxEvents:1}),/orçamento/);assert.throws(()=>parseMidiFile(smf([notes]),{maxSeconds:.1}),/duração/);assert.throws(()=>parseMidiFile(smf([notes]),{maxBytes:8}),/limite/);
+console.log('PASS MIDI I5: format 0/1, tempo map, simultaneous notes, running status, control/program/bend, malformed and budget limits');

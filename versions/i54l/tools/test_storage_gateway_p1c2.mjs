@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {BrowserProjectFileGateway} from '../packages/platform-web/src/BrowserProjectFileGateway.js';
+import {isHybrid,gzip,encodeProject} from '../packages/platform-web/src/ProjectStorageCodec.mjs';
+import {tests} from './test_storage_codec_p1c2.mjs';
+const example={format:'spatial-seed',schemaVersion:4,scene:{objects:[{id:'a',geometry:{type:'tube',points:[[0,0,0],[Math.PI,Math.SQRT2,1/3]]}}]},metadata:{name:'teste'}};
+const text=process.argv[2]?await readFile(process.argv[2],'utf8'):JSON.stringify(example,null,2);
+const payload={prepared:true,text,filename:'teste.spatialseed',mediaType:'application/json;charset=utf-8'};
+let blob,link,downloads=0;
+const windowRef={setTimeout:()=>0};
+const documentRef={createElement:()=>({click(){downloads++;},remove(){}}),body:{appendChild(x){link=x}}};
+const urlApi={createObjectURL(b){blob=b;return 'blob:fixture'},revokeObjectURL(){}};
+const gateway=new BrowserProjectFileGateway({windowRef,documentRef,urlApi,BlobCtor:Blob});
+const old=await gateway.save(payload);assert.equal(await blob.text(),text);assert.equal(old.filename,'teste.spatialseed');console.log('PASS JSON save unchanged');
+assert.equal((await gateway.readFile(new File([text],'teste.spatialseed.json'))).text,text);console.log('PASS legacy JSON open');
+const oldHandle={id:'unchanged'};gateway.fileHandle=oldHandle;
+const result=await gateway.saveCompact(payload);assert.equal(gateway.fileHandle,oldHandle);assert.equal(result.filename,'teste.ssbin');assert.equal(link.download,'teste.ssbin');assert(isHybrid(new Uint8Array(await blob.arrayBuffer())));assert.equal(result.bytes,blob.size);const packed=blob;
+assert.deepEqual(JSON.parse((await gateway.readFile(new File([packed],'renamed.json'))).text),JSON.parse(text));console.log('PASS binary download + magic detection, no overwrite');
+const broken=new Uint8Array(await packed.arrayBuffer());broken[12]^=1;await assert.rejects(()=>gateway.readFile(new File([broken],'bad.ssbin')));assert.equal(downloads,2);console.log('PASS corrupt binary rejected before restore');
+const lib=new BrowserProjectFileGateway({windowRef,documentRef,urlApi,BlobCtor:Blob,fileType:{description:'procedures',accept:{'application/json':['.ssproc.json']}}});await assert.rejects(()=>lib.saveCompact(payload));assert.equal((await lib.readFile(new File(['{}'],'lib.ssproc.json'))).text,'{}');console.log('PASS procedure file gateway unchanged');
+const native=new BrowserProjectFileGateway({windowRef:{...windowRef,showOpenFilePicker:async()=>[{getFile:async()=>new File([packed],'native.ssbin')}]},documentRef,urlApi});assert.deepEqual(JSON.parse((await native.open()).text),JSON.parse(text));console.log('PASS native file open');
+const nativeSave=new BrowserProjectFileGateway({windowRef:{...windowRef,showSaveFilePicker:async()=>({name:'native.spatialseed',createWritable:async()=>({write:async(t)=>assert.equal(t,text),close:async()=>{}})})},documentRef,urlApi});assert((await nativeSave.save(payload,{saveAs:true})).saved);console.log('PASS native JSON write unchanged');
+assert.equal((await tests()).pass,11);console.log('PASS codec 11 cases');
+const raw=new TextEncoder().encode(text),compact=new TextEncoder().encode(JSON.stringify(JSON.parse(text)));const times={json:[],hybrid:[],readJson:[],readHybrid:[]};for(let i=0;i<7;i++){let t=performance.now();await gzip(compact);times.json.push(performance.now()-t);t=performance.now();await encodeProject(text);times.hybrid.push(performance.now()-t);t=performance.now();JSON.parse((await gateway.readFile(new File([text],'x.json'))).text);times.readJson.push(performance.now()-t);t=performance.now();JSON.parse((await gateway.readFile(new File([packed],'x.ssbin'))).text);times.readHybrid.push(performance.now()-t);}
+console.log(JSON.stringify({scope:'Node, same document, simulated browser gateway, no DOM/PWA',original:raw.length,compact:compact.length,gzip:(await gzip(compact)).length,hybrid:packed.size,medianMs:Object.fromEntries(Object.entries(times).map(([k,v])=>[k,v.sort((a,b)=>a-b)[3]]))}));

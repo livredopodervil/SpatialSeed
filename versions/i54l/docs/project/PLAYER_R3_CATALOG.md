@@ -1,0 +1,25 @@
+# Player R3 — catálogo educacional, ZIP e portabilidade da Estação
+Data: 03/12/2026 (Brasília). Base: cb02b0e17af8e180f1d9245291695639c84d5e82, branch experiment/distributed-worlds-p4b3, com Player R2 e LLM-R1. Os hashes dos arquivos editados foram comparados aos artefatos anteriores quando disponíveis. A execução de jogos R2 foi confirmada pelo usuário; editor completo e links LLM-R1 ainda não confirmados visualmente.
+
+## Player
+- Sete entradas existentes preservadas; cinco originais EF9 adicionados sem alteração de bytes: parábolas, Wilson, ilhas de calor, logística ferroviária e alavancas. Controles físicos existentes continuam sujeitos ao alcance e à interação por toque no mundo. Medidores do editor não são HUD no Player; a interface declarativa fica para etapa posterior.
+- ZIP de texto: armazenado ou DEFLATE pelo navegador, até 2 MB compactados, 4 MB declarados descompactados, 128 membros e 32 experiências por importação. Suporta programas .ss, pacotes stage/1 e catálogos portáteis player-catalog/1 (inclusive em subpastas); índices que apontam para arquivos são ignorados e os pacotes presentes são importados diretamente. Não executa scripts, testes de infraestrutura, HTML, assets, arquivos aninhados ZIP ou dependências externas. Nenhuma extração para disco. Rejeita caminhos inseguros, CRC divergente, criptografia, ZIP64 e expansão excessiva. Importação não executa; sessão e orçamentos SES preservados.
+- Jogar é ação primária, acima do catálogo no layout móvel. Guia HTML legível com download MD e referência técnica; ambos os guias textuais estão no precache. Sem biblioteca ZIP externa; módulo importado apenas quando solicitado.
+- Música padrão: bootstrap configura `music: null` em vez de `assets/audio/music.ogg` (não MP3). Não apaga arquivo físico, para preservar outros consumidores não auditados. Efeitos J27, áudio autoral e A2 preservados. A chamada de play sem configuração retorna false no GameAudioRuntime. Não muda o Gamebras independente.
+
+## Portabilidade da Estação — análise, não implementação
+Fonte: gamebras-port-r1-20261203-230447-846487.zip; `demo-estacao-j21.mjs`, `demo-estacao-j21.json`, `demo-hud-j22.mjs`, `ubs.spatialseed` e `game.mjs`. A receita constrói sala 18×12, piso, paredes, degraus, plataforma, mobiliário, avatar canônico e adversário. `attachDemoAssets` chama `asset.visual.attach`, `game.demo.refresh.j27`, `character.animation.asset.load` e `game.demo.enemy.j27`; HUD usa `game.config.set`, `game.demo.action.j22`, `game.demo.resize.j21`, `game.input.set`, `game.status`. Modelos externos e composição `dummy-j28.json` não vieram na coleta. A edição exata S1.93 não está confirmada.
+
+| Capacidade | Estado da linguagem stage/1 |
+|---|---|
+| Sala, obstáculos e proxies de móveis | Criáveis com spatial.create; dimensão/posição/pivô devem ser preservados. |
+| Movimento, corrida, salto e colisão estática | Modo não direto já chama game.start no GameRuntime existente; equivalência não verificada. |
+| GLB e rig de avatar/adversário | Host possui comandos; stage.prepare autoriza somente object.create.geometry e system.define; sem vínculo declarativo equivalente para asset.visual.attach e character.animation.asset.load. |
+| Soco e impacto | Runtime nativo possui ações; apresentação direta tem canais limitados e não oferece contrato para Melee_Hook e adversário J27. Não confundir aproximação matemática com port integral. |
+| Móveis, assentos, escala, patrulha | A aplicação original usa comandos específicos J22/J27. Necessário auditar exposição genérica de capacidades, não duplicar runtime nem liberar execução arbitrária de comandos do host. |
+| UI e áudio | Efeitos nativos e A2 existem; HUD e modulação contínua ainda pendentes. |
+
+Portabilidade integral não pode ser certificada agora. Próximo teste: executar a Estação nativa e uma descrição de geometria equivalente, comparar trajetórias, colisões, soco, interação, escala e aparência; registrar diferenças por contrato. Não acrescentar essas capacidades nesta fatia. Reusar GameRuntime, serviços de assets, hierarquia e eventos antes de projetar extensões SES serializáveis. A convergência inclui Estúdio SVG, GIL, RD Audio e demais aplicações, não só Gamebras.
+
+## Validação e três cópias
+IA: reconstrução parcial verificada; parser ZIP testado em Node 22.16 (incluindo lote real, fixture armazenada, fixture DEFLATE/catálogo, CRC e caminho inválidos); cinco pacotes passaram em VM isolada com compilador de expressões e contrato de apresentação reais e geometria simulada, não SES/registro real nem execução de jogo. Syntax check. Gate no checkout: test_player_r1, test_player_identity_r2, test_player_zip_r3 e catálogo via importmap local/SES; gerar e verificar handbook e precache. Medidas de boot seguem disponíveis; não há novas medidas Android. Guia HTML e importador não carregam motor na abertura. Usuário: aplicação depende do instalador e teste mínimo no Android; remoto GitHub não verificado nem alterado. Sem commit/push/reset/merge. Não publicar se gates falharem. Próximo: HUD declarativo e análise de port conforme prioridade do usuário. Preservar autoria de Rogério Duarte e fontes dos experimentos.

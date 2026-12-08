@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validateStageAudio} from '../apps/web/systems/stage-audio-contract.mjs';
+import {createStageAudio} from '../apps/web/systems/stage-audio.mjs';
+import {createViewportOverlay} from '../apps/web/player/viewport-overlay.mjs';
+import {prepareGil} from '../apps/web/player/gil-provider.mjs';
+import {IMPACT_GIL,createHitObserver} from '../apps/web/player/impact-feedback.mjs';
+const file='assets/audio/r9a-impact.wav';const raw={version:'spatialseed.stage-audio/2',sampleRate:24000,compositions:[],files:[{id:'impact',src:file}],mix:{master:.5,effects:.8},cues:[{id:'hit',composition:'impact',trigger:'model.hit',gain:.5,voices:3}]};const check=r=>validateStageAudio(r,(name,type)=>assert.deepEqual([name,type],['model.hit','boolean']));const spec=check(raw);
+for(const src of ['https://example.com/a.wav','//example.com/a.wav','assets/audio/../a.wav','assets/audio/a.wav?x=1','assets/audio/a%2fb.wav','data:audio/wav;base64,AA'])assert.throws(()=>check({...raw,files:[{id:'impact',src}]}),/URL/);
+assert.throws(()=>check({...raw,cues:[{...raw.cues[0],voices:5}]}));assert.throws(()=>check({...raw,mix:{master:1,effects:1}}),/ganhos/);
+let ids=0,played=[],stopped=[],revoked=[],flag=false;
+const audio=createStageAudio(spec,{makeRuntime:()=>{const id=++ids;return {stopAll(){stopped.push(id)},stopEffects(){stopped.push(id)},playEffect(name,clip){played.push([id,name,clip.src,clip.volume]);return Promise.resolve()}}},makeUrl:()=>{throw Error('Arquivo não deve ser sintetizado');},revokeUrl:u=>revoked.push(u)});
+for(let i=0;i<4;i++){flag=false;audio.update(()=>flag,true);flag=true;audio.update(()=>flag,true);audio.update(()=>flag,true);}
+assert.deepEqual(played.map(p=>p[0]),[1,2,3,1]);assert.ok(played.every(p=>p[2]===file&&Math.abs(p[3]-.2)<1e-9));audio.pause();audio.dispose();assert.equal(revoked.length,0);assert.equal(audio.status().started,4);
+for(const name of ['swing','impact']){const b=readFileSync(new URL(`../apps/web/assets/audio/r9a-${name}.wav`,import.meta.url));assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.readUInt32LE(24),24000);assert.equal(b.readUInt16LE(22),1);assert.equal(b.readUInt32LE(4)+8,b.length);assert.ok(b.length>10000);}
+let hits=0;const observe=createHitObserver(()=>hits++),game=(n,id='a')=>({state:'running',demoEnemyJ27:{id,hits:n}});observe(game(0));observe(game(0));observe(game(1));observe(game(1));observe(game(2));observe(game(0,'b'));observe(game(1,'b'));observe({state:'idle'});observe(game(5,'b'));assert.equal(hits,3);
+const gil=await prepareGil(IMPACT_GIL);assert.match(gil.frame(0),/opacity="0.22"/);assert.match(gil.frame(.14),/opacity="0.11"/);assert.doesNotMatch(gil.frame(.31),/data-object="flash"/);
+class E{constructor(tag){this.tag=tag;this.children=[];this.hidden=false;this.attrs={};this.style={};}append(...x){this.children.push(...x);}replaceChildren(...x){this.children=x;}setAttribute(k,v){this.attrs[k]=v;}getAttribute(k){return this.attrs[k]??null;}removeAttribute(k){delete this.attrs[k];}remove(){}}
+const doc={body:new E('body'),createElement:t=>new E(t),createElementNS:(_,t)=>new E(t)},calls=[];const ov=createViewportOverlay({doc,invoke:async id=>calls.push(id)});ov.setGlass(true);ov.setPage({overlay:{controls:true,media:false,graph:false}});ov.render({active:true,controls:[{id:'behavior.attack',label:'Socar',action:'native'}],meters:[]});const g=ov.root.children[2].children[0].children[0];let prevented=0;const touch={pointerId:2,pointerType:'touch',isPrimary:false,preventDefault(){prevented++},stopPropagation(){}};await g.onpointerdown(touch);await g.onclick({detail:1});assert.deepEqual(calls,['behavior.attack']);assert.equal(prevented,1);await g.onclick({detail:0});assert.deepEqual(calls,['behavior.attack','behavior.attack']);await g.onpointerdown({...touch,pointerType:'mouse',button:2});assert.equal(calls.length,2);ov.clear();
+console.log('PASS R9a: local audio URLs, budgets, 3-voice rotation, gain, cleanup, WAV headers, GIL impact frames and actual-hit observer, non-primary pointer and click dedup. Fake media and DOM.');

@@ -1,0 +1,78 @@
+{
+  "ceramica": {
+    "path": "shared-assets/ceramica-detalhe.webp",
+    "kind": "surface"
+  },
+  "concreto": {
+    "path": "shared-assets/concreto-detalhe.webp",
+    "kind": "surface"
+  },
+  "grama": {
+    "path": "shared-assets/grama-detalhe.webp",
+    "kind": "surface"
+  },
+  "parede": {
+    "path": "shared-assets/parede-detalhe.webp",
+    "kind": "surface"
+  },
+  "verde": {
+    "path": "shared-assets/verde-detalhe.webp",
+    "kind": "surface"
+  },
+  "madeira": {
+    "path": "shared-assets/madeira-detalhe.webp",
+    "kind": "surface"
+  },
+  "cadeira-visitante": {
+    "path": "shared-assets/cadeira-visitante.webp",
+    "kind": "sprite"
+  },
+  "mesa-consulta": {
+    "path": "shared-assets/mesa-consulta.webp",
+    "kind": "sprite"
+  },
+  "maca-exame": {
+    "path": "shared-assets/maca-exame.webp",
+    "kind": "sprite"
+  },
+  "medico-marcha": {
+    "path": "shared-assets/medico-marcha.webp",
+    "kind": "sprite",
+    "frames": 4,
+    "rows": 4,
+    "row": 0,
+    "fps": 4
+  },
+  "sinalizacao": {
+    "path": "shared-assets/sinalizacao.png",
+    "kind": "sprite"
+  },
+  "teste-uv-s127": {
+    "path": "shared-assets/teste-uv-s127.svg",
+    "kind": "surface"
+  },
+  "ceramica-original": {
+    "path": "shared-assets/ceramica.webp",
+    "kind": "surface"
+  },
+  "madeira-original": {
+    "path": "shared-assets/madeira.webp",
+    "kind": "surface"
+  },
+  "concreto-original": {
+    "path": "shared-assets/concreto.webp",
+    "kind": "surface"
+  },
+  "parede-original": {
+    "path": "shared-assets/parede.webp",
+    "kind": "surface"
+  },
+  "verde-original": {
+    "path": "shared-assets/verde.webp",
+    "kind": "surface"
+  },
+  "grama-original": {
+    "path": "shared-assets/grama.webp",
+    "kind": "surface"
+  }
+}

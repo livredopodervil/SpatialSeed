@@ -1,0 +1,1671 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script id="ss-player-route">(()=>{const u=new URL(location.href);if(!u.search&&!u.hash){location.replace(new URL('./player/',u));return;}if(u.searchParams.get('playerFrame')==='1'&&window.parent!==window)document.documentElement.classList.add('ss-player-frame');})();</script>
+<style>html.ss-player-frame body>:not(#world):not(#game-hud):not(#error-box):not(#ss-player-scene-controls):not(#ss-player-overlay){visibility:hidden!important;pointer-events:none!important}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111d">
+<meta name="application-name" content="Spatial Seed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/spatial-seed.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./systems/stage.css">
+<link rel="stylesheet" href="./workspace.css?build=20261203-p5c2-camera-r1">
+<title>SpatialSeed 0.2.4 — P5B estabilidade experimental</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three.module.js",
+    "three/addons/": "../../vendor/addons/"
+  }
+}
+</script>
+<script id="ss-boot-audit">
+(() => {
+  if (new URL(location.href).searchParams.get('bootAudit') !== '1') return;
+  try {
+    const marks=[], cap=2048;
+    performance.setResourceTimingBufferSize?.(cap);
+    let overflow=false, completed=null;
+    performance.addEventListener?.('resourcetimingbufferfull',()=>{overflow=true;});
+    const round=n=>Number.isFinite(n)?Math.round(n*100)/100:null;
+    const path=u=>{try{const x=new URL(u,location.href);return x.origin===location.origin?x.pathname:x.origin;}catch{return 'unknown';}};
+    const mark=d=>{if(marks.length<64)marks.push({stage:String(d.stage),percent:d.percent,ms:d.ms});};
+    const snapshot=(state)=>{
+      const n=performance.getEntriesByType('navigation')[0];
+      const items=performance.getEntriesByType('resource').slice(0,cap).map(r=>({path:path(r.name),type:r.initiatorType,startMs:round(r.startTime),durationMs:round(r.duration),transferBytes:r.transferSize,encodedBytes:r.encodedBodySize,decodedBytes:r.decodedBodySize,workerStartMs:round(r.workerStart),responseEndMs:round(r.responseEnd)}));
+      return {schema:'spatialseed.boot-audit/1',timestamp:new Date().toISOString(),url:path(location.href),build:document.documentElement.dataset.build??null,controllerBuild:document.documentElement.dataset.controllerBuild??null,controller:navigator.serviceWorker?.controller?path(navigator.serviceWorker.controller.scriptURL):null,online:navigator.onLine,visibility:document.visibilityState,standalone:matchMedia('(display-mode: standalone)').matches,scenario:new URL(location.href).searchParams.get('scenario')?.slice(0,40)??null,state,elapsedMs:round(performance.now()),marks:marks.map((m,i)=>({...m,sincePreviousMs:i?m.ms-marks[i-1].ms:m.ms})),navigation:n?Object.fromEntries(['type','startTime','workerStart','fetchStart','responseStart','responseEnd','domInteractive','domContentLoadedEventEnd','loadEventEnd','transferSize','encodedBodySize','decodedBodySize'].map(k=>[k,n[k]])):null,paints:performance.getEntriesByType('paint').map(p=>({name:p.name,ms:round(p.startTime)})),resourceCount:items.length,resourceBufferPossiblyTruncated:overflow||items.length>=cap,transferBytesReported:items.reduce((a,r)=>a+(r.transferBytes||0),0),encodedBytesReported:items.reduce((a,r)=>a+(r.encodedBytes||0),0),slowestResources:[...items].sort((a,b)=>b.durationMs-a.durationMs).slice(0,20),resources:items};
+    };
+    const finish=state=>{try{completed=snapshot(state);}catch(e){console.warn('Auditoria de boot:',e);}};
+    window.__SS_BOOT_AUDIT__={mark,finish};
+    const install=()=>{
+      const b=document.createElement('button');b.type='button';b.textContent='Baixar auditoria';b.setAttribute('aria-label','Baixar auditoria de carregamento');
+      b.style.cssText='position:fixed;top:8px;right:8px;z-index:2147483647;padding:8px 12px;background:#17334e;color:white;border:1px solid #91b9da;border-radius:6px;font:13px sans-serif';
+      b.onclick=()=>{try{const report={...(completed??snapshot('partial'))};try{report.runtimeMetricsAtDownload=window.__SPATIAL_SEED__?.metrics?.()??null;}catch{report.runtimeMetricsAtDownload=null;}const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='spatialseed-boot-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){console.warn('Exportação da auditoria:',e);}};
+      document.body.append(b);
+    };
+    if(document.body)install();else document.addEventListener('DOMContentLoaded',install,{once:true});
+  } catch(e){console.warn('Auditoria indisponível:',e);}
+})();
+</script>
+</head>
+<body>
+<canvas id="world"></canvas>
+  <img id="stage-svg-view" hidden alt="Projeção vetorial ao vivo">
+<aside id="game-hud" hidden aria-label="Controles do modo jogo">
+  <details id="stage-hud" hidden><summary>Experimento</summary><output id="stage-game-status"></output><div id="stage-controls"></div><div id="stage-meters"></div><svg id="stage-chart" viewBox="0 0 240 84" role="img" aria-label="Série de estado"></svg><details><summary>Animações disponíveis</summary><output id="stage-clips"></output><select id="stage-clip-select" aria-label="Animação disponível"></select><button id="stage-clip-play" type="button">Testar pose</button><button id="stage-clip-cancel" type="button">Voltar ao movimento</button></details></details>
+  <output id="game-status" aria-live="polite">Preparando personagem…</output>
+  <div id="game-player-hud" class="game-player-hud" aria-live="polite"></div>
+  <div id="game-world-text-layer" class="game-world-text-layer" aria-hidden="true"></div>
+  <section id="game-dialog" class="game-dialog" role="dialog" aria-modal="true" hidden>
+    <strong id="game-dialog-speaker"></strong>
+    <p id="game-dialog-text"></p>
+    <button id="game-dialog-close" type="button">Continuar</button>
+  </section>
+  <div id="game-direction-control" class="game-direction-control"
+       role="group" aria-label="Controle direcional analógico">
+    <span class="game-direction-ring" aria-hidden="true"></span>
+    <span id="game-direction-thumb" class="game-direction-thumb" aria-hidden="true"></span>
+  </div>
+  <div class="game-action-pad">
+    <button id="game-collision-debug" type="button"
+            aria-pressed="false" aria-label="Mostrar colisores">Colisão</button>
+    <button type="button" data-game-control="sprint" aria-label="Correr">Corrida</button>
+    <button type="button" data-game-control="jump" aria-label="Pular">Pular</button>
+  </div>
+  <p>Círculo/WASD move · Espaço pula · arraste para olhar · Esc sai</p>
+  <label class="game-look-option">
+    <input id="game-invert-yaw" type="checkbox"> Inverter mouse horizontal
+  </label>
+  <label class="game-look-option">
+    Movimento
+    <select id="game-movement-reference" title="Câmera: W/S seguem frente/trás da câmera e A/D seguem esquerda/direita; Mundo mantém um frame fixo opcional">
+      <option value="camera" selected>Câmera (padrão)</option>
+      <option value="world">Mundo (fixo)</option>
+    </select>
+  </label>
+  <details id="game-character-visual-details" class="game-character-visual-details">
+    <summary>Visual do personagem</summary>
+  </details>
+  <div id="stage-svg-tools"><button id="stage-svg-toggle" type="button">Ver SVG</button><button id="stage-svg-download" type="button">Exportar SVG</button><output id="stage-svg-status"></output></div>
+  <button id="game-exit" type="button">Sair do jogo</button>
+</aside>
+<dialog id="stage-dialog" aria-labelledby="stage-title">
+  <h2 id="stage-title">Autoria de ambientes interativos</h2>
+  <p>Carregue o exemplo Wilson ou um pacote .stage.json. A preparação não altera a cena; iniciar confirma a criação e entra no modo jogo. Use um projeto novo para o exemplo.</p>
+  <div class="stage-row"><button id="stage-example" type="button">Exemplo Wilson</button><label>Importar pacote <input id="stage-file" type="file" accept=".json"></label></div>
+  <label>Entrada do jogador (centro X,Y,Z) <input id="stage-entry" value="0,0.85,3.1" type="text"></label>
+  <label>Pacote de autoria (JSON com as duas fontes .ss)<textarea id="stage-source" rows="8" spellcheck="false"></textarea></label>
+  <div class="stage-row"><button id="stage-prepare" type="button">Preparar SES</button><button id="stage-start" type="button" disabled>Confirmar e jogar</button><button id="stage-close" type="button">Fechar</button></div>
+  <output id="stage-status" aria-live="polite"></output><details><summary>Plano para revisão</summary><pre id="stage-review"></pre></details>
+</dialog>
+<button id="scene-exit-hotspot" type="button"
+  aria-label="Restaurar interface" title="Restaurar interface"></button>
+<dialog id="scene-help-dialog">
+  <form method="dialog">
+    <h2>Modo somente cena</h2>
+    <p id="scene-help-message"></p>
+    <p>Com teclado, use <kbd>Tab</kbd> ou <kbd>Esc</kbd>.</p>
+    <label class="scene-help-choice">
+      <input id="scene-help-suppress" type="checkbox">
+      Não mostrar novamente
+    </label>
+    <div class="actions">
+      <button type="submit" value="ok">Entendi</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="workspace-help-dialog" aria-labelledby="workspace-help-title">
+  <form method="dialog">
+    <header><h2 id="workspace-help-title">Comece pela cena</h2><button value="close" aria-label="Fechar ajuda">×</button></header>
+    <ol>
+      <li><strong>Crie.</strong> Em Criar, escolha Objetos e geometrias ou use o grupo Criar das ferramentas. Defina os parâmetros e indique a posição na cena.</li>
+      <li><strong>Selecione e transforme.</strong> Toque no objeto. No grupo Transformar, escolha Mover, Girar ou Escalar. Referencial, eixos e pivô ficam juntos.</li>
+      <li><strong>Edite os dados.</strong> Editar → Propriedades do objeto abre os valores detalhados e os comportamentos. A seleção sozinha não abre esse painel.</li>
+      <li><strong>Experimente.</strong> Desenhar reúne formas, caminhos e medição. Malha reúne vértices, arestas e faces; aplique ou cancele ao terminar.</li>
+      <li><strong>Anime e jogue.</strong> Animar e programar dá acesso à animação, ao console e aos procedimentos. Selecione o personagem ou seu objeto e use Jogar; Esc ou Sair do jogo retorna ao editor.</li>
+      <li><strong>Guarde seu trabalho.</strong> Projeto → Salvar gera o arquivo .spatialseed. Desfazer e Refazer atuam no histórico local.</li>
+    </ol>
+    <details><summary>Teclado e toque</summary>
+      <p>Q navega; S seleciona; W move; E gira; R escala. Ctrl/Cmd+Z desfaz, Ctrl/Cmd+Shift+Z refaz. Ctrl/Cmd+P busca comandos e Ctrl/Cmd+F busca objetos e recursos. Os atalhos respeitam os campos de texto e podem ser personalizados.</p>
+      <p>No toque: um dedo usa a ferramenta; dois deslocam e aproximam a vista; três orbitam. Pressione uma ferramenta para ler sua explicação. Recolha Ferramentas para liberar a cena.</p>
+    </details>
+    <details><summary>Organize seu espaço</summary>
+      <p>Exibir reúne estrutura, câmera, aparência da cena e configuração da interface. No computador, mova os painéis pelo cabeçalho ou maximize-os. No celular, um painel é exibido por vez. O HUD livre conserva as preferências de posição e de componentes.</p>
+    </details>
+    <p><a href="../../docs/MANUAL_DO_USUARIO.md" target="_blank" rel="noopener">Manual completo</a></p>
+    <button value="close">Voltar à cena</button>
+  </form>
+</dialog>
+<dialog id="recovery-dialog" aria-labelledby="recovery-title">
+  <form method="dialog">
+    <h2 id="recovery-title">Rascunho recuperável</h2>
+    <p>
+      O sandbox <strong id="recovery-project-name"></strong> contém alterações
+      confirmadas localmente que ainda não foram descartadas.
+    </p>
+    <p id="recovery-details"></p>
+    <p>
+      A recuperação existe somente neste navegador. O arquivo
+      <code>.spatialseed</code> continua sendo a cópia portátil.
+    </p>
+    <div class="actions">
+      <button id="recovery-continue" type="button">Continuar</button>
+      <button id="recovery-export" type="button">Exportar cópia</button>
+      <button id="recovery-discard" type="button">Descartar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="viewer-session-dialog" aria-labelledby="viewer-session-title">
+  <form method="dialog">
+    <h2 id="viewer-session-title">Conectar novo viewer</h2>
+    <p>
+      Escolha um projeto que está ativo neste navegador. O novo viewer terá
+      câmera, seleção e painéis próprios.
+    </p>
+    <div
+      id="viewer-session-list"
+      class="viewer-session-list"
+      role="radiogroup"
+      aria-label="Projetos ativos"
+    ></div>
+    <div class="actions">
+      <button id="viewer-session-open" type="button">Abrir viewer</button>
+      <button id="project-new-window" type="button">
+        Novo projeto em nova aba
+      </button>
+      <button id="project-open-window" type="button">
+        Abrir arquivo em nova aba
+      </button>
+      <button type="submit" value="cancel">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="command-palette-dialog" class="search-palette-dialog" aria-labelledby="command-palette-title">
+  <form method="dialog">
+    <header>
+      <h2 id="command-palette-title">Comandos</h2>
+      <button type="submit" value="cancel" aria-label="Fechar">×</button>
+    </header>
+    <input
+      id="command-palette-input"
+      type="search"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      placeholder="Buscar ação ou comando"
+      aria-label="Buscar ação ou comando"
+    >
+    <div
+      id="command-palette-list"
+      class="command-palette-list"
+      role="listbox"
+      aria-label="Resultados"
+    ></div>
+    <p id="command-palette-empty" hidden>Nenhum comando encontrado.</p>
+    <footer>↑↓ navega · Enter escolhe · Esc fecha</footer>
+  </form>
+</dialog>
+
+<dialog id="resource-palette-dialog" class="search-palette-dialog" aria-labelledby="resource-palette-title">
+  <form method="dialog">
+    <header>
+      <h2 id="resource-palette-title">Recursos</h2>
+      <button type="submit" value="cancel" aria-label="Fechar">×</button>
+    </header>
+    <input
+      id="resource-palette-input"
+      type="search"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      placeholder="nome, type:camera, type:path, hidden:true"
+      aria-label="Buscar objetos e recursos"
+    >
+    <div
+      id="resource-palette-list"
+      class="command-palette-list"
+      role="listbox"
+      aria-label="Recursos encontrados"
+    ></div>
+    <p id="resource-palette-empty" hidden>Nenhum recurso encontrado.</p>
+    <footer>Toque para selecionar · filtros: type, kind, name, id, hidden</footer>
+  </form>
+</dialog>
+
+<header id="toolbar" aria-label="Ações do projeto">
+  <strong id="workspace-brand">SpatialSeed</strong>
+  <button id="systems-lab-open" type="button">Sistemas</button>
+  <button id="stage-open" type="button">Experimento 3D / abrir pacote</button>
+  <button id="historical-experiments" type="button">Experimentos históricos</button>
+  <button id="laboratory-script" type="button">Abrir script</button>
+  <button id="reference-grid" type="button" aria-pressed="false" title="Mostrar ou ocultar o grid de referência (somente edição)">Grid: off</button>
+  <button id="scene-svg-toggle" type="button">Ver SVG</button>
+  <button id="scene-svg-download" type="button">Exportar SVG</button>
+  <button id="agent-handbook-export" type="button">Exportar capacidades</button>
+  <button id="command-palette" title="Buscar comandos (Ctrl/Cmd+P)">
+    ⌘ Comandos
+  </button>
+  <button id="resource-search" title="Buscar recursos (Ctrl/Cmd+F)">
+    ⌕ Recursos
+  </button>
+  <button id="tool-navigate" data-tool-mode="navigate" title="Navegar">☝</button>
+  <button id="tool-select" data-tool-mode="select" title="Selecionar">⌖</button>
+  <button id="tool-translate" data-tool-mode="translate" title="Mover">↔</button>
+  <button id="tool-rotate" data-tool-mode="rotate" title="Girar">↻</button>
+  <button id="tool-scale" data-tool-mode="scale"
+    title="Escalar; arraste o cubo branco central para escala uniforme XYZ">
+    ⤢
+  </button>
+  <span class="toolbar-divider"></span>
+  <button id="selection-replace" data-selection-op="replace" title="Substituir seleção">●</button>
+  <button id="selection-add" data-selection-op="add" title="Incluir na seleção">＋</button>
+  <button id="selection-remove" data-selection-op="remove" title="Excluir da seleção">−</button>
+  <button id="selection-toggle" data-selection-op="toggle" title="Alternar seleção">±</button>
+  <button id="area-selection" data-selection-gesture="rectangle" title="Seleção retangular">▭</button>
+  <button id="brush-selection" data-selection-gesture="brush" title="Seleção em pincel">◉</button>
+  <button id="lasso-selection" data-selection-gesture="lasso" title="Seleção em laço">➰</button>
+  <button id="selection-eraser" data-selection-gesture="eraser" title="Borracha">⌫</button>
+  <button id="space">Mundo</button>
+  <button id="multi-select">Seleção: única</button>
+  <button id="clear-selection">Selecionar ∅</button>
+  <select id="pivot-policy" aria-label="Política do pivô">
+    <option value="median">Pivô: mediana</option>
+    <option value="bounds">Pivô: limites</option>
+    <option value="active">Pivô: ativo</option>
+    <option value="custom">Pivô: personalizado</option>
+  </select>
+  <button id="edit-pivot">Editar pivô</button>
+  <button id="add-box">Caixa</button>
+  <button id="undo" disabled title="Desfazer a última alteração">↶ Desfazer</button>
+  <button id="redo" disabled title="Refazer a última alteração">↷ Refazer</button>
+  <button id="review" disabled>Revisar proposta</button>
+  <button id="structure">Estrutura</button>
+  <button id="diagnostics">Diagnóstico</button>
+  <button id="developer">Desenvolvedor</button>
+  <button id="console" title="Abrir console flutuante">⌨ Console</button>
+  <button
+    id="scene-only"
+    title="Exibir somente a cena; Tab ou Esc restaura a interface"
+    aria-pressed="false"
+  >◉ Cena</button>
+  <button
+    id="viewport-fullscreen"
+    title="Alternar tela cheia do viewport (F)"
+    aria-pressed="false"
+  >Tela cheia</button>
+  <button id="camera-settings" title="Configurar planos de recorte">
+    Câmera
+  </button>
+  <button id="viewer-render-settings"
+    title="Iluminação, sombras, reflexos e materiais locais">
+    Aparência da cena
+  </button>
+  <button
+    id="viewer-new"
+    title="Conectar viewers ou iniciar outro projeto local"
+  >
+    Projetos / viewers
+  </button>
+  <button id="inspector" title="Editar dados e comportamentos dos objetos selecionados">Propriedades do objeto</button>
+  <button id="mesh-editor">Edição detalhada</button>
+  <button id="geometry-create">Objetos e geometrias</button>
+  <button id="experiment-lab" title="Explorar construções paramétricas">
+    Experimentos paramétricos
+  </button>
+  <button id="animation" title="Abrir espaço de trabalho de animação">
+    ▶ Animar
+  </button>
+  <button id="game-mode" title="Jogar com o objeto selecionado">
+    ▶ Jogar
+  </button>
+  <select id="toolbar-layout" aria-label="Disposição da barra">
+    <option value="horizontal">Barra horizontal</option>
+    <option value="vertical">Barra vertical</option>
+    <option value="floating">Barra flutuante</option>
+  </select>
+  <button id="scene-help">Ajuda do modo cena</button>
+  <button id="workspace-status" type="button">Seleção e estado do projeto</button>
+  <button id="workspace-help" type="button">Como usar</button>
+  <button id="workspace-hud-compact" type="button" title="Fechar painéis e voltar ao HUD compacto">HUD compacto</button>
+  <select id="workspace-layout" aria-label="Organização da interface">
+    <option value="guided">Interface guiada</option>
+    <option value="free">HUD livre configurável</option>
+  </select>
+  <button id="project-save">Salvar</button>
+  <button id="project-save-compact" type="button" title="Baixar projeto híbrido sem perdas (.ssbin)">Salvar compacto</button>
+  <button id="project-open">Abrir</button>
+  <button id="project-new">Novo</button>
+  <button id="mesh-import-stl" type="button" title="Importar uma malha STL ASCII ou binária como objeto editável">Importar STL</button>
+  <button id="mesh-export-stl" type="button" title="Exportar a seleção como STL binário, aplicando as transformações mundiais">Exportar STL</button>
+  <button id="character-import-glb" type="button" title="Associar um GLB/glTF animado ao objeto selecionado; os clips são vinculados automaticamente a idle/walk/run/jump/fall/land quando os nomes permitem">Carregar personagem GLB</button>
+  <button id="procedure-library-save">Exportar procedimentos</button>
+  <button id="procedure-library-open">Importar procedimentos</button>
+  <button id="procedure-editor">Editor de procedimentos</button>
+  <button id="pwa-install">Como instalar</button>
+  <!-- Android document providers may hide custom extensions under a MIME filter.
+       The existing project gateway and validator check the content instead. -->
+  <input id="project-file-input" type="file" hidden>
+  <input id="project-file-input-new-window" type="file"
+    accept=".spatialseed,.ssbin,.json,application/json,application/octet-stream" hidden>
+  <input id="mesh-stl-file-input" type="file"
+    accept=".stl,model/stl,application/sla" hidden>
+  <input id="character-glb-file-input" type="file"
+    accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
+  <input id="procedure-library-file-input" type="file"
+    accept=".spatialseed-procedures.json,.json,application/json" hidden>
+  <button id="duplicate-selection">Duplicar</button>
+  <button id="group-selection">Agrupar</button>
+  <button id="ungroup-selection">Desagrupar</button>
+  <button id="repeat-duplicate">Repetir</button>
+  <button id="delete-selection">Excluir</button>
+  <span id="status">Inicializando…</span>
+</header>
+
+<aside id="edit-hud" aria-label="HUD de edição">
+  <header class="ss-workspace-tool-header">
+    <button id="workspace-tools-toggle" type="button" aria-expanded="true" aria-controls="workspace-tool-content">Ferramentas ▾</button>
+    <output id="workspace-context" aria-live="polite">Selecione ou crie um objeto</output>
+  </header>
+  <div id="edit-hud-handle" class="edit-hud-handle">
+    <button id="edit-hud-open" type="button" title="Abrir painel unificado de edição">✎</button>
+    <button id="edit-hud-help" type="button" title="Ativar modo ajuda dos ícones">?</button>
+    <button id="edit-hud-resize" type="button" title="Redimensionar grade do HUD">↘</button>
+    <small id="edit-hud-status">Objeto · select · world · XYZ</small>
+    <details class="edit-hud-config">
+      <summary title="Configurar HUD">⚙</summary>
+      <div class="edit-hud-config-grid">
+        <label>Posição <select id="edit-hud-dock"><option value="floating">Flutuante</option><option value="top">Fixado acima</option><option value="bottom">Fixado abaixo</option></select></label>
+        <label>Orientação <select id="edit-hud-orientation"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
+        <label>Tamanho <select id="edit-hud-size"><option value="compact">Compacto</option><option value="normal">Normal</option><option value="large">Ampliado</option></select></label>
+        <label>Opacidade <input id="edit-hud-opacity" type="range" min="0.45" max="1" step="0.05" value="0.96"></label>
+        <label>Colunas <input id="edit-hud-columns" type="number" min="1" step="1" value="4"></label>
+        <label>Linhas <input id="edit-hud-rows" type="number" min="1" step="1" value="2"></label>
+        <label><input id="edit-hud-tap-hints" type="checkbox" checked> Mostrar nome após toque</label>
+        <label><input id="edit-hud-adaptive-order" type="checkbox" checked> Ordenar grupos pelo contexto</label>
+      </div>
+      <div class="edit-hud-config-groups">
+        <label><input type="checkbox" data-edit-hud-group-toggle="subject" checked> Contexto</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="tool" checked> Ferramenta</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="quick" checked> Seleção rápida e histórico</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="selection" checked> Modificadores de seleção</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="frame" checked> Frame</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="axes" checked> Eixos</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="snap" checked> Snap</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="navigation" checked> Travas</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="reference" checked> Pivô e planos</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="drawing-target" checked> Alvo de desenho</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="appearance" checked> Aparência</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="planar" checked> Ferramentas 2D</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="draw" checked> Autoria por desenho</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="measure" checked> Medição</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="lifecycle" checked> Continuidade</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="creation" checked> Criação e procedimentos</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="actions" checked> Ações contextuais</label>
+        <label><input type="checkbox" data-edit-hud-group-toggle="session" checked> Sessão</label>
+      </div>
+      <div class="edit-hud-config-defaults">
+        <label>Extrusão <input id="edit-hud-default-extrude" type="number" step="0.1" value="1"></label>
+        <label>Interação da extrusão <select id="edit-hud-extrude-path-mode"><option value="drag-line" selected>Reta pelo arrasto</option><option value="drawn">Caminho desenhado</option><option value="normal">Normal / distância</option></select></label>
+        <label>Inset <input id="edit-hud-default-inset" type="number" min="0.001" max="0.999" step="0.05" value="0.2"></label>
+        <label>Raio de caminho <input id="edit-hud-default-path-radius" type="number" min="0.001" step="0.01" value="0.08"></label>
+        <label>Passo da grade <input id="edit-hud-grid-step" type="number" min="0.000001" step="0.1" value="1"></label>
+        <label>Passo angular <input id="edit-hud-angle-step" type="number" min="0.000001" max="180" step="1" value="15"></label>
+        <label>Tamanho do plano <input id="edit-hud-drawing-helper-size" type="number" min="0.1" step="0.5" value="12"></label>
+        <label>Opacidade do plano <input id="edit-hud-drawing-helper-opacity" type="range" min="0.02" max="0.9" step="0.02" value="0.18"></label>
+      </div>
+      <p class="edit-hud-help-note">Toque curto executa. Pressione e segure para ver nome e explicação. O botão ? ativa um modo de consulta que não executa as ferramentas.</p>
+      <button id="edit-hud-reset" type="button">Restaurar HUD</button>
+    </details>
+  </div>
+  <div class="edit-hud-strip">
+    <div class="edit-hud-group" data-edit-hud-group="subject" aria-label="Nível de edição">
+      <button id="edit-hud-object" type="button" data-edit-subject="object" title="Editar objetos">◫</button>
+      <button type="button" data-edit-subject="vertex" title="Editar vértices">●</button>
+      <button type="button" data-edit-subject="edge" title="Editar arestas">━</button>
+      <button type="button" data-edit-subject="face" title="Editar faces">▲</button>
+    </div>
+    <div class="edit-hud-group" data-edit-hud-group="tool" aria-label="Ferramenta">
+      <button type="button" data-edit-tool="navigate" title="Navegar">☝</button>
+      <button type="button" data-edit-tool="select" title="Selecionar">⌖</button>
+      <button type="button" data-edit-tool="translate" title="Mover">↔</button>
+      <button type="button" data-edit-tool="rotate" title="Girar">↻</button>
+      <button type="button" data-edit-tool="scale" title="Escalar">⤢</button>
+    </div>
+    <div class="edit-hud-group" data-edit-hud-group="quick" aria-label="Seleção rápida e histórico">
+      <button id="edit-hud-area-selection" type="button" data-edit-selection-gesture="rectangle" title="Seleção retangular">▧</button>
+      <button id="edit-hud-brush-selection" type="button" data-edit-selection-gesture="brush" title="Seleção em pincel">◉</button>
+      <button id="edit-hud-lasso-selection" type="button" data-edit-selection-gesture="lasso" title="Seleção em laço">➰</button>
+      <button id="edit-hud-eraser" type="button" data-edit-selection-gesture="eraser" title="Borracha">⌫</button>
+      <button id="edit-hud-undo" type="button" title="Desfazer">↶</button>
+      <button id="edit-hud-redo" type="button" title="Refazer">↷</button>
+    </div>
+    <div class="edit-hud-group" data-edit-hud-group="selection" aria-label="Modificadores de seleção">
+      <button id="edit-hud-selection-replace" type="button" data-edit-selection-operation="replace" title="Substituir seleção">＝</button>
+      <button id="edit-hud-selection-add" type="button" data-edit-selection-operation="add" title="Adicionar à seleção">＋</button>
+      <button id="edit-hud-selection-remove" type="button" data-edit-selection-operation="remove" title="Remover da seleção">−</button>
+      <button id="edit-hud-selection-toggle" type="button" data-edit-selection-operation="toggle" title="Alternar seleção">±</button>
+    </div>
+    <div class="edit-hud-group" data-edit-hud-group="frame" aria-label="Referencial">
+      <button type="button" data-edit-frame="world" title="Frame mundial">◎</button>
+      <button type="button" data-edit-frame="local" title="Frame do objeto">◇</button>
+      <button type="button" data-edit-frame="viewer" title="Frame do viewer">▣</button>
+      <button type="button" data-edit-frame="custom-plane" title="Plano personalizado">▱</button>
+    </div>
+    <div class="edit-hud-group edit-hud-checks" data-edit-hud-group="axes" aria-label="Eixos permitidos">
+      <label title="Permitir eixo X"><input id="edit-hud-axis-x" type="checkbox" checked><span>X</span></label>
+      <label title="Permitir eixo Y"><input id="edit-hud-axis-y" type="checkbox" checked><span>Y</span></label>
+      <label title="Permitir eixo Z"><input id="edit-hud-axis-z" type="checkbox" checked><span>Z</span></label>
+    </div>
+    <div class="edit-hud-group edit-hud-checks" data-edit-hud-group="snap" aria-label="Snap">
+      <label title="Ativar snap"><input id="edit-hud-snap-enabled" type="checkbox"><span>⌁</span></label>
+      <label title="Snap automático"><input id="edit-hud-snap-auto" type="checkbox" checked><span>A</span></label>
+      <label title="Snap em vértices"><input id="edit-hud-snap-vertex" type="checkbox" checked><span>●</span></label>
+      <label title="Snap em arestas"><input id="edit-hud-snap-edge" type="checkbox" checked><span>━</span></label>
+      <label title="Snap em faces"><input id="edit-hud-snap-face" type="checkbox" checked><span>▲</span></label>
+      <label title="Snap em grade"><input id="edit-hud-snap-grid" type="checkbox"><span>#</span></label>
+      <label title="Travar ângulos no passo configurado"><input id="edit-hud-snap-angle" type="checkbox"><span>∠</span></label>
+      <label title="Influência proporcional"><input id="edit-hud-proportional" type="checkbox"><span>∿</span></label>
+    </div>
+    <div class="edit-hud-group edit-hud-checks" data-edit-hud-group="navigation" aria-label="Travas de navegação">
+      <label title="Travar visualização em plano 2D"><input id="edit-hud-plane-lock" type="checkbox"><span>▱</span></label>
+      <label title="Orbitar ponto travado"><input id="edit-hud-point-lock" type="checkbox"><span>⊙</span></label>
+      <button id="edit-hud-view-reset" type="button" title="Restaurar câmera do viewer">⌂</button>
+    </div>
+    <div class="edit-hud-group edit-hud-checks" data-edit-hud-group="reference" aria-label="Pivô, âncora e planos">
+      <button id="edit-hud-pivot-edit" type="button" title="Editar pivô da seleção">⊕</button>
+      <label title="Política do pivô"><select id="edit-hud-pivot-policy" aria-label="Política do pivô"><option value="anchor">Âncora</option><option value="median">Mediana</option><option value="bounds">Limites</option><option value="active">Ativo</option><option value="custom">Personalizado</option></select></label>
+      <label title="Referência do pivô personalizado"><select id="edit-hud-pivot-reference" aria-label="Referência do pivô"><option value="absolute">Mundo</option><option value="active-relative">Relativo ao ativo</option></select></label>
+      <label title="Âncora das famílias desenhadas"><select id="edit-hud-anchor-policy" aria-label="Âncora da criação"><option value="first">Início</option><option value="bounds">Centro</option><option value="world">Mundo</option></select></label>
+      <label hidden title="Alias legado do plano ativo"><input id="edit-hud-edit-plane" type="checkbox"><span>⌗</span></label>
+      <label hidden title="Alias legado do plano ativo"><input id="edit-hud-drawing-plane" type="checkbox"><span>✎</span></label>
+    </div>
+    <div class="edit-hud-group edit-hud-drawing-target" data-edit-hud-group="drawing-target" aria-label="Plano ativo">
+      <label class="edit-hud-drawing-source" data-help="Define o único plano ativo usado por criação, desenho, caminhos, medição e edição planar." title="Fonte do plano ativo"><select id="edit-hud-drawing-target-source" aria-label="Fonte do plano ativo"><option value="viewer">Vista</option><option value="world-xy">XY</option><option value="world-xz">XZ</option><option value="world-yz">YZ</option><option value="object">Objeto</option><option value="face">Face</option><option value="three-points">3 pontos</option><option value="edit-plane">Plano ativo atual</option><option value="surface-selection">Superfície</option><option value="custom" disabled>Personalizado</option></select></label>
+      <button id="edit-hud-drawing-target-set" type="button" title="Definir e travar o plano ativo">◎</button>
+      <label class="edit-hud-drawing-helper-toggle" title="Mostrar helper transparente"><input id="edit-hud-drawing-target-helper" type="checkbox" checked><span>▱</span></label>
+      <button id="edit-hud-drawing-target-edit" type="button" title="Editar posição e orientação do helper">✥</button>
+      <button id="edit-hud-drawing-target-translate" type="button" title="Mover helper">↔</button>
+      <button id="edit-hud-drawing-target-rotate" type="button" title="Girar helper">↻</button>
+      <label class="edit-hud-drawing-offset" title="Offset ao longo da normal da superfície ou plano"><input id="edit-hud-drawing-target-offset" type="number" step="0.01" value="0" aria-label="Offset do alvo"><span>↥</span></label>
+      <button id="edit-hud-drawing-target-clear" type="button" title="Liberar plano ativo">×</button>
+      <label class="edit-hud-surface-front" title="Aceitar apenas faces voltadas para a câmera"><input id="edit-hud-surface-front-faces" type="checkbox" checked><span>◐</span></label>
+      <label class="edit-hud-surface-lock" title="Não saltar entre objetos durante o mesmo gesto"><input id="edit-hud-surface-lock-object" type="checkbox" checked><span>🔒</span></label>
+      <label class="edit-hud-surface-jump" title="Distância máxima entre amostras; zero usa valor automático"><input id="edit-hud-surface-maximum-jump" type="number" min="0" step="0.01" value="0" aria-label="Salto máximo na superfície"><span>↯</span></label>
+      <small id="edit-hud-surface-state" class="edit-hud-surface-state" aria-live="polite">Plano</small>
+    </div>
+    <div class="edit-hud-group edit-hud-appearance" data-edit-hud-group="appearance" aria-label="Cor e material">
+      <label class="edit-hud-appearance-target" title="Alvo da aparência"><select id="edit-hud-appearance-target" aria-label="Alvo da aparência"><option value="selection">Seleção</option><option value="tool">Ferramenta</option><option value="both">Ambos</option></select></label>
+      <label class="edit-hud-appearance-color" title="Cor"><input id="edit-hud-appearance-color" type="color" value="#6699cc" aria-label="Cor da aparência"><span>●</span></label>
+      <label class="edit-hud-appearance-color-action" title="Aplicação da cor"><select id="edit-hud-appearance-color-action" aria-label="Aplicação da cor"><option value="auto">Cor automática</option><option value="uniform">Uniformizar</option><option value="tint">Matizar</option></select></label>
+      <label class="edit-hud-appearance-material" title="Material"><select id="edit-hud-appearance-material" aria-label="Material"><option value="mixed" disabled>Misto</option><option value="inherit">Automático</option><option value="unlit">Não iluminado</option><option value="standard">Padrão</option><option value="physical">Físico</option></select></label>
+      <label class="edit-hud-appearance-opacity" title="Opacidade"><input id="edit-hud-appearance-opacity" type="range" min="0" max="1" step="0.01" value="1" aria-label="Opacidade"><span id="edit-hud-appearance-opacity-value">100%</span></label>
+      <small class="edit-hud-appearance-state" id="edit-hud-appearance-state" aria-live="polite">Sem seleção</small>
+    </div>
+    <div class="edit-hud-group" data-edit-hud-group="planar" aria-label="Ferramentas de desenho e edição 2D">
+      <button type="button" data-planar-tool="point" title="Ponto 2D">·</button>
+      <button type="button" data-planar-tool="line" title="Segmento 2D">╱</button>
+      <button type="button" data-planar-tool="polyline" title="Polilinha 2D">⌁</button>
+      <button type="button" data-planar-tool="rectangle" title="Retângulo 2D">□</button>
+      <button type="button" data-planar-tool="circle" title="Círculo 2D">○</button>
+      <button type="button" data-planar-tool="arc" title="Arco 2D">◜</button>
+      <button type="button" data-planar-tool="polygon" title="Polígono 2D">⬡</button>
+      <button id="edit-hud-planar-finish" type="button" title="Concluir polilinha">✓</button>
+      <button id="edit-hud-planar-back" type="button" title="Remover último ponto 2D">↤</button>
+      <button id="edit-hud-planar-edit" type="button" title="Editar vértices da geometria 2D selecionada">✥</button>
+      <button id="edit-hud-planar-cancel" type="button" title="Cancelar ferramenta 2D">×</button>
+    </div>
+    <div class="edit-hud-group" data-edit-hud-group="measure" aria-label="Ferramentas de medição">
+      <button id="edit-hud-ruler" type="button" title="Régua no plano de desenho">📏</button>
+      <button id="edit-hud-protractor" type="button" title="Transferidor no plano de desenho">∡</button>
+      <button id="edit-hud-measure-clear" type="button" title="Limpar medição">⌫</button>
+    </div>
+    <div class="edit-hud-group edit-hud-checks" data-edit-hud-group="lifecycle" aria-label="Continuidade das ferramentas">
+      <label title="Manter ferramenta ativa"><input id="edit-hud-keep-tool" type="checkbox"><span>📌</span></label>
+      <button id="edit-hud-repeat" type="button" title="Repetir última operação">⟳</button>
+    </div>
+    <div id="edit-hud-draw-tools" class="edit-hud-group" data-edit-hud-group="draw" aria-label="Autoria por desenho"></div>
+    <div id="edit-hud-creation-tools" class="edit-hud-group edit-hud-context-actions" data-edit-hud-group="creation" aria-label="Criação e procedimentos">
+      <button id="edit-hud-tube-from-object" type="button" title="Criar tubo usando objeto selecionado como caminho">⌇</button>
+      <button id="edit-hud-sweep-from-objects" type="button" data-authoring-feature-id="feature.sweep" title="Criar varredura usando perfil e caminho selecionados">⇝</button>
+      <button id="edit-hud-array-along-path" type="button" title="Distribuir seleção ao longo do caminho selecionado">⋯</button>
+    </div>
+    <div class="edit-hud-group edit-hud-context-actions" data-edit-hud-group="actions" aria-label="Ações contextuais">
+      <button id="edit-hud-create" type="button" data-hud-context="object" title="Criar objeto usando parâmetros e objeto de referência">＋</button>
+      <button id="edit-hud-create-light" type="button" data-hud-context="object" title="Criar luz com os últimos parâmetros memorizados">☀</button>
+      <button id="edit-hud-material" type="button" data-hud-context="object" title="Abrir material, luz e criação no painel Editar">◒</button>
+      <button id="edit-hud-enter-mesh" type="button" data-hud-context="object" title="Entrar na edição da malha selecionada">▦</button>
+      <button id="edit-hud-group" type="button" data-hud-context="object" title="Agrupar objetos selecionados">⊞</button>
+      <button id="edit-hud-ungroup" type="button" data-hud-context="object" title="Desagrupar seleção">⊟</button>
+      <button id="edit-hud-fuse-families" type="button" data-hud-context="object" title="Compactar instâncias compatíveis em uma família">▦</button>
+      <button id="edit-hud-fuse-strokes" type="button" data-hud-context="object" title="Unir traços selecionados em um objeto lógico">≋</button>
+      <button id="edit-hud-duplicate" type="button" data-hud-context="object mesh" title="Duplicar objeto ou componentes selecionados">⧉</button>
+      <button id="edit-hud-delete" type="button" data-hud-context="object mesh" title="Excluir objeto ou componentes selecionados">⌫</button>
+      <button id="edit-hud-select-all" type="button" data-hud-context="mesh" title="Selecionar todos os componentes">◉</button>
+      <button id="edit-hud-select-none" type="button" data-hud-context="mesh" title="Limpar seleção de componentes">○</button>
+      <button id="edit-hud-select-invert" type="button" data-hud-context="mesh" title="Inverter seleção de componentes">◐</button>
+      <button id="edit-hud-select-grow" type="button" data-hud-context="mesh" title="Expandir seleção para componentes vizinhos">⊕</button>
+      <button id="edit-hud-select-shrink" type="button" data-hud-context="mesh" title="Contrair seleção">⊖</button>
+      <button id="edit-hud-select-linked" type="button" data-hud-context="mesh" title="Selecionar componentes conectados">⛓</button>
+      <button id="edit-hud-select-boundary" type="button" data-hud-context="edge face" title="Selecionar contorno">□</button>
+      <button id="edit-hud-create-vertex" type="button" data-hud-context="vertex" title="Criar vértice na origem local da malha">•</button>
+      <button id="edit-hud-create-edge" type="button" data-hud-context="vertex" title="Criar aresta entre vértices selecionados">╱</button>
+      <button id="edit-hud-create-face" type="button" data-hud-context="vertex edge" title="Criar face a partir da seleção">△</button>
+      <button id="edit-hud-fill" type="button" data-hud-context="vertex edge" title="Preencher contorno selecionado">▰</button>
+      <button id="edit-hud-weld" type="button" data-hud-context="vertex" title="Soldar vértices selecionados">⋈</button>
+      <button id="edit-hud-extrude" type="button" data-hud-context="vertex edge face" title="Extrudar pelo caminho configurado">⇧</button>
+      <button id="edit-hud-extrude-options" type="button" data-hud-context="vertex edge face" title="Configurar modo e parâmetros da extrusão">⚙</button>
+      <button id="edit-hud-inset" type="button" data-hud-context="face" title="Inset usando o valor memorizado">▣</button>
+      <button id="edit-hud-split" type="button" data-hud-context="edge" title="Dividir aresta ao meio">÷</button>
+      <button id="edit-hud-collapse" type="button" data-hud-context="edge" title="Colapsar aresta selecionada">⌁</button>
+      <button id="edit-hud-flip-edge" type="button" data-hud-context="edge" title="Inverter diagonal entre duas faces">⇄</button>
+      <button id="edit-hud-bridge" type="button" data-hud-context="edge" title="Criar ponte entre contornos compatíveis">∪</button>
+      <button id="edit-hud-subdivide" type="button" data-hud-context="face" title="Subdividir faces selecionadas">⊞</button>
+      <button id="edit-hud-flip-normal" type="button" data-hud-context="face" title="Inverter normal das faces selecionadas">⇵</button>
+      <button id="edit-hud-path-from-selection" type="button" data-hud-context="vertex edge face" title="Criar caminho da seleção de componentes">⌇</button>
+      <button id="edit-hud-recalculate-normals" type="button" data-hud-context="mesh" title="Recalcular normais da malha">N</button>
+      <button id="edit-hud-cleanup" type="button" data-hud-context="mesh" title="Sanitizar a malha: remover órfãos e recalcular normais">✧</button>
+    </div>
+    <div class="edit-hud-group" data-edit-hud-group="session">
+      <button id="edit-hud-apply" type="button" title="Aplicar sessão de malha">✓</button>
+      <button id="edit-hud-cancel" type="button" title="Cancelar sessão de malha">×</button>
+    </div>
+  </div>
+  <div id="edit-hud-tooltip" class="edit-hud-tooltip" role="tooltip" aria-live="polite" hidden>
+    <strong id="edit-hud-tooltip-title"></strong>
+    <span id="edit-hud-tooltip-description"></span>
+  </div>
+</aside>
+
+<output id="measurement-readout" aria-live="polite" hidden></output>
+
+<div id="selection-marquee" data-mode="rectangle" hidden>
+  <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+    <path data-selection-gesture-path></path>
+    <circle data-selection-gesture-cursor hidden></circle>
+  </svg>
+</div>
+<aside id="selection-panel">
+  <header>
+    <strong>Seleção e projeto</strong>
+    <button id="status-open-console" type="button" title="Abrir console completo">↗</button>
+    <button id="close-selection-panel" type="button" aria-label="Fechar resumo da seleção">×</button>
+  </header>
+  <div id="selection-panel-content">
+    <div id="selection-summary">0 selecionados</div>
+    <div id="selection-content">∅</div>
+    <div id="pivot-content">Pivô: mediana</div>
+    <div id="active-camera-indicator">Vista: navegação livre</div>
+    <form id="status-console-form" autocomplete="off">
+      <label for="status-console-input">Comando</label>
+      <div class="status-console-row">
+        <input
+          id="status-console-input"
+          type="text"
+          spellcheck="false"
+          autocapitalize="off"
+          placeholder="help"
+        >
+        <button type="submit" title="Executar comando">↵</button>
+      </div>
+      <output id="status-console-output" aria-live="polite">Pronto.</output>
+    </form>
+    <div id="build-content">build carregando…</div>
+    <div id="release-label">0.2.0 · R12/P3 · PWA RC1</div>
+    <div id="pwa-update-actions" class="pwa-update-actions">
+      <button id="pwa-update-button" type="button" disabled>Atualizar agora</button>
+      <button id="pwa-repair-button" type="button" hidden>Reparar atualização</button>
+    </div>
+  </div>
+</aside>
+
+<aside id="outline" hidden>
+  <header><strong>Estrutura da cena</strong><button id="close-outline" aria-label="Fechar estrutura">×</button></header>
+  <div id="outline-content"></div>
+</aside>
+
+<section id="diagnostic-panel" hidden>
+  <header><strong>Diagnóstico de execução</strong><button id="copy-diagnostics">Copiar</button><button id="close-diagnostics">×</button></header>
+  <textarea id="diagnostic-content" class="component-text" readonly aria-label="Diagnóstico de execução"></textarea>
+</section>
+
+<section id="camera-panel" hidden>
+  <header>
+    <strong>Câmera de navegação</strong>
+    <button id="close-camera" title="Fechar">×</button>
+  </header>
+  <form id="camera-projection-form" onsubmit="return false">
+    <p>
+      Esta câmera pertence somente a este viewer. Sua orientação é guardada
+      como quaternion; o alvo abaixo é derivado para edição.
+    </p>
+    <fieldset>
+      <legend>Posição</legend>
+      <div class="camera-vector">
+        <label><span>X</span><input id="camera-position-x" type="number"
+          step="any" inputmode="decimal" required></label>
+        <label><span>Y</span><input id="camera-position-y" type="number"
+          step="any" inputmode="decimal" required></label>
+        <label><span>Z</span><input id="camera-position-z" type="number"
+          step="any" inputmode="decimal" required></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Alvo derivado</legend>
+      <div class="camera-vector">
+        <label><span>X</span><input id="camera-target-x" type="number"
+          step="any" inputmode="decimal" required></label>
+        <label><span>Y</span><input id="camera-target-y" type="number"
+          step="any" inputmode="decimal" required></label>
+        <label><span>Z</span><input id="camera-target-z" type="number"
+          step="any" inputmode="decimal" required></label>
+      </div>
+    </fieldset>
+    <label>
+      <span>Campo visual — graus</span>
+      <input id="camera-fov" type="number" min="1" max="179"
+        step="any" inputmode="decimal" required>
+    </label>
+    <label>
+      <span>Near — distância mínima</span>
+      <input id="camera-near" type="number" min="0.000001"
+        step="any" inputmode="decimal" required>
+    </label>
+    <label>
+      <span>Far — distância máxima</span>
+      <input id="camera-far" type="number" min="0.000002"
+        step="any" inputmode="decimal" required>
+    </label>
+    <div class="actions">
+      <button id="camera-view-apply" type="button">
+        Aplicar vista
+      </button>
+      <button id="camera-projection-apply" type="button">
+        Aplicar recorte
+      </button>
+      <button id="camera-frame-selection" type="button">
+        Enquadrar seleção
+      </button>
+      <button id="camera-reset" type="button">
+        Restaurar inicial
+      </button>
+    </div>
+    <fieldset>
+      <legend>Órbita incremental</legend>
+      <label>
+        <span>Yaw — graus horizontais</span>
+        <input id="camera-orbit-yaw" type="number" step="any"
+          inputmode="decimal" value="15">
+      </label>
+      <label>
+        <span>Pitch — graus verticais</span>
+        <input id="camera-orbit-pitch" type="number" step="any"
+          inputmode="decimal" value="0">
+      </label>
+      <label>
+        <span>Distância — vazio preserva</span>
+        <input id="camera-orbit-distance" type="number" min="0.000001"
+          step="any" inputmode="decimal">
+      </label>
+      <div class="actions">
+        <button id="camera-orbit-apply" type="button">
+          Aplicar órbita
+        </button>
+      </div>
+    </fieldset>
+    <output id="camera-summary"></output>
+    <fieldset class="camera-objects">
+      <legend>Câmeras persistentes do projeto</legend>
+      <p>
+        Cada viewer escolhe localmente a câmera ativa. A câmera padrão é apenas
+        uma preferência portátil do documento.
+      </p>
+      <label>
+        <span>Câmera</span>
+        <select id="camera-object-select"></select>
+      </label>
+      <div class="actions">
+        <button id="camera-object-create" type="button">
+          Criar da vista atual
+        </button>
+        <button id="camera-object-activate" type="button">
+          Ativar neste viewer
+        </button>
+        <button id="camera-object-select-button" type="button">
+          Selecionar objeto câmera
+        </button>
+        <button id="camera-object-capture" type="button">
+          Atualizar pela vista
+        </button>
+        <button id="camera-object-default" type="button">
+          Definir como padrão
+        </button>
+        <button id="camera-object-default-clear" type="button">
+          Sem padrão
+        </button>
+        <button id="camera-object-deactivate" type="button">
+          Navegação livre
+        </button>
+      </div>
+      <label>
+        <span>Frustums auxiliares</span>
+        <select id="camera-helper-policy">
+          <option value="selected">Somente selecionados</option>
+          <option value="all">Todos</option>
+          <option value="none">Nenhum</option>
+        </select>
+      </label>
+      <output id="camera-object-summary"></output>
+    </fieldset>
+  </form>
+</section>
+
+<section id="viewer-render-panel" hidden>
+  <header>
+    <strong>Renderização local do viewer</strong>
+    <button id="close-viewer-render" title="Fechar">×</button>
+  </header>
+  <div id="viewer-render-panel-root"></div>
+</section>
+
+<section id="developer-panel" hidden>
+  <header>
+    <strong>Painel do desenvolvedor</strong>
+    <button id="close-developer" title="Fechar">×</button>
+  </header>
+  <div id="developer-live"></div>
+</section>
+
+<section id="console-panel" class="panel-console" hidden>
+  <header>
+    <strong>Console</strong>
+    <button id="close-console" title="Fechar">×</button>
+  </header>
+
+  <div id="developer-console">
+    <label for="console-input">Comandos e programas</label>
+    <textarea
+      id="console-input"
+      rows="5"
+      spellcheck="false"
+      autocapitalize="off"
+      autocomplete="off"
+      placeholder="property set appearance.color #33aaff; property inspect"
+    ></textarea>
+
+    <div class="actions">
+      <button id="console-run">Executar</button>
+      <button type="button" id="console-load-script">Abrir script</button>
+      <input type="file" id="console-script-file" accept=".ss,.seed,.js,.txt,text/plain,application/javascript" hidden>
+      <button type="button" id="console-paste-script">Colar</button>
+      <button type="button" id="console-copy-context">Copiar contexto</button>
+      <button type="button" id="console-context-command">Consulta da cena</button>
+      <button id="console-help">Ajuda</button>
+      <button id="console-clear">Limpar saída</button>
+      <button id="console-clear-input">Limpar entrada</button>
+      <button id="console-copy-all">Copiar saída</button>
+      <button id="console-copy-last">Copiar último</button>
+    </div>
+
+    <textarea
+      id="console-output"
+      class="component-text"
+      readonly
+      aria-label="Saída do console"
+    ></textarea>
+  </div>
+</section>
+<section id="procedure-editor-panel" hidden>
+  <header>
+    <strong>Editor de procedimentos</strong>
+    <button id="close-procedure-editor">×</button>
+  </header>
+  <div id="procedure-editor-root"></div>
+  <div id="procedure-catalog-ui-root"></div>
+</section>
+<section id="inspector-panel" hidden>
+  <header>
+    <strong>Inspector da seleção</strong>
+    <button id="close-inspector">×</button>
+  </header>
+  <div id="inspector-empty">Selecione um ou mais objetos.</div>
+  <form id="inspector-form" hidden onsubmit="return false">
+    <div id="inspector-summary"></div>
+    <label class="ins-target-scope">
+      <span>Aplicar em</span>
+      <select id="inspector-target-scope">
+        <option value="renderables" selected>
+          Objetos visíveis; abrir grupos
+        </option>
+        <option value="selection">Nós diretamente selecionados</option>
+      </select>
+    </label>
+    <div id="inspector-properties"></div>
+    <div class="actions ins-property-clipboard">
+      <select id="inspector-property-copy-mode" aria-label="Tipo de propriedades a copiar">
+      </select>
+      <button id="inspector-properties-copy" type="button">Copiar</button>
+      <button id="inspector-properties-clear" type="button">Limpar</button>
+    </div>
+    <small id="inspector-property-clipboard-status" aria-live="polite">
+      Nenhuma propriedade copiada nesta sessão.
+    </small>
+    <details id="inspector-property-clipboard-preview" class="ins-property-transfer" hidden open>
+      <summary>Confirmar propriedades</summary>
+      <p id="inspector-property-clipboard-description"></p>
+      <div id="inspector-property-clipboard-entries"></div>
+      <div class="actions">
+        <button id="inspector-properties-paste" type="button" disabled>
+          Aplicar propriedades marcadas
+        </button>
+      </div>
+    </details>
+    <div class="actions">
+      <button id="inspector-apply" type="button">
+        Aplicar propriedades
+      </button>
+    </div>
+    <div id="inspector-interactions-root"></div>
+    <details class="ins-procedural">
+      <summary>Aplicação procedural em lote</summary>
+      <label>
+        <span>Propriedade</span>
+        <select id="inspector-procedural-property"></select>
+      </label>
+      <label>
+        <span>Expressão</span>
+        <input id="inspector-procedural-expression" type="text"
+          spellcheck="false" autocomplete="off">
+      </label>
+      <small id="inspector-procedural-help"></small>
+      <div class="actions">
+        <button id="inspector-procedural-apply" type="button">
+          Aplicar expressão
+        </button>
+      </div>
+    </details>
+  </form>
+</section>
+<section id="mesh-edit-panel" hidden>
+  <header>
+    <strong>Editar</strong>
+    <button id="close-mesh-edit" type="button">×</button>
+  </header>
+  <div class="mesh-edit-content">
+    <section data-mesh-section="session">
+      <p id="mesh-edit-status"></p>
+      <small id="mesh-edit-details"></small>
+      <div class="actions">
+        <button id="mesh-enter" type="button">Editar seleção</button>
+        <button id="mesh-commit" type="button">Aplicar</button>
+        <button id="mesh-cancel" type="button">Cancelar</button>
+      </div>
+      <div class="actions mesh-history-actions">
+        <button id="mesh-undo" type="button">↶ Desfazer interno</button>
+        <button id="mesh-redo" type="button">↷ Refazer interno</button>
+      </div>
+    </section>
+
+    <details class="mesh-panel-config">
+      <summary>Configurar painel</summary>
+      <label><input id="mesh-panel-adaptive" type="checkbox"> Ocultar ferramentas incompatíveis; por padrão todas permanecem visíveis</label>
+      <div class="mesh-checkbox-grid">
+        <label><input type="checkbox" data-mesh-section-toggle="create" checked> Criar, luz e material</label>
+        <label><input type="checkbox" data-mesh-section-toggle="context" checked> Contexto</label>
+        <label><input type="checkbox" data-mesh-section-toggle="session" checked> Sessão</label>
+        <label><input type="checkbox" data-mesh-section-toggle="selection" checked> Seleção</label>
+        <label><input type="checkbox" data-mesh-section-toggle="topology" checked> Topologia</label>
+        <label><input type="checkbox" data-mesh-section-toggle="paths" checked> Caminhos</label>
+        <label><input type="checkbox" data-mesh-section-toggle="gizmo" checked> Gizmo</label>
+        <label><input type="checkbox" data-mesh-section-toggle="transform" checked> Transformação</label>
+        <label><input type="checkbox" data-mesh-section-toggle="planar" checked> Desenho 2D</label>
+        <label><input type="checkbox" data-mesh-section-toggle="snap" checked> Snap</label>
+        <label><input type="checkbox" data-mesh-section-toggle="influence" checked> Influência</label>
+        <label><input type="checkbox" data-mesh-section-toggle="diagnostics" checked> Diagnóstico</label>
+      </div>
+    </details>
+
+    <fieldset data-mesh-section="create">
+      <legend>Criar, objetos de referência, luz e material</legend>
+      <div class="mesh-form-grid">
+        <label><span>Objeto de referência</span><select id="edit-create-reference"><option value="">Nenhum; usar valores abaixo</option></select></label>
+        <label><span>Usar referência</span><select id="edit-create-reference-mode"><option value="position-rotation">Posição e orientação</option><option value="position">Somente posição</option><option value="rotation">Somente orientação</option></select></label>
+        <label><span>Orientação ao posicionar</span><select id="edit-create-orientation"><option value="frame">Plano de edição</option><option value="surface-normal">Normal da superfície</option><option value="reference">Objeto de referência</option></select></label>
+        <label><input id="edit-create-surface" type="checkbox" checked> Preferir superfícies sob o ponteiro</label>
+        <label><span>Geometria</span><select id="edit-create-geometry"></select></label>
+        <label><span>Cor padrão</span><span class="edit-color-pair"><input id="edit-material-color" type="color" value="#6699cc"><input id="edit-material-color-text" type="text" value="#6699cc" spellcheck="false"></span></label>
+      </div>
+      <div class="mesh-operation-grid">
+        <button id="edit-create-object" type="button">Posicionar objeto no viewer</button>
+        <button id="edit-cancel-placement" type="button">Cancelar posicionamento</button>
+        <button id="edit-open-advanced-create" type="button">Criação avançada</button>
+      </div>
+      <details class="edit-material-settings" open>
+        <summary>Material do objeto e valores memorizados</summary>
+        <div class="mesh-form-grid">
+          <label><span>Modelo</span><select id="edit-material-model"><option value="standard">Standard</option><option value="physical">Physical</option></select></label>
+          <label><span>Opacidade</span><input id="edit-material-opacity" type="number" min="0" max="1" step="0.05" value="1"></label>
+          <label><span>Rugosidade</span><input id="edit-material-roughness" type="number" min="0" max="1" step="0.05" value="0.55"></label>
+          <label><span>Metallicidade</span><input id="edit-material-metalness" type="number" min="0" max="1" step="0.05" value="0"></label>
+          <label><span>Transmissão</span><input id="edit-material-transmission" type="number" min="0" max="1" step="0.05" value="0"></label>
+          <label><span>IOR</span><input id="edit-material-ior" type="number" min="1" max="2.333" step="0.01" value="1.5"></label>
+          <label><span>Espessura</span><input id="edit-material-thickness" type="number" min="0" step="0.1" value="0.5"></label>
+          <label><span>Dispersão</span><input id="edit-material-dispersion" type="number" min="0" step="0.01" value="0"></label>
+          <label><span>Verniz</span><input id="edit-material-clearcoat" type="number" min="0" max="1" step="0.05" value="0"></label>
+          <label><span>Reflexo ambiente</span><input id="edit-material-env" type="number" min="0" step="0.1" value="1"></label>
+        </div>
+        <div class="actions">
+          <button id="edit-material-apply" type="button">Aplicar material à seleção</button>
+          <button id="edit-material-read" type="button">Ler material da seleção</button>
+        </div>
+      </details>
+      <details class="edit-light-settings">
+        <summary>Criar luz editável</summary>
+        <div class="mesh-form-grid">
+          <label><span>Tipo</span><select id="edit-light-type"><option value="point">Pontual</option><option value="directional">Direcional</option><option value="spot">Spot</option><option value="ambient">Ambiente</option></select></label>
+          <label><span>Intensidade</span><input id="edit-light-intensity" type="number" min="0" step="0.1" value="3"></label>
+          <label><span>Distância</span><input id="edit-light-distance" type="number" min="0" step="0.5" value="0"></label>
+          <label><span>Decaimento</span><input id="edit-light-decay" type="number" min="0" step="0.1" value="2"></label>
+          <label><span>Ângulo °</span><input id="edit-light-angle" type="number" min="1" max="179" step="1" value="45"></label>
+          <label><span>Penumbra</span><input id="edit-light-penumbra" type="number" min="0" max="1" step="0.05" value="0.2"></label>
+          <label><input id="edit-light-shadow" type="checkbox" checked> Projetar sombra</label>
+        </div>
+        <div class="actions">
+          <button id="edit-create-light" type="button">Criar luz e selecionar</button>
+          <button id="edit-light-apply" type="button">Aplicar à luz selecionada</button>
+          <button id="edit-light-read" type="button">Ler luz selecionada</button>
+        </div>
+      </details>
+    </fieldset>
+
+    <fieldset data-mesh-section="context">
+      <legend>Contexto, ferramenta e seleção</legend>
+      <div class="mesh-mode-grid edit-workspace-subjects">
+        <button id="edit-workspace-object" type="button" data-edit-workspace-subject="object">Objeto</button>
+        <button id="edit-workspace-vertex" type="button" data-edit-workspace-subject="vertex">Vértice</button>
+        <button id="edit-workspace-edge" type="button" data-edit-workspace-subject="edge">Aresta</button>
+        <button id="edit-workspace-face" type="button" data-edit-workspace-subject="face">Face</button>
+      </div>
+      <div class="mesh-operation-grid edit-workspace-tools">
+        <button type="button" data-edit-workspace-tool="navigate">Navegar</button>
+        <button type="button" data-edit-workspace-tool="select">Selecionar</button>
+        <button type="button" data-edit-workspace-tool="translate">Mover</button>
+        <button type="button" data-edit-workspace-tool="rotate">Girar</button>
+        <button type="button" data-edit-workspace-tool="scale">Escalar</button>
+      </div>
+      <div class="mesh-operation-grid edit-workspace-selection-ops">
+        <button type="button" data-edit-workspace-selection="replace">Substituir</button>
+        <button type="button" data-edit-workspace-selection="add">Adicionar</button>
+        <button type="button" data-edit-workspace-selection="remove">Remover</button>
+        <button type="button" data-edit-workspace-selection="toggle">Alternar</button>
+      </div>
+      <div class="mesh-operation-grid edit-workspace-selection-gestures">
+        <button type="button" data-edit-workspace-selection-gesture="rectangle">Retângulo</button>
+        <button type="button" data-edit-workspace-selection-gesture="brush">Pincel</button>
+        <button type="button" data-edit-workspace-selection-gesture="lasso">Laço</button>
+        <button type="button" data-edit-workspace-selection-gesture="eraser">Borracha</button>
+      </div>
+      <div class="mesh-checkbox-grid">
+        <label><input id="edit-workspace-area" type="checkbox"> Seleção por área</label>
+        <label><input id="edit-workspace-multi" type="checkbox"> Seleção múltipla</label>
+        <label><input id="edit-workspace-keep-tool" type="checkbox"> Manter ferramenta ativa</label>
+      </div>
+      <label class="mesh-tool-parameter-select">
+        <span>Raio do pincel/borracha</span>
+        <input id="edit-workspace-selection-radius" type="number" min="2" max="128" step="1" value="24">
+      </label>
+      <div class="mesh-operation-grid">
+        <button id="edit-workspace-duplicate" type="button">Duplicar</button>
+        <button id="edit-workspace-repeat" type="button">Repetir</button>
+        <button id="edit-workspace-delete" type="button">Excluir</button>
+        <button id="edit-workspace-clear" type="button">Limpar seleção</button>
+        <button id="edit-workspace-group" type="button">Agrupar</button>
+        <button id="edit-workspace-ungroup" type="button">Desagrupar</button>
+        <button id="edit-workspace-pivot" type="button">Editar pivô</button>
+        <button id="edit-workspace-undo-global" type="button">Desfazer projeto</button>
+        <button id="edit-workspace-redo-global" type="button">Refazer projeto</button>
+      </div>
+      <details id="edit-tool-parameter-panel" class="edit-tool-parameter-panel">
+        <summary>Ferramenta em foco · entradas e parâmetros</summary>
+        <label class="mesh-tool-parameter-select">
+          <span>Ferramenta</span>
+          <select id="edit-tool-parameter-select"></select>
+        </label>
+        <div id="edit-tool-input-slots" class="edit-tool-input-slots"></div>
+        <div id="edit-tool-parameter-fields" class="mesh-form-grid"></div>
+        <div class="actions">
+          <button id="edit-tool-apply" type="button">Aplicar ferramenta</button>
+          <button id="edit-tool-parameter-reset" type="button">Restaurar padrão desta ferramenta</button>
+        </div>
+        <small id="edit-tool-parameter-status">
+          Os valores são locais, versionados e reutilizados pelo HUD, painel e console.
+        </small>
+      </details>
+    </fieldset>
+
+    <fieldset data-mesh-section="selection" data-edit-context="mesh">
+      <legend>Componentes e seleção</legend>
+      <div class="mesh-mode-grid">
+        <button id="mesh-mode-vertex" type="button" data-mesh-mode="vertex">Vértices</button>
+        <button id="mesh-mode-edge" type="button" data-mesh-mode="edge">Arestas</button>
+        <button id="mesh-mode-face" type="button" data-mesh-mode="face">Faces</button>
+      </div>
+      <div class="actions">
+        <button id="mesh-select-all" type="button">Todos</button>
+        <button id="mesh-select-none" type="button">Nenhum</button>
+        <button id="mesh-select-invert" type="button">Inverter</button>
+        <button id="mesh-select-grow" type="button">Expandir</button>
+        <button id="mesh-select-shrink" type="button">Contrair</button>
+        <button id="mesh-select-linked" type="button">Conectados</button>
+        <button id="mesh-select-boundary" type="button">Contorno</button>
+      </div>
+      <div class="mesh-form-grid">
+        <label><span>Ângulo normal °</span><input id="mesh-select-normal-angle" type="number" min="0" max="180" value="15" step="1"></label>
+        <button id="mesh-select-by-normal" type="button">Selecionar por normal</button>
+      </div>
+      <div class="mesh-checkbox-grid">
+        <label><input id="mesh-show-vertices" type="checkbox" checked> Mostrar vértices</label>
+        <label><input id="mesh-show-edges" type="checkbox" checked> Mostrar arestas</label>
+        <label><input id="mesh-show-faces" type="checkbox" checked> Destacar faces</label>
+        <label><input id="mesh-xray" type="checkbox" checked> Componentes através da superfície</label>
+        <label><input id="mesh-weld" type="checkbox" checked> Vértices coincidentes juntos</label>
+        <label><input id="mesh-occlusion" type="checkbox" checked> Seleção respeita oclusão</label>
+      </div>
+    </fieldset>
+
+    <fieldset data-mesh-section="topology" data-edit-context="mesh">
+      <legend>Operações topológicas</legend>
+      <div class="mesh-checkbox-grid">
+        <label><input id="mesh-topology-manifold" type="checkbox" checked> Bloquear não manifold</label>
+        <label><input id="mesh-topology-cleanup" type="checkbox" checked> Remover vértices sem uso</label>
+        <label><input id="mesh-topology-auto-normals" type="checkbox" checked> Recalcular normais</label>
+        <label><input id="mesh-topology-boundary" type="checkbox" checked> Preservar contornos</label>
+      </div>
+      <div class="mesh-vector-row">
+        <span>Novo vértice</span>
+        <input id="mesh-create-x" type="number" value="0" step="0.1">
+        <input id="mesh-create-y" type="number" value="0" step="0.1">
+        <input id="mesh-create-z" type="number" value="0" step="0.1">
+        <button id="mesh-create-vertex" type="button">Criar</button>
+      </div>
+      <div class="mesh-operation-grid">
+        <button id="mesh-create-edge" type="button" data-component-modes="vertex">Criar aresta</button>
+        <button id="mesh-create-face" type="button" data-component-modes="vertex edge">Criar face</button>
+        <button id="mesh-duplicate-component" type="button" data-component-modes="vertex edge face">Duplicar</button>
+        <button id="mesh-delete-component" type="button" data-component-modes="vertex edge face">Excluir</button>
+        <button id="mesh-fill" type="button" data-component-modes="vertex edge">Preencher</button>
+        <button id="mesh-recalculate-normals" type="button">Recalcular normais</button>
+      </div>
+      <div class="mesh-form-grid">
+        <label data-help="Escolhe como a extrusão recebe seu caminho: reta entre início e fim do arrasto, traço completo desenhado ou distância pela normal."><span>Extrusão</span><select id="mesh-extrude-path-mode">
+          <option value="drag-line" selected>Reta pelo arrasto</option>
+          <option value="drawn">Caminho desenhado</option>
+          <option value="normal">Normal / distância</option>
+        </select></label>
+        <label data-help="Distância usada apenas no modo Normal / distância; valores negativos extrudam no sentido oposto."><span>Distância normal</span><input id="mesh-extrude-distance" type="number" value="1" step="0.1"></label>
+        <label data-help="Distância mínima em pixels entre amostras do gesto; valores menores preservam mais detalhes do traço."><span>Amostragem (px)</span><input id="mesh-extrude-path-sample" type="number" value="6" min="1" max="64" step="1"></label>
+        <label data-help="Tolerância relativa de simplificação do caminho desenhado; zero preserva todas as amostras."><span>Simplificação</span><input id="mesh-extrude-path-simplify" type="number" value="0.004" min="0" max="0.2" step="0.001"></label>
+        <button id="mesh-extrude" type="button" data-component-modes="vertex edge face">Extrudar</button>
+        <label><span>Inset</span><input id="mesh-inset-amount" type="number" value="0.2" min="0.001" max="0.999" step="0.05"></label>
+        <button id="mesh-inset" type="button" data-component-modes="face">Inset</button>
+        <label><span>Divisão da aresta</span><input id="mesh-split-parameter" type="number" value="0.5" min="0.001" max="0.999" step="0.05"></label>
+        <button id="mesh-split" type="button" data-component-modes="edge">Dividir</button>
+      </div>
+      <div class="mesh-operation-grid">
+        <button id="mesh-subdivide" type="button" data-component-modes="face">Subdividir</button>
+        <button id="mesh-collapse" type="button" data-component-modes="edge">Colapsar aresta</button>
+        <button id="mesh-flip-edge" type="button" data-component-modes="edge">Inverter diagonal</button>
+        <button id="mesh-weld-vertices" type="button" data-component-modes="vertex">Soldar vértices</button>
+        <button id="mesh-flip-normal" type="button" data-component-modes="face">Inverter normal</button>
+        <button id="mesh-bridge" type="button" data-component-modes="edge">Ponte de contornos</button>
+        <button id="mesh-cleanup" type="button">Limpar malha</button>
+      </div>
+    </fieldset>
+
+    <fieldset data-mesh-section="paths">
+      <legend>Caminhos e curvas</legend>
+      <div class="path-context-group" data-path-context="object">
+        <p class="mesh-section-note">
+          Escolha primeiro o resultado e depois desenhe no plano. A mesma captura
+          produz tubos, distribuições, extrusão por caminho e perfis de extrusão
+          ou revolução; os parâmetros completos ficam no configurador canônico.
+        </p>
+        <div class="mesh-form-grid">
+          <label><span>Resultado</span><select id="path-sketch-mode"><option value="tube">Tubo contínuo</option><option value="array">Pincel de geometrias</option><option value="sweep">Extrusão pelo caminho desenhado</option><option value="extrude">Perfil desenhado → extrusão</option><option value="revolve">Perfil desenhado → revolução</option></select></label>
+          <label data-help="Plano ativo é o padrão único de autoria. Viewer e planos mundiais são overrides explícitos apenas para este gesto."><span>Plano do caminho</span><select id="path-sketch-plane"><option value="active">Plano ativo</option><option value="viewer">Viewer atual</option><option value="world-xy">Mundo XY</option><option value="world-xz">Mundo XZ</option><option value="world-yz">Mundo YZ</option></select></label>
+          <label><span>Curva</span><select id="path-sketch-curve"><option value="centripetal">Spline Catmull-Rom</option><option value="chordal">Catmull-Rom chordal</option><option value="catmullrom">Catmull-Rom uniforme</option><option value="bezier">Bézier ajustada</option><option value="polyline">Polilinha</option></select></label>
+          <label><span>Fluidez do gesto (px)</span><input id="path-sketch-sample" type="number" min="1" max="64" value="6" step="1"></label>
+          <label><span>Suavização</span><input id="path-sketch-smoothing" type="number" min="0" max="4" value="1" step="1"></label>
+          <label><span>Simplificação relativa</span><input id="path-sketch-simplify" type="number" min="0" max="0.2" value="0.004" step="0.001"></label>
+          <label><span>Raio visual</span><input id="path-sketch-radius" type="number" min="0.001" value="0.08" step="0.01"></label>
+          <label><span>Fonte do pincel</span><select id="path-sketch-source"><option value="selection">Seleção atual</option><option value="catalog">Catálogo de geometrias</option></select></label>
+          <label><span>Geometria</span><select id="path-sketch-geometry"></select></label>
+          <label><span>Cor do pincel</span><input id="path-sketch-source-color" type="color" value="#6699cc"></label>
+          <label><span>Distribuição</span><select id="path-sketch-spacing-mode"><option value="auto">Automática pelo tamanho</option><option value="world">Distância no mundo</option></select></label>
+          <label><span>Distância no mundo</span><input id="path-sketch-spacing-world" type="number" min="0.001" value="1" step="0.05"></label>
+          <label><span>Fator automático</span><input id="path-sketch-spacing-scale" type="number" min="0.01" value="1" step="0.05"></label>
+          <label><span>Torção total °</span><input id="path-sketch-twist" type="number" value="0" step="1"></label>
+          <label><input id="path-sketch-align" type="checkbox" checked> Orientar cópias pela tangente</label>
+          <label><input id="path-sketch-closed" type="checkbox"> Fechar o traço</label>
+        </div>
+        <details id="path-sketch-geometry-settings" class="edit-tool-parameter-panel">
+          <summary>Parâmetros da geometria do pincel</summary>
+          <div id="path-sketch-geometry-parameters" data-geometry-parameters></div>
+          <small id="path-sketch-geometry-status">
+            Os campos vêm do provider selecionado e alteram o preview ativo.
+          </small>
+        </details>
+        <details id="path-sketch-affine-settings" class="edit-tool-parameter-panel">
+          <summary>Orientação e modificador afim</summary>
+          <div class="mesh-form-grid">
+            <label>
+              <span>Referencial</span>
+              <select id="path-sketch-orientation">
+                <option value="preserve">Preservar orientação da fonte</option>
+                <option value="plane">XY no plano; X segue o traço</option>
+                <option value="path">Z segue o traço</option>
+              </select>
+            </label>
+            <label><span>Escala uniforme</span><input id="path-sketch-affine-scale" type="text" value="1" spellcheck="false"></label>
+            <label><span>Comprimento para u=1</span><input id="path-sketch-affine-u-length" type="number" min="0.001" value="1" step="0.1"></label>
+            <label><span>Cor paramétrica</span><input id="path-sketch-affine-color" type="text" value="source" spellcheck="false"></label>
+            <label><span>Mover X local</span><input id="path-sketch-affine-move-x" type="text" value="0" spellcheck="false"></label>
+            <label><span>Mover Y local</span><input id="path-sketch-affine-move-y" type="text" value="0" spellcheck="false"></label>
+            <label><span>Mover Z local</span><input id="path-sketch-affine-move-z" type="text" value="0" spellcheck="false"></label>
+            <label><span>Girar X local (°)</span><input id="path-sketch-affine-rotate-x" type="text" value="0" spellcheck="false"></label>
+            <label><span>Girar Y local (°)</span><input id="path-sketch-affine-rotate-y" type="text" value="0" spellcheck="false"></label>
+            <label><span>Girar Z local (°)</span><input id="path-sketch-affine-rotate-z" type="text" value="0" spellcheck="false"></label>
+          </div>
+          <small>
+            Aceita expressões com i, u, count, d, length, spacing, k, x, y e z.
+            u é a distância acumulada dividida pelo comprimento escolhido e não
+            muda quando o traço cresce. Escala negativa conserva o tamanho e
+            inverte a cor. A cor aceita source, hexadecimal, hsl, rgb, mix e invert.
+            Parâmetros que alteram a topologia permanecem comuns ao lote.
+            No referencial “plano”, X acompanha o traço, Y é lateral e Z é normal
+            ao plano; no referencial “caminho”, Z acompanha o traço.
+          </small>
+        </details>
+        <div class="actions">
+          <button id="path-sketch-begin" type="button">✎ Desenhar spline à mão livre</button>
+          <button id="path-sketch-cancel" type="button">Cancelar desenho</button>
+        </div>
+        <small id="path-sketch-status">Desenho inativo.</small>
+      </div>
+
+      <div class="path-context-group" data-path-context="mesh">
+        <p class="mesh-section-note">
+          Cria um novo objeto-caminho a partir dos vértices, da cadeia de arestas ou
+          do contorno das faces selecionadas, sem encerrar a edição atual.
+        </p>
+        <div class="mesh-form-grid">
+          <label><span>Interpolação</span><select id="path-from-selection-curve"><option value="centripetal">Spline Catmull-Rom</option><option value="chordal">Catmull-Rom chordal</option><option value="catmullrom">Catmull-Rom uniforme</option><option value="bezier">Bézier ajustada</option><option value="polyline">Polilinha</option></select></label>
+          <label><span>Raio visual</span><input id="path-from-selection-radius" type="number" min="0.001" value="0.08" step="0.01"></label>
+          <button id="path-from-selection-create" type="button">Criar caminho da seleção</button>
+        </div>
+      </div>
+
+      <div class="path-context-group" data-path-context="object">
+        <div class="mesh-form-grid">
+          <label><span>Objeto de caminho</span><select id="path-reference-object"></select></label>
+          <label><span>Extração</span><select id="path-reference-extraction"><option value="auto">Automática</option><option value="sketch">Esboço semântico</option><option value="centerline">Linha central declarada</option><option value="boundary">Maior contorno</option><option value="loose-edges">Arestas soltas</option></select></label>
+          <label><span>Objeto de perfil</span><select id="path-profile-object"></select></label>
+          <label><span>Extração do perfil</span><select id="path-profile-extraction"><option value="auto">Automática</option><option value="sketch">Esboço semântico</option><option value="centerline">Contorno central fechado</option><option value="contour">Contorno declarado</option><option value="boundary">Maior contorno planar</option></select></label>
+        </div>
+        <div class="mesh-checkbox-grid">
+          <label><input id="path-caps" type="checkbox" checked> Tampar varredura aberta</label>
+          <label><input id="path-array-align" type="checkbox" checked> Orientar cópias pela tangente</label>
+          <label><input id="path-array-include-reference" type="checkbox"> Incluir objeto-caminho</label>
+        </div>
+        <div class="mesh-form-grid">
+          <label><span>Raio do tubo</span><input id="path-tube-radius" type="number" min="0.001" value="0.25" step="0.05"></label>
+          <label><span>Segmentos do tubo</span><input id="path-tube-segments" type="number" min="2" value="64" step="1"></label>
+          <label><span>Segmentos radiais</span><input id="path-radial-segments" type="number" min="3" value="8" step="1"></label>
+          <label><span>Fechamento do tubo</span><select id="path-tube-closed"><option value="auto">Usar caminho</option><option value="false">Aberto</option><option value="true">Fechado</option></select></label>
+          <button id="path-create-tube" type="button">Criar tubo pelo objeto</button>
+        </div>
+        <div class="mesh-form-grid">
+          <label><span>Segmentos da varredura</span><input id="path-sweep-segments" type="number" min="1" value="32" step="1"></label>
+          <label><span>Fechamento da varredura</span><select id="path-sweep-closed"><option value="auto">Usar caminho</option><option value="false">Aberta</option><option value="true">Fechada</option></select></label>
+          <label><span>Torção total °</span><input id="path-sweep-twist" type="number" value="0" step="1"></label>
+          <label><span>Escala inicial</span><input id="path-sweep-scale-start" type="number" value="1" step="0.1"></label>
+          <label><span>Escala final</span><input id="path-sweep-scale-end" type="number" value="1" step="0.1"></label>
+          <button id="path-create-sweep" type="button">Extrudar perfil pelo caminho</button>
+        </div>
+        <div class="actions">
+          <button id="path-create-extrude" type="button">Extrudar o perfil selecionado</button>
+          <button id="path-create-revolve" type="button">Revolucionar o perfil selecionado</button>
+        </div>
+        <div class="mesh-form-grid">
+          <label><span>Quantidade de cópias</span><input id="path-array-count" type="number" min="1" max="10000" value="8" step="1"></label>
+          <label><span>Fechamento da distribuição</span><select id="path-array-closed"><option value="auto">Usar caminho</option><option value="false">Aberta</option><option value="true">Fechada</option></select></label>
+          <button id="path-create-array" type="button">Distribuir seleção no caminho</button>
+          <button id="path-inspect-reference" type="button">Inspecionar referência</button>
+        </div>
+        <div class="actions">
+          <button id="path-convert-bezier" type="button">Converter caminho selecionado em Bézier</button>
+          <button id="path-edit-controls" type="button">Editar pontos e alças</button>
+        </div>
+        <small id="path-reference-status">Escolha um objeto de caminho.</small>
+      </div>
+    </fieldset>
+
+    <fieldset data-mesh-section="gizmo">
+      <legend>Gizmo e precisão</legend>
+      <div class="mesh-form-grid">
+        <label><span>Tamanho do gizmo</span><input id="tt-size" type="number" min="0.2" step="0.1"></label>
+        <label><span>Snap de translação</span><input id="tt-translate-snap" type="number" min="0" step="0.1"></label>
+        <label><span>Snap de rotação °</span><input id="tt-rotate-snap" type="number" min="0" step="1"></label>
+        <label><span>Snap de escala</span><input id="tt-scale-snap" type="number" min="0" step="0.05"></label>
+        <label><span>Tamanho dos vértices</span><input id="tt-vertex-size" type="number" min="1" max="24" step="1"></label>
+      </div>
+      <div class="mesh-checkbox-grid">
+        <label><input id="tt-show-x" type="checkbox"> Mostrar X</label>
+        <label><input id="tt-show-y" type="checkbox"> Mostrar Y</label>
+        <label><input id="tt-show-z" type="checkbox"> Mostrar Z</label>
+        <label><input id="tt-grid-lock" type="checkbox"> Trava de grade</label>
+        <label><input id="tt-show-vertices" type="checkbox"> Vértices da seleção de objeto</label>
+      </div>
+      <button id="tt-apply" type="button">Aplicar precisão</button>
+      <details><summary>Diagnóstico do gizmo</summary><textarea id="tt-diagnostics" class="component-text" readonly></textarea></details>
+    </fieldset>
+
+    <fieldset data-mesh-section="transform">
+      <legend>Referencial, restrição e transformação</legend>
+      <div class="actions mesh-frame-actions">
+        <button id="mesh-frame-world" type="button">Mundo</button>
+        <button id="mesh-frame-local" type="button">Objeto</button>
+        <button id="mesh-frame-viewer" type="button">Frame do viewer</button>
+      </div>
+      <div class="mesh-form-grid edit-navigation-locks">
+        <label><span>Plano de visualização</span><select id="edit-plane-source"><option value="viewer">Vista atual</option><option value="face">Face ativa</option><option value="object">Objeto ativo</option><option value="object-inclination">Objeto + inclinação</option><option value="three-points">Três pontos selecionados</option><option value="drawing-plane">Plano de desenho</option><option value="edit-plane">Plano de edição</option><option value="world-xy">Mundo XY</option><option value="world-xz">Mundo XZ</option><option value="world-yz">Mundo YZ</option></select></label>
+        <button id="edit-plane-lock" type="button">Travar/destravar visualização 2D</button>
+        <label data-help="Define o único plano ativo usado em todas as operações de autoria."><span>Plano ativo</span><select id="edit-work-plane-source"><option value="viewer">Vista atual</option><option value="face">Face ativa</option><option value="object">Objeto ativo</option><option value="object-inclination">Objeto + inclinação</option><option value="three-points">Três pontos selecionados</option><option value="drawing-plane">Copiar plano de desenho</option><option value="world-xy">Mundo XY</option><option value="world-xz">Mundo XZ</option><option value="world-yz">Mundo YZ</option></select></label>
+        <button id="edit-work-plane-lock" type="button">Definir/limpar plano ativo</button>
+        <label hidden data-help="Alias legado do plano ativo"><span>Plano de desenho (legado)</span><select id="drawing-plane-source"><option value="viewer">Vista atual</option><option value="face">Face ativa</option><option value="object">Objeto ativo</option><option value="object-inclination">Objeto + inclinação</option><option value="three-points">Três pontos selecionados</option><option value="edit-plane">Copiar plano de edição</option><option value="world-xy">Mundo XY</option><option value="world-xz">Mundo XZ</option><option value="world-yz">Mundo YZ</option></select></label>
+        <button id="drawing-plane-lock" type="button" hidden>Alias legado do plano ativo</button>
+        <label><span>Inclinação °</span><input id="edit-plane-inclination" type="number" min="-89.9" max="89.9" step="1" value="0"></label>
+        <label><span>Azimute °</span><input id="edit-plane-azimuth" type="number" step="1" value="0"></label>
+        <label class="mesh-form-wide"><span>Três pontos explícitos [[x,y,z],...] — opcional</span><textarea id="edit-plane-points" class="component-text" rows="2" placeholder="Usar exatamente três objetos ou vértices selecionados"></textarea></label>
+        <label><span>Ponto de órbita</span><select id="edit-point-source"><option value="component">Componente ativo</option><option value="selection">Pivô da seleção</option><option value="viewer">Alvo atual do viewer</option></select></label>
+        <button id="edit-point-lock" type="button">Travar/destravar ponto</button>
+        <button id="edit-navigation-clear" type="button">Limpar travas</button>
+      </div>
+      <div class="mesh-constraint-grid">
+        <button id="mesh-constraint-free" type="button" data-mesh-constraint="free">Livre</button>
+        <button id="mesh-constraint-x" type="button" data-mesh-constraint="x">X</button>
+        <button id="mesh-constraint-y" type="button" data-mesh-constraint="y">Y</button>
+        <button id="mesh-constraint-z" type="button" data-mesh-constraint="z">Z</button>
+        <button id="mesh-constraint-xy" type="button" data-mesh-constraint="xy">XY</button>
+        <button id="mesh-constraint-xz" type="button" data-mesh-constraint="xz">XZ</button>
+        <button id="mesh-constraint-yz" type="button" data-mesh-constraint="yz">YZ</button>
+      </div>
+      <div class="mesh-vector-row"><span>Mover</span><input id="mesh-move-x" type="number" value="0" step="0.1"><input id="mesh-move-y" type="number" value="0" step="0.1"><input id="mesh-move-z" type="number" value="0" step="0.1"><button id="mesh-affine-move" type="button">Aplicar</button></div>
+      <div class="mesh-vector-row"><span>Girar °</span><input id="mesh-rotate-x" type="number" value="0" step="1"><input id="mesh-rotate-y" type="number" value="0" step="1"><input id="mesh-rotate-z" type="number" value="0" step="1"><button id="mesh-affine-rotate" type="button">Aplicar</button></div>
+      <div class="mesh-vector-row"><span>Escalar</span><input id="mesh-scale-x" type="number" value="1" step="0.1"><input id="mesh-scale-y" type="number" value="1" step="0.1"><input id="mesh-scale-z" type="number" value="1" step="0.1"><button id="mesh-affine-scale" type="button">Aplicar</button></div>
+    </fieldset>
+
+    <fieldset data-mesh-section="planar">
+      <legend>Desenho e edição 2D</legend>
+      <div class="actions planar-tool-actions">
+        <button type="button" data-planar-workspace-tool="point">Ponto</button>
+        <button type="button" data-planar-workspace-tool="line">Segmento</button>
+        <button type="button" data-planar-workspace-tool="polyline">Polilinha</button>
+        <button type="button" data-planar-workspace-tool="rectangle">Retângulo</button>
+        <button type="button" data-planar-workspace-tool="circle">Círculo</button>
+        <button type="button" data-planar-workspace-tool="arc">Arco</button>
+        <button type="button" data-planar-workspace-tool="polygon">Polígono</button>
+      </div>
+      <div class="mesh-form-grid">
+        <label data-help="Todas as ferramentas 2D usam o plano ativo; Viewer é um override explícito para este gesto."><span>Plano</span><select id="planar-sketch-plane"><option value="active">Plano ativo</option><option value="viewer">Viewer atual</option></select></label>
+        <label><span>Estilo</span><select id="planar-sketch-style"><option value="stroke">Contorno</option><option value="fill">Preenchimento</option></select></label>
+        <label><span>Cor</span><input id="planar-sketch-color" type="color" value="#64d8c8"></label>
+        <label><span>Espessura</span><input id="planar-sketch-width" type="number" min="0.001" step="0.01" value="0.08"></label>
+        <label><span>Segmentos</span><input id="planar-sketch-segments" type="number" min="3" max="4096" step="1" value="48"></label>
+        <label><span>Seção do traço</span><input id="planar-sketch-radial" type="number" min="3" max="32" step="1" value="6"></label>
+        <label><span>Lados do polígono</span><input id="planar-sketch-sides" type="number" min="3" max="256" step="1" value="6"></label>
+        <label><span>Ângulo do arco °</span><input id="planar-sketch-arc-angle" type="number" min="-360" max="360" step="1" value="90"></label>
+        <label><input id="planar-sketch-closed" type="checkbox"> Fechar polilinha</label>
+      </div>
+      <div class="actions">
+        <button id="planar-sketch-finish" type="button">Concluir polilinha</button>
+        <button id="planar-sketch-back" type="button">Remover último ponto</button>
+        <button id="planar-sketch-cancel" type="button">Cancelar desenho</button>
+        <button id="planar-edit-selected" type="button">Editar 2D selecionado</button>
+      </div>
+      <small id="planar-sketch-status">Escolha uma ferramenta e desenhe no plano ativo.</small>
+    </fieldset>
+
+    <fieldset data-mesh-section="snap">
+      <legend>Snap adaptativo</legend>
+      <div class="mesh-checkbox-grid">
+        <label><input id="mesh-snap-enabled" type="checkbox"> Ativar snap</label>
+        <label><input id="mesh-snap-self" type="checkbox"> Autosnap</label>
+      </div>
+      <div class="mesh-form-grid">
+        <label><span>Modo</span><select id="mesh-snap-mode"><option value="auto">Auto</option><option value="vertex">Vértice</option><option value="edge">Aresta</option><option value="face">Face</option></select></label>
+        <label><span>Escopo</span><select id="mesh-snap-scope"><option value="active">Malha ativa</option><option value="scene">Cena visível</option></select></label>
+        <label><span>Âncora</span><select id="mesh-snap-anchor"><option value="active">Componente ativo</option><option value="pivot">Pivô</option><option value="nearest">Mais próximo</option></select></label>
+        <label><span>Tolerância px</span><input id="mesh-snap-tolerance" type="number" min="2" max="80" value="18" step="1"></label>
+      </div>
+      <small id="mesh-snap-diagnostic">Sem alvo de snap.</small>
+    </fieldset>
+
+    <fieldset data-mesh-section="influence" data-edit-context="mesh">
+      <legend>Influência proporcional e transformação procedural</legend>
+      <label><input id="mesh-deform-live" type="checkbox" checked> Aplicar falloff ao gizmo em tempo real</label>
+      <div class="mesh-form-grid">
+        <label><span>Operação</span><select id="mesh-deform-operation"><option value="move">Mover</option><option value="rotate">Girar</option><option value="scale">Escalar</option></select></label>
+        <label><span>Raio</span><input id="mesh-deform-radius" type="number" value="5" min="0" step="0.1"></label>
+        <label><span>Métrica</span><select id="mesh-deform-metric"><option value="euclidean">Euclidiana</option><option value="geodesic" selected>Geodésica</option><option value="viewer">Plano do viewer</option><option value="axis">Eixo</option></select></label>
+        <label><span>Eixo métrico</span><select id="mesh-deform-axis"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
+        <label><span>Falloff</span><select id="mesh-deform-falloff"><option value="linear">Linear</option><option value="smooth" selected>Suave</option><option value="smoother">Suavíssimo</option><option value="gaussian">Gaussiano</option><option value="elastic">Elástico</option><option value="custom">Expressão</option></select></label>
+        <label><span>Amortecimento</span><input id="mesh-deform-damping" type="number" value="2.5" step="0.1"></label>
+        <label><span>Frequência</span><input id="mesh-deform-frequency" type="number" value="3" step="0.1"></label>
+      </div>
+      <div class="mesh-expression-row"><label>X <input id="mesh-deform-x" type="text" value="2*w" spellcheck="false"></label><label>Y <input id="mesh-deform-y" type="text" value="0" spellcheck="false"></label><label>Z <input id="mesh-deform-z" type="text" value="0" spellcheck="false"></label></div>
+      <label class="mesh-wide-label"><span>Falloff personalizado</span><input id="mesh-deform-falloff-expression" type="text" value="1-smoothstep(0,1,q)" spellcheck="false"></label>
+      <label class="mesh-wide-label"><span>Variáveis JSON</span><textarea id="mesh-deform-variables" rows="2" spellcheck="false">{"amount":2}</textarea></label>
+      <button id="mesh-deform-apply" type="button">Aplicar deformação</button>
+    </fieldset>
+
+    <section data-mesh-section="diagnostics">
+      <small>A topologia é reconstruída como complexo triangular com meia-arestas, contornos e adjacências após cada operação. Faces criadas por mais de três vértices são projetadas no plano de melhor ajuste obtido pelo tensor de covariância e trianguladas por ear clipping.</small>
+      <p id="mesh-edit-error" role="alert"></p>
+    </section>
+  </div>
+</section>
+
+<section id="geometry-create-panel" hidden>
+  <header>
+    <strong>Criar geometria</strong>
+    <button id="close-geometry-create" type="button">×</button>
+  </header>
+  <form id="geometry-create-form">
+    <label class="geometry-field">
+      <span>Família</span>
+      <select name="type" data-geometry-type></select>
+    </label>
+    <label class="geometry-field">
+      <span>Nome opcional</span>
+      <input name="name" type="text" autocomplete="off">
+    </label>
+    <label class="geometry-field">
+      <span>Objeto como argumento</span>
+      <select name="reference-object"><option value="">Nenhum</option></select>
+    </label>
+    <label class="geometry-field">
+      <span>Transformação da referência</span>
+      <select name="reference-mode"><option value="position-rotation">Posição e orientação</option><option value="position">Somente posição</option><option value="rotation">Somente orientação</option></select>
+    </label>
+    <fieldset>
+      <legend>Origem</legend>
+      <div class="geometry-vector geometry-origin">
+        <input name="origin-x" type="number" value="0" step="any" aria-label="Origem X">
+        <input name="origin-y" type="number" value="1" step="any" aria-label="Origem Y">
+        <input name="origin-z" type="number" value="0" step="any" aria-label="Origem Z">
+      </div>
+    </fieldset>
+    <label class="geometry-field">
+      <span>Orientação</span>
+      <select name="plane">
+        <option value="native" selected>Padrão da geometria</option>
+        <option value="xy">XY</option>
+        <option value="xz">XZ</option>
+        <option value="yz">YZ</option>
+      </select>
+    </label>
+    <label class="geometry-field">
+      <span>Cor</span>
+      <input name="color" type="text" value="#6699cc" autocomplete="off">
+    </label>
+    <fieldset>
+      <legend>Parâmetros</legend>
+      <div data-geometry-parameters></div>
+    </fieldset>
+    <fieldset class="geometry-series">
+      <legend>Série afim</legend>
+      <label class="geometry-field">
+        <span>Quantidade total</span>
+        <input name="series-count" type="number" value="1" min="1" max="100000" step="1">
+      </label>
+      <label class="geometry-field">
+        <span>Mover por cópia</span>
+        <span class="geometry-vector">
+          <input name="series-move-x" type="text" value="2" aria-label="Mover X">
+          <input name="series-move-y" type="text" value="0" aria-label="Mover Y">
+          <input name="series-move-z" type="text" value="0" aria-label="Mover Z">
+        </span>
+      </label>
+      <label class="geometry-field">
+        <span>Girar por cópia (°)</span>
+        <span class="geometry-vector">
+          <input name="series-rotate-x" type="text" value="0" aria-label="Girar X">
+          <input name="series-rotate-y" type="text" value="0" aria-label="Girar Y">
+          <input name="series-rotate-z" type="text" value="0" aria-label="Girar Z">
+        </span>
+      </label>
+      <label class="geometry-field">
+        <span>Escala por cópia</span>
+        <span class="geometry-vector">
+          <input name="series-scale-x" type="text" value="1" aria-label="Escala X">
+          <input name="series-scale-y" type="text" value="1" aria-label="Escala Y">
+          <input name="series-scale-z" type="text" value="1" aria-label="Escala Z">
+        </span>
+      </label>
+      <small>Os campos aceitam números ou expressões com i, u, count, sin, cos e pi.</small>
+    </fieldset>
+    <div class="actions">
+      <button type="submit">Criar e selecionar</button>
+    </div>
+    <output data-geometry-result></output>
+  </form>
+</section>
+
+<section id="experiment-panel" hidden>
+  <header>
+    <strong>Laboratório de experimentos</strong>
+    <button id="close-experiment-panel" type="button">×</button>
+  </header>
+  <div class="ss-experiment-content">
+    <label>Importar definições de experimentos (.json)
+      <input id="experiment-catalog-file" type="file" accept=".json,application/json">
+    </label>
+    <output id="experiment-import-status" role="status" aria-live="polite"></output>
+    <label class="ss-experiment-catalog-field">
+      <span>Experimento</span>
+      <select data-experiment-catalog></select>
+    </label>
+    <p data-experiment-description></p>
+    <div class="ss-experiment-tags" data-experiment-tags></div>
+    <fieldset>
+      <legend>Parâmetros</legend>
+      <div class="ss-experiment-parameters" data-experiment-parameters></div>
+    </fieldset>
+    <div class="actions">
+      <button type="button" data-experiment-create>Criar na cena</button>
+    </div>
+    <output data-experiment-status></output>
+    <details class="ss-experiment-advanced">
+      <summary>Opções avançadas</summary>
+      <p>Prepare um plano para inspecionar a quantidade antes de alterar a cena.</p>
+      <div class="actions">
+        <button type="button" data-experiment-plan>Preparar preview</button>
+        <button type="button" data-experiment-apply disabled>Aplicar preview</button>
+        <button type="button" data-experiment-discard disabled>Descartar</button>
+      </div>
+    </details>
+    <details>
+      <summary>Usar pelo console</summary>
+      <pre data-experiment-command></pre>
+    </details>
+    <details>
+      <summary>Ver programa do experimento</summary>
+      <pre data-experiment-source></pre>
+    </details>
+  </div>
+</section>
+
+<section id="animation-panel" hidden>
+  <header>
+    <strong>Animação</strong>
+    <button id="close-animation-panel" type="button">×</button>
+  </header>
+  <div class="ss-animation-content">
+    <label>
+      <span>Movimento</span>
+      <select data-animation-preset></select>
+    </label>
+    <label>
+      <span>Unidades</span>
+      <select data-animation-target-mode>
+        <option value="objects" selected>Cada objeto; abrir grupos</option>
+        <option value="selection">Seleção; grupos rígidos</option>
+      </select>
+    </label>
+    <label>
+      <span>Domínio temporal</span>
+      <select data-animation-time-domain></select>
+    </label>
+    <fieldset>
+      <legend>Parâmetros</legend>
+      <div data-animation-parameters></div>
+    </fieldset>
+    <div class="actions">
+      <button type="button" data-animation-play-selection>
+        ▶ Animar seleção
+      </button>
+      <button type="button" data-animation-pause>Pausar</button>
+      <button type="button" data-animation-resume>Continuar</button>
+      <button type="button" data-animation-stop>Parar</button>
+    </div>
+    <fieldset data-character-visual-panel>
+      <legend>Visual do personagem</legend>
+      <p>O ajuste altera apenas o rig visual; física e collider permanecem no objeto selecionado.</p>
+      <label>
+        <span>Visual no jogo</span>
+        <select data-character-visual-source title="Humanoide padrão usa a composição Gamebras; GLB carregado usa o asset escolhido; Objeto original desativa o visual animado">
+          <option value="default" selected>Humanoide Gamebras</option>
+          <option value="custom">GLB carregado</option>
+          <option value="original">Objeto original</option>
+        </select>
+      </label>
+      <label>
+        <input data-character-visual-preview type="checkbox">
+        <span>Mostrar visual animado no editor</span>
+      </label>
+      <label>
+        <span>Ajuste ao corpo</span>
+        <select data-character-visual-fit title="Ajusta automaticamente a altura do GLB ao objeto físico selecionado">
+          <option value="height">Altura automática</option>
+          <option value="none" selected>Sem auto-fit</option>
+        </select>
+      </label>
+      <label>
+        <span>Escala visual</span>
+        <input data-character-visual-scale type="number" value="1" step="0.01" min="0.0001" title="Multiplicador aplicado depois do auto-fit">
+      </label>
+      <label>
+        <span>Eixo para cima do asset</span>
+        <select data-character-visual-up title="Eixo local que representa para cima no asset">
+          <option value="+Y" selected>+Y</option><option value="-Y">-Y</option>
+          <option value="+Z">+Z</option><option value="-Z">-Z</option>
+          <option value="+X">+X</option><option value="-X">-X</option>
+        </select>
+      </label>
+      <label>
+        <span>Eixo para frente do asset</span>
+        <select data-character-visual-forward title="glTF usa +Z para frente; o frame canônico do jogo usa +X para frente">
+          <option value="+Z" selected>+Z (glTF)</option><option value="-Z">-Z</option>
+          <option value="+X">+X</option><option value="-X">-X</option>
+          <option value="+Y">+Y</option><option value="-Y">-Y</option>
+        </select>
+      </label>
+      <label>
+        <span>Âncora</span>
+        <select data-character-visual-anchor title="Ponto do visual alinhado ao corpo físico">
+          <option value="feet" selected>Pés / base</option>
+          <option value="center">Centro</option>
+          <option value="origin">Origem do asset</option>
+        </select>
+      </label>
+      <label>
+        <span>Hover</span>
+        <input data-character-visual-hover type="number" value="0" step="0.01" title="Deslocamento vertical adicional; use negativo para baixar o visual">
+      </label>
+      <div class="inline-fields">
+        <label><span>Pitch X°</span><input data-character-visual-rx type="number" value="0" step="1"></label>
+        <label><span>Yaw Y°</span><input data-character-visual-ry type="number" value="0" step="1"></label>
+        <label><span>Roll Z°</span><input data-character-visual-rz type="number" value="0" step="1"></label>
+      </div>
+      <div class="actions">
+        <button type="button" data-character-visual-apply>Aplicar ajuste</button>
+        <button type="button" data-character-visual-gltf>Convenção glTF</button>
+      </div>
+      <output data-character-visual-status></output>
+    </fieldset>
+    <fieldset>
+      <legend>Procedimento de animação</legend>
+      <label>
+        <span>Catálogo</span>
+        <select data-animation-procedure></select>
+      </label>
+      <label>
+        <span>Parâmetros JSON</span>
+        <textarea data-animation-procedure-parameters rows="4">{}</textarea>
+      </label>
+      <button type="button" data-animation-play-procedure>
+        ▶ Executar procedimento na seleção
+      </button>
+      <p>
+        O procedimento deve retornar um preset, uma lista de operações afins
+        ou uma composição de faixas; ele é resolvido uma vez em Worker.
+      </p>
+    </fieldset>
+    <fieldset>
+      <legend>Animações diferentes</legend>
+      <p>Escolha um movimento, selecione seus objetos e adicione uma faixa.</p>
+      <div class="actions">
+        <button type="button" data-animation-add-track>
+          Adicionar faixa para a seleção
+        </button>
+        <button type="button" data-animation-clear-tracks>Limpar faixas</button>
+      </div>
+      <div data-animation-tracks></div>
+      <button type="button" data-animation-play-tracks>
+        ▶ Reproduzir faixas
+      </button>
+    </fieldset>
+    <fieldset>
+      <legend>Animações ativas</legend>
+      <p>
+        Cada entrada possui alvos, relógio e ciclo de vida independentes.
+      </p>
+      <div data-animation-instances></div>
+      <button type="button" data-animation-stop-all>Parar todas</button>
+    </fieldset>
+    <pre data-animation-status></pre>
+  </div>
+</section>
+
+<section id="review-panel" hidden>
+  <header>
+    <strong>Confirmar alterações do sandbox</strong>
+    <button id="close-review">×</button>
+  </header>
+  <p>A confirmação publica a proposta na região autoritativa.</p>
+  <pre id="review-content"></pre>
+  <div class="actions">
+    <button id="confirm-proposal">Confirmar proposta</button>
+    <button id="cancel-proposal">Cancelar</button>
+  </div>
+</section>
+
+<pre id="error-box" hidden></pre>
+<script type="module" src="./systems/editor-actions.js"></script>
+<script type="module" src="./boot.js?build=20261203-player-r2&revision=20261203-player-r2"></script>
+</body>
+</html>

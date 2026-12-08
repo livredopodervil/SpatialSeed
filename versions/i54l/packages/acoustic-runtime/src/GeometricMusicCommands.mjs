@@ -1,0 +1,3 @@
+// Scoped registry binding for the native runtime console. An inactive editor never mutates a scene.
+export const musicCommands=Object.freeze(['select','group','affine','intensity','animate','undo','redo','start','stop','snapshot','open']);
+export function registerGeometricMusicCommands(registry){let active=null;for(const name of musicCommands)registry.register(`music.harpa.${name}`,args=>{if(!active)throw Error('Abra a Harpa Geométrica primeiro.');return active(name,args);},{category:'music',mutates:name!=='snapshot',asynchronous:['open','start'].includes(name)});return handler=>{active=handler;return ()=>{if(active===handler)active=null;};};}

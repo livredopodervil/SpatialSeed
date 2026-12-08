@@ -1,0 +1,200 @@
+{
+  "version": "spatialseed.stage/1",
+  "title": "Câmara de Wilson · Laboratório de rastros R2",
+  "entry": [
+    0,
+    0,
+    0
+  ],
+  "context": {
+    "tema": "História da física, ionização, condensação e curvatura magnética",
+    "presentation": {
+      "title": "Câmara de Wilson · Laboratório de rastros",
+      "text": "Cinco etapas: história, condensação, manipulação do campo, interpretação e avaliação.",
+      "guide": {
+        "version": "spatialseed.guidance/1",
+        "hud": {
+          "title": "Laboratório de rastros",
+          "expanded": false,
+          "mode": "overlay"
+        },
+        "pages": [
+          {
+            "id": "history",
+            "title": "História · tornar o invisível visível",
+            "text": "Charles Thomson Rees Wilson investigou a formação de nuvens na década de 1890. Ao usar a expansão do ar para produzir vapor supersaturado, descobriu que os íons favorecem a condensação. Em 1911 e 1912, registrou rastros de partículas. Recebeu o Nobel de Física em 1927. Em 1932, Carl Anderson utilizou uma câmara de nuvens para identificar o pósitron.\n\nFontes: nobelprize.org/prizes/physics/1927/wilson/lecture/ e educationalgames.nobelprize.org/educational/physics/observing/cloud-2.html.\n\nPara começar: pressione Iniciar, observe a câmara e abra Contexto para avançar pelas etapas. Amarelo identifica a partícula alfa, azul o elétron e rosa o pósitron.",
+            "narration": "Charles Thomson Rees Wilson investigou a formação de nuvens na década de 1890. Ao usar a expansão do ar para produzir vapor supersaturado, descobriu que os íons favorecem a condensação. Em 1911 e 1912, registrou rastros de partículas. Recebeu o Nobel de Física em 1927. Em 1932, Carl Anderson utilizou uma câmara de nuvens para identificar o pósitron.\n\nAs fontes históricas são a conferência Nobel de Wilson e o material educacional da Fundação Nobel.\n\nPara começar: pressione Iniciar, observe a câmara e abra Contexto para avançar pelas etapas. Amarelo identifica a partícula alfa, azul o elétron e rosa o pósitron.",
+            "actions": [],
+            "overlay": {
+              "media": false,
+              "graph": false,
+              "controls": true,
+              "telemetry": false,
+              "opacity": 0.93
+            },
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\"><title>Linha do tempo da câmara de Wilson</title><rect x=\"8\" y=\"8\" width=\"624\" height=\"324\" rx=\"18\" fill=\"#122b3c\" fill-opacity=\"0.96\" stroke=\"#698ca3\"/><text x=\"30\" y=\"43\" font-size=\"24\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">Da meteorologia à física de partículas</text><line x1=\"70\" y1=\"140\" x2=\"570\" y2=\"140\" stroke=\"#6ac6be\" stroke-width=\"4\"/><circle cx=\"90\" cy=\"140\" r=\"8\" fill=\"#ffd078\"/><text x=\"90\" y=\"110\" font-size=\"20\" fill=\"#ffd078\" text-anchor=\"middle\" font-family=\"sans-serif\">1895</text><text x=\"90\" y=\"174\" font-size=\"17\" fill=\"#dcecf6\" text-anchor=\"middle\" font-family=\"sans-serif\">Nuvens</text><circle cx=\"250\" cy=\"140\" r=\"8\" fill=\"#ffd078\"/><text x=\"250\" y=\"110\" font-size=\"20\" fill=\"#ffd078\" text-anchor=\"middle\" font-family=\"sans-serif\">1911–12</text><text x=\"250\" y=\"174\" font-size=\"17\" fill=\"#dcecf6\" text-anchor=\"middle\" font-family=\"sans-serif\">Rastros</text><circle cx=\"410\" cy=\"140\" r=\"8\" fill=\"#ffd078\"/><text x=\"410\" y=\"110\" font-size=\"20\" fill=\"#ffd078\" text-anchor=\"middle\" font-family=\"sans-serif\">1927</text><text x=\"410\" y=\"174\" font-size=\"17\" fill=\"#dcecf6\" text-anchor=\"middle\" font-family=\"sans-serif\">Nobel</text><circle cx=\"550\" cy=\"140\" r=\"8\" fill=\"#ffd078\"/><text x=\"550\" y=\"110\" font-size=\"20\" fill=\"#ffd078\" text-anchor=\"middle\" font-family=\"sans-serif\">1932</text><text x=\"550\" y=\"174\" font-size=\"17\" fill=\"#dcecf6\" text-anchor=\"middle\" font-family=\"sans-serif\">Pósitron</text><rect x=\"235\" y=\"208\" width=\"170\" height=\"80\" rx=\"12\" fill=\"#18202c\" stroke=\"#a3c8dc\"/><path d=\"M250 265 Q320 198 389 250\" stroke=\"#8feaff\" stroke-width=\"3\" fill=\"none\" stroke-dasharray=\"4 6\"/><circle cx=\"250\" cy=\"265\" r=\"5\" fill=\"#fff3b2\"><animate attributeName=\"cx\" values=\"250;290;340;389\" dur=\"4s\" repeatCount=\"indefinite\"/><animate attributeName=\"cy\" values=\"265;233;229;250\" dur=\"4s\" repeatCount=\"indefinite\"/></circle><text x=\"320\" y=\"313\" font-size=\"16\" fill=\"#a9c1d3\" text-anchor=\"middle\" font-family=\"sans-serif\">Ilustração histórica esquemática</text></svg>",
+              "alt": "Linha do tempo esquemática, de 1895 a 1932."
+            }
+          },
+          {
+            "id": "condensation",
+            "title": "Do íon à gotícula",
+            "text": "Uma partícula carregada pode ionizar moléculas do gás. Em vapor supersaturado, íons favorecem a condensação e deixam um rastro de gotículas. A animação mostra esse processo, não a estrutura atômica em escala. No modelo tridimensional, as gotículas ficam visíveis por cerca de 2,9 segundos. Alterne o vapor: os marcadores de partículas continuam em movimento, mas as gotículas deixam de aparecer.",
+            "narration": "Uma partícula carregada pode ionizar moléculas do gás. Em vapor supersaturado, íons favorecem a condensação e deixam um rastro de gotículas. A animação mostra esse processo, não a estrutura atômica em escala. No modelo tridimensional, as gotículas ficam visíveis por cerca de dois vírgula nove segundos. Alterne o vapor: os marcadores de partículas continuam em movimento, mas as gotículas deixam de aparecer.\n\nQuestão: O que torna o rastro visível?\nGotículas que se formam perto dos íons. A própria partícula emite luz visível continuamente.",
+            "actions": [
+              "power",
+              "vapor",
+              "emit"
+            ],
+            "overlay": {
+              "media": true,
+              "graph": false,
+              "controls": true,
+              "telemetry": false,
+              "opacity": 0.93,
+              "gil": {
+                "source": "gil timeline 0.1 {\nstage {\"width\":960,\"height\":540,\"duration\":6,\"background\":\"#08142b\",\"camera\":\"cam\"}\nresource camR camera {\"fov\":44,\"z\":13}\nresource groupR group {}\nresource ion shape.circle {\"size\":0.09,\"color\":\"#ffd078\",\"layer\":2}\nresource drop shape.circle {\"size\":0.20,\"color\":\"#75dcff\",\"layer\":3}\nresource projectile shape.circle {\"size\":0.22,\"color\":\"#fff2c0\",\"layer\":4}\nresource label text {\"text\":\"\",\"fontSize\":30,\"color\":\"#d9efff\",\"layer\":4}\nobject cam camR - {}\nobject row groupR - {\"y\":0.1}\nrepeat ions ion row 13 {\"x\":{\"expr\":\"-4.2+0.7*(i-1)\"},\"opacity\":0}\nrepeat drops drop row 13 {\"x\":{\"expr\":\"-4.2+0.7*(i-1)\"},\"y\":-0.45,\"opacity\":0}\nobject moving projectile row {}\nanimate moving x {\"expr\":\"-4.2+min(t*1.75,8.4)\"}\nobject title label - {\"text\":\"Ionização → condensação\",\"y\":1.5}\nobject sub label - {\"text\":\"Esquema temporal · GIL\",\"y\":-1.45}\nanimate ions_1 opacity {\"expr\":\"clamp((t-0.00)*5,0,1)\"}\nanimate ions_2 opacity {\"expr\":\"clamp((t-0.40)*5,0,1)\"}\nanimate ions_3 opacity {\"expr\":\"clamp((t-0.80)*5,0,1)\"}\nanimate ions_4 opacity {\"expr\":\"clamp((t-1.20)*5,0,1)\"}\nanimate ions_5 opacity {\"expr\":\"clamp((t-1.60)*5,0,1)\"}\nanimate ions_6 opacity {\"expr\":\"clamp((t-2.00)*5,0,1)\"}\nanimate ions_7 opacity {\"expr\":\"clamp((t-2.40)*5,0,1)\"}\nanimate ions_8 opacity {\"expr\":\"clamp((t-2.80)*5,0,1)\"}\nanimate ions_9 opacity {\"expr\":\"clamp((t-3.20)*5,0,1)\"}\nanimate ions_10 opacity {\"expr\":\"clamp((t-3.60)*5,0,1)\"}\nanimate ions_11 opacity {\"expr\":\"clamp((t-4.00)*5,0,1)\"}\nanimate ions_12 opacity {\"expr\":\"clamp((t-4.40)*5,0,1)\"}\nanimate ions_13 opacity {\"expr\":\"clamp((t-4.80)*5,0,1)\"}\nanimate drops_1 opacity {\"expr\":\"clamp((t-0.55)*5,0,1)\"}\nanimate drops_2 opacity {\"expr\":\"clamp((t-0.95)*5,0,1)\"}\nanimate drops_3 opacity {\"expr\":\"clamp((t-1.35)*5,0,1)\"}\nanimate drops_4 opacity {\"expr\":\"clamp((t-1.75)*5,0,1)\"}\nanimate drops_5 opacity {\"expr\":\"clamp((t-2.15)*5,0,1)\"}\nanimate drops_6 opacity {\"expr\":\"clamp((t-2.55)*5,0,1)\"}\nanimate drops_7 opacity {\"expr\":\"clamp((t-2.95)*5,0,1)\"}\nanimate drops_8 opacity {\"expr\":\"clamp((t-3.35)*5,0,1)\"}\nanimate drops_9 opacity {\"expr\":\"clamp((t-3.75)*5,0,1)\"}\nanimate drops_10 opacity {\"expr\":\"clamp((t-4.15)*5,0,1)\"}\nanimate drops_11 opacity {\"expr\":\"clamp((t-4.55)*5,0,1)\"}\nanimate drops_12 opacity {\"expr\":\"clamp((t-4.95)*5,0,1)\"}\nanimate drops_13 opacity {\"expr\":\"clamp((t-5.35)*5,0,1)\"}\n}",
+                "loop": true
+              }
+            },
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\"><title>Ionização e condensação</title><rect x=\"8\" y=\"8\" width=\"624\" height=\"324\" rx=\"18\" fill=\"#122b3c\" fill-opacity=\"0.96\" stroke=\"#698ca3\"/><text x=\"28\" y=\"42\" font-size=\"26\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">Como surge um rastro?</text><text x=\"34\" y=\"77\" font-size=\"20\" fill=\"#ffd078\" text-anchor=\"start\" font-family=\"sans-serif\">1. Ionização</text><text x=\"335\" y=\"77\" font-size=\"20\" fill=\"#75dcff\" text-anchor=\"start\" font-family=\"sans-serif\">2. Condensação</text><line x1=\"40\" y1=\"155\" x2=\"290\" y2=\"155\" stroke=\"#ffe9aa\" stroke-width=\"2\"/><line x1=\"340\" y1=\"155\" x2=\"600\" y2=\"155\" stroke=\"#75dcff\" stroke-width=\"2\"/><circle cx=\"55\" cy=\"155\" r=\"4\" fill=\"#ffd078\"/><circle cx=\"350\" cy=\"155\" r=\"3\" fill=\"#8feaff\"><animate attributeName=\"r\" values=\"2;2;10;10;2\" keyTimes=\"0;0.3;0.65;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"85\" cy=\"155\" r=\"4\" fill=\"#ffd078\" opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.052;0.082;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"382\" cy=\"155\" r=\"3\" fill=\"#8feaff\"><animate attributeName=\"r\" values=\"2;2;10;10;2\" keyTimes=\"0;0.3;0.65;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"115\" cy=\"155\" r=\"4\" fill=\"#ffd078\" opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.104;0.134;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"414\" cy=\"155\" r=\"3\" fill=\"#8feaff\"><animate attributeName=\"r\" values=\"2;2;10;10;2\" keyTimes=\"0;0.3;0.65;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"145\" cy=\"155\" r=\"4\" fill=\"#ffd078\" opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.156;0.186;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"446\" cy=\"155\" r=\"3\" fill=\"#8feaff\"><animate attributeName=\"r\" values=\"2;2;10;10;2\" keyTimes=\"0;0.3;0.65;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"175\" cy=\"155\" r=\"4\" fill=\"#ffd078\" opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.208;0.238;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"478\" cy=\"155\" r=\"3\" fill=\"#8feaff\"><animate attributeName=\"r\" values=\"2;2;10;10;2\" keyTimes=\"0;0.3;0.65;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"205\" cy=\"155\" r=\"4\" fill=\"#ffd078\" opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.260;0.290;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"510\" cy=\"155\" r=\"3\" fill=\"#8feaff\"><animate attributeName=\"r\" values=\"2;2;10;10;2\" keyTimes=\"0;0.3;0.65;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"235\" cy=\"155\" r=\"4\" fill=\"#ffd078\" opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.312;0.342;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"542\" cy=\"155\" r=\"3\" fill=\"#8feaff\"><animate attributeName=\"r\" values=\"2;2;10;10;2\" keyTimes=\"0;0.3;0.65;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"265\" cy=\"155\" r=\"4\" fill=\"#ffd078\" opacity=\"0\"><animate attributeName=\"opacity\" values=\"0;0;1;1;0\" keyTimes=\"0;0.364;0.394;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"574\" cy=\"155\" r=\"3\" fill=\"#8feaff\"><animate attributeName=\"r\" values=\"2;2;10;10;2\" keyTimes=\"0;0.3;0.65;0.85;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><circle cx=\"40\" cy=\"155\" r=\"8\" fill=\"#fff6c6\"><animate attributeName=\"cx\" values=\"40;290;290;40\" keyTimes=\"0;0.55;0.9;1\" dur=\"5s\" repeatCount=\"indefinite\"/></circle><text x=\"32\" y=\"231\" font-size=\"18\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">Íons ao longo do caminho</text><text x=\"332\" y=\"231\" font-size=\"18\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">Gotículas no vapor</text><text x=\"320\" y=\"293\" font-size=\"23\" fill=\"#ffd078\" text-anchor=\"middle\" font-family=\"sans-serif\">O rastro visível não é a partícula.</text></svg>",
+              "alt": "Diagrama animado: formação de íons e crescimento de gotículas."
+            },
+            "question": {
+              "text": "O que torna o rastro visível?",
+              "choices": [
+                {
+                  "id": "ion",
+                  "label": "Gotículas que se formam perto dos íons.",
+                  "points": 10,
+                  "feedback": "Correto. A ionização fornece núcleos para a condensação do vapor."
+                },
+                {
+                  "id": "particle",
+                  "label": "A própria partícula emite luz visível continuamente.",
+                  "points": 0,
+                  "feedback": "Não é essa a explicação do rastro na câmara de nuvens."
+                }
+              ]
+            }
+          },
+          {
+            "id": "experiment",
+            "title": "Laboratório · manipule o campo",
+            "text": "Inicie a simulação e observe os três marcadores. Amarelo: alfa. Azul: elétron. Rosa: pósitron. Use Campo zero, Inverter campo e Campo + ou Campo −; emita novamente para comparar ensaios. O gráfico temporal apresenta a curvatura com sinal do elétron, em unidades internas. O campo e a curvatura são grandezas diferentes. Aumentar o módulo de B, mantendo o momento constante, aumenta a curvatura; inverter B troca seu sinal. Quando a partícula não está em movimento, a curva indica a curvatura prevista para o último estado de velocidade, não uma nova trajetória medida.",
+            "narration": "Inicie a simulação e observe os três marcadores. Amarelo: alfa. Azul: elétron. Rosa: pósitron. Use Campo zero, Inverter campo e os botões de aumentar ou diminuir o campo; emita novamente para comparar ensaios. O gráfico temporal apresenta a curvatura com sinal do elétron, em unidades internas. O campo e a curvatura são grandezas diferentes. Aumentar o módulo do campo magnético, mantendo o momento constante, aumenta a curvatura; inverter o campo magnético troca seu sinal. Quando a partícula não está em movimento, a curva indica a curvatura prevista para o último estado de velocidade, não uma nova trajetória medida.",
+            "actions": [
+              "power",
+              "zero",
+              "reverse",
+              "more",
+              "less",
+              "emit",
+              "vapor"
+            ],
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true,
+              "telemetry": true,
+              "opacity": 0.93
+            },
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\"><title>Curvatura magnética com sinal</title><rect x=\"8\" y=\"8\" width=\"624\" height=\"324\" rx=\"18\" fill=\"#122b3c\" fill-opacity=\"0.96\" stroke=\"#698ca3\"/><text x=\"30\" y=\"40\" font-size=\"24\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">Curvatura e campo magnético</text><text x=\"30\" y=\"67\" font-size=\"16\" fill=\"#a9c1d3\" text-anchor=\"start\" font-family=\"sans-serif\">Momento e módulo de carga fixos · modelo ideal</text><line x1=\"70\" y1=\"275\" x2=\"580\" y2=\"275\" stroke=\"#89b8d3\" stroke-width=\"2\"/><line x1=\"320\" y1=\"88\" x2=\"320\" y2=\"291\" stroke=\"#89b8d3\" stroke-width=\"2\"/><line x1=\"70\" y1=\"181\" x2=\"580\" y2=\"181\" stroke=\"#6f91a5\" stroke-width=\"1\"/><path d=\"M90 256 L550 106\" stroke=\"#fa93d2\" stroke-width=\"4\" fill=\"none\"/><path d=\"M90 106 L550 256\" stroke=\"#75dcff\" stroke-width=\"4\" fill=\"none\"/><text x=\"550\" y=\"93\" font-size=\"17\" fill=\"#fa93d2\" text-anchor=\"end\" font-family=\"sans-serif\">q positivo</text><text x=\"550\" y=\"248\" font-size=\"17\" fill=\"#75dcff\" text-anchor=\"end\" font-family=\"sans-serif\">q negativo</text><text x=\"72\" y=\"105\" font-size=\"18\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">+κ</text><text x=\"72\" y=\"256\" font-size=\"18\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">−κ</text><text x=\"320\" y=\"315\" font-size=\"19\" fill=\"#dcecf6\" text-anchor=\"middle\" font-family=\"sans-serif\">Campo B: negativo → positivo</text><text x=\"330\" y=\"202\" font-size=\"15\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">0</text><circle cx=\"90\" cy=\"106\" r=\"6\" fill=\"#75dcff\"><animate attributeName=\"cx\" values=\"90;550;90\" dur=\"5s\" repeatCount=\"indefinite\"/><animate attributeName=\"cy\" values=\"106;256;106\" dur=\"5s\" repeatCount=\"indefinite\"/></circle></svg>",
+              "alt": "Gráfico teórico de curvatura versus campo magnético, para momento fixo."
+            }
+          },
+          {
+            "id": "interpret",
+            "title": "Interpretação · carga e momento",
+            "text": "Em um campo uniforme perpendicular à velocidade, o raio de curvatura é r = p/(|q|·|B|). A força magnética muda a direção, mas não realiza trabalho. A perda de velocidade usada no modelo representa dissipação simplificada no meio. A partícula alfa tem massa muito maior e tende a formar um rastro mais denso e curto; elétron e pósitron possuem massas iguais e cargas opostas. A aparência do rastro, sozinha, não identifica inequivocamente a partícula. As cores são didáticas, não medidas.",
+            "narration": "Em um campo uniforme perpendicular à velocidade, o raio de curvatura é o momento dividido pelo produto dos módulos da carga elétrica e do campo magnético. A força magnética muda a direção, mas não realiza trabalho. A perda de velocidade usada no modelo representa dissipação simplificada no meio. A partícula alfa tem massa muito maior e tende a formar um rastro mais denso e curto; elétron e pósitron possuem massas iguais e cargas opostas. A aparência do rastro, sozinha, não identifica inequivocamente a partícula. As cores são didáticas, não medidas.\n\nQuestão: Para elétron e pósitron com o mesmo momento inicial, o que muda ao inverter o campo magnético?\nO sentido das duas deflexões. A massa das partículas.",
+            "actions": [
+              "emit",
+              "reverse"
+            ],
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true,
+              "telemetry": true,
+              "opacity": 0.93
+            },
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\"><title>Tipos de rastro</title><rect x=\"8\" y=\"8\" width=\"624\" height=\"324\" rx=\"18\" fill=\"#122b3c\" fill-opacity=\"0.96\" stroke=\"#698ca3\"/><text x=\"28\" y=\"45\" font-size=\"25\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">Comparação de rastros</text><text x=\"30\" y=\"105\" font-size=\"18\" fill=\"#ffd078\" text-anchor=\"start\" font-family=\"sans-serif\">Alfa: denso e curto</text><path d=\"M300 100 L535 110\" fill=\"none\" stroke=\"#ffd078\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-dasharray=\"3 5\"/><text x=\"30\" y=\"186\" font-size=\"18\" fill=\"#75dcff\" text-anchor=\"start\" font-family=\"sans-serif\">Elétron: fino</text><path d=\"M300 180 Q420 105 520 185\" fill=\"none\" stroke=\"#75dcff\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-dasharray=\"3 5\"/><text x=\"30\" y=\"267\" font-size=\"18\" fill=\"#fa93d2\" text-anchor=\"start\" font-family=\"sans-serif\">Pósitron: fino</text><path d=\"M300 260 Q420 335 520 260\" fill=\"none\" stroke=\"#fa93d2\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-dasharray=\"3 5\"/><text x=\"320\" y=\"314\" font-size=\"16\" fill=\"#a9c1d3\" text-anchor=\"middle\" font-family=\"sans-serif\">Cores convencionais; não são cores físicas.</text></svg>",
+              "alt": "Comparação qualitativa dos rastros alfa, elétron e pósitron."
+            },
+            "question": {
+              "text": "Para elétron e pósitron com o mesmo momento inicial, o que muda ao inverter B?",
+              "choices": [
+                {
+                  "id": "sign",
+                  "label": "O sentido das duas deflexões.",
+                  "points": 10,
+                  "feedback": "Correto. O módulo do raio não muda instantaneamente; o sentido da força magnética se inverte.",
+                  "control": "reverse"
+                },
+                {
+                  "id": "mass",
+                  "label": "A massa das partículas.",
+                  "points": 0,
+                  "feedback": "Não. Inverter o campo não muda a massa nem o sinal da carga."
+                }
+              ]
+            }
+          },
+          {
+            "id": "assessment",
+            "title": "Desafio · aplique a ideia",
+            "text": "Faça dois ensaios com a condensação ligada: um sem campo magnético e outro com campo. Observe os rastros, compare a curvatura e explique o que mudaria se o momento fosse maior. Este laboratório é um modelo didático com unidades normalizadas, sem simulação da termodinâmica microscópica, fonte radioativa real, espalhamento estocástico ou medida quantitativa de energia.",
+            "narration": "Faça dois ensaios com a condensação ligada: um sem campo magnético e outro com campo. Observe os rastros, compare a curvatura e explique o que mudaria se o momento fosse maior. Este laboratório é um modelo didático com unidades normalizadas, sem simulação da termodinâmica microscópica, fonte radioativa real, espalhamento estocástico ou medida quantitativa de energia.\n\nQuestão: Com carga e campo constantes, o que ocorre quando o momento aumenta?\nO raio aumenta. O raio diminui. Nada se modifica.",
+            "actions": [
+              "zero",
+              "emit",
+              "more"
+            ],
+            "overlay": {
+              "media": false,
+              "graph": false,
+              "controls": true,
+              "telemetry": false,
+              "opacity": 0.93
+            },
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\"><title>Relação entre campo e curvatura</title><rect x=\"8\" y=\"8\" width=\"624\" height=\"324\" rx=\"18\" fill=\"#122b3c\" fill-opacity=\"0.96\" stroke=\"#698ca3\"/><text x=\"30\" y=\"40\" font-size=\"24\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">Curvatura e campo magnético</text><text x=\"30\" y=\"67\" font-size=\"16\" fill=\"#a9c1d3\" text-anchor=\"start\" font-family=\"sans-serif\">Momento e módulo de carga fixos · modelo ideal</text><line x1=\"70\" y1=\"275\" x2=\"580\" y2=\"275\" stroke=\"#89b8d3\" stroke-width=\"2\"/><line x1=\"320\" y1=\"88\" x2=\"320\" y2=\"291\" stroke=\"#89b8d3\" stroke-width=\"2\"/><line x1=\"70\" y1=\"181\" x2=\"580\" y2=\"181\" stroke=\"#6f91a5\" stroke-width=\"1\"/><path d=\"M90 256 L550 106\" stroke=\"#fa93d2\" stroke-width=\"4\" fill=\"none\"/><path d=\"M90 106 L550 256\" stroke=\"#75dcff\" stroke-width=\"4\" fill=\"none\"/><text x=\"550\" y=\"93\" font-size=\"17\" fill=\"#fa93d2\" text-anchor=\"end\" font-family=\"sans-serif\">q positivo</text><text x=\"550\" y=\"248\" font-size=\"17\" fill=\"#75dcff\" text-anchor=\"end\" font-family=\"sans-serif\">q negativo</text><text x=\"72\" y=\"105\" font-size=\"18\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">+κ</text><text x=\"72\" y=\"256\" font-size=\"18\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">−κ</text><text x=\"320\" y=\"315\" font-size=\"19\" fill=\"#dcecf6\" text-anchor=\"middle\" font-family=\"sans-serif\">Campo B: negativo → positivo</text><text x=\"330\" y=\"202\" font-size=\"15\" fill=\"#dcecf6\" text-anchor=\"start\" font-family=\"sans-serif\">0</text><circle cx=\"90\" cy=\"106\" r=\"6\" fill=\"#75dcff\"><animate attributeName=\"cx\" values=\"90;550;90\" dur=\"5s\" repeatCount=\"indefinite\"/><animate attributeName=\"cy\" values=\"106;256;106\" dur=\"5s\" repeatCount=\"indefinite\"/></circle></svg>",
+              "alt": "Curvatura ideal em função do campo; não são dados experimentais."
+            },
+            "question": {
+              "text": "Com carga e campo constantes, o que ocorre quando o momento aumenta?",
+              "choices": [
+                {
+                  "id": "radius",
+                  "label": "O raio aumenta.",
+                  "points": 10,
+                  "feedback": "Correto. O raio é proporcional ao momento, para campo e carga constantes."
+                },
+                {
+                  "id": "decrease",
+                  "label": "O raio diminui.",
+                  "points": 0,
+                  "feedback": "O raio aumenta, portanto a trajetória se torna menos curva."
+                },
+                {
+                  "id": "none",
+                  "label": "Nada se modifica.",
+                  "points": 0,
+                  "feedback": "O momento é uma das grandezas que determina a curvatura."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "classicalTrack": "mozart"
+    }
+  },
+  "geometry": "program\nconst box=(name,position,size,color)=>spatial.create('box',{name,position,size,color,collisionMode:'none'});\nconst cyl=(name,position,radius,height,color)=>spatial.create('cylinder',{name,position,radius,height,radialSegments:48,color,collisionMode:'none'});\nconst dot=(name,radius,color)=>spatial.create('sphere',{name,position:[0,1.20,0],radius,widthSegments:10,heightSegments:8,color,collisionMode:'none'});\nbox('Piso do laboratório',[0,-.1,0],[7,.2,7],'#304454');\nbox('Bancada',[0,.85,0],[4.2,.18,4.0],'#526b7a');\nfor(const x of [-1.8,1.8])for(const z of [-1.65,1.65])box('Suporte',[x,.4,z],[.17,.8,.17],'#365666');\ncyl('Base refrigerada',[0,1,0],1.84,.22,'#54869e');\ncyl('Placa escura de observação',[0,1.13,0],1.72,.07,'#101f30');\nfor(let i=0;i<24;i++){const a=i*pi/12;box('Marca do aro',[1.80*cos(a),1.15,1.80*sin(a)],[.075,.10,.075],i%6===0?'#f6cc7b':'#80b0c5');}\nconst observer=box('Referencial de câmera',[0,0,0],[.04,.04,.04],'#ffffff');\nconst bindings=[{target:observer,visible:false}];\nconst ps=[['alpha','#ffd078',.051,.080],['electron','#75dcff',.036,.060],['positron','#fa93d2',.036,.060]];\nfor(const [id,color,r,head] of ps){\n const p=dot('Marcador de '+id,head,color);bindings.push({target:p,translate:[id+'.x',.035,id+'.z'],visible:id+'.visible'});\n for(let j=0;j<24;j++){const ref=id+'d'+j;const d=dot('Gotícula '+id+' '+j,r,color);bindings.push({target:d,translate:[ref+'.x',0,ref+'.z'],scale:[ref+'.size',ref+'.size',ref+'.size'],visible:ref+'.visible'});}\n}\nconst controls=[{id:'power',label:'Iniciar / Pausar',action:'toggle'},\n {id:'emit',label:'Emitir partículas',action:'event',event:'field.emit'},\n {id:'less',label:'Campo −',action:'event',event:'field.decrease'},\n {id:'more',label:'Campo +',action:'event',event:'field.increase'},\n {id:'reverse',label:'Inverter campo',action:'event',event:'field.reverse'},\n {id:'zero',label:'Campo zero',action:'event',event:'field.off'},\n {id:'vapor',label:'Alternar vapor',action:'event',event:'field.vapor'}];\nreturn {version:'spatialseed.stage-presentation/1',direct:true,player:observer,\n camera:{eye:[0,8.2,5.1],look:[0,1.13,0],follow:[false,false,false],fov:55},\n intervalMs:40,svgPreview:true,controls,bindings,\n meters:[{label:'Campo B (escala do modelo)',ref:'field.B'},\n {label:'Vapor',ref:'field.status'},\n {label:'Curvatura prevista do elétron (1/u)',ref:'electron.curvature',graph:true},\n {label:'Partículas em movimento',ref:'field.moving'},\n {label:'Gotículas visíveis',ref:'field.droplets'}]};\n",
+  "system": "program\nconst g=k=>['get',k], add=(a,b)=>['add',a,b], sub=(a,b)=>['sub',a,b], mul=(a,b)=>['mul',a,b], div=(a,b)=>['div',a,b], sq=a=>mul(a,a), choose=(c,a,b)=>['if',c,a,b], eq=(a,b)=>['eq',a,b], gt=(a,b)=>['gt',a,b], gte=(a,b)=>['gte',a,b], lt=(a,b)=>['lt',a,b], and=(...v)=>['and',...v];\nconst entities=[{id:'field',state:{B:2,dt:.04,radius:1.65,tick:0,generation:1,S:1.15,vaporSince:-1}}],derived=[],operators=[],events=[],relations=[];\nconst d=(entity,field,expr)=>derived.push({entity,field,expr});\nconst pList=[['alpha',-1.15,-.68,.82,.12,2/7344,.975],['electron',-.85,.12,.92,0,-1,.999],['positron',-.85,-.12,.92,0,1,.999]];\nconst sampleRefs=[];\nd('field','condensing',gte(g('S'),1.05));d('field','status',choose(g('condensing'),'Supersaturado','Sem condensação'));\noperators.push({id:'clock',entity:'field',set:{tick:add(g('tick'),1)}});\nfor(const [id,x,z,vx,vz,qm,loss] of pList){\n entities.push({id,state:{x,z,vx,vz,qm,loss,active:true,generation:1,age:0}});\n relations.push({from:id,to:'field',type:'in-field'});\n const r=(f,e)=>d(id,f,e);\n r('fresh',['ne',g('generation'),g('field.generation')]);\n r('speed2',add(sq(g('vx')),sq(g('vz'))));\n r('curvature',div(mul(g('qm'),g('field.B')),['max',.05,['sqrt',g('speed2')]]));\n r('k',mul(.5,mul(g('field.dt'),mul(g('qm'),g('field.B')))));\n r('c',div(sub(1,sq(g('k'))),add(1,sq(g('k')))));r('s',div(mul(2,g('k')),add(1,sq(g('k')))));\n r('ux',sub(mul(g('c'),g('vx')),mul(g('s'),g('vz'))));r('uz',add(mul(g('s'),g('vx')),mul(g('c'),g('vz'))));\n r('nextX',add(g('x'),mul(mul(.5,g('field.dt')),add(g('vx'),g('ux')))));r('nextZ',add(g('z'),mul(mul(.5,g('field.dt')),add(g('vz'),g('uz')))));\n r('inside',['lte',add(sq(g('nextX')),sq(g('nextZ'))),sq(g('field.radius'))]);\n r('visible',and(g('active'),['not',g('fresh')]));\n const next=(initial,normal)=>choose(g('fresh'),initial,normal);\n operators.push({id:'move-'+id,entity:id,when:['or',g('fresh'),g('active')],set:{x:next(x,choose(g('inside'),g('nextX'),g('x'))),z:next(z,choose(g('inside'),g('nextZ'),g('z'))),vx:next(vx,mul(g('ux'),g('loss'))),vz:next(vz,mul(g('uz'),g('loss'))),active:next(true,and(g('inside'),gte(g('speed2'),.0225),lt(g('age'),200))),generation:g('field.generation'),age:next(0,add(g('age'),1))}});\n for(let j=0;j<24;j++){\n  const sid=id+'d'+j;entities.push({id:sid,state:{x:0,z:0,born:-1000,generation:0}});\n  d(sid,'elapsed',sub(g('field.tick'),g('born')));\n  d(sid,'visible',and(g('field.condensing'),eq(g('generation'),g('field.generation')),gt(g('born'),g('field.vaporSince')),['lte',g('elapsed'),72]));\n  d(sid,'size',['max',.2,sub(1,mul(.8,div(g('elapsed'),72)))]);\n  // Three ticks per sample; ring reused after 72 steps. Old state is read atomically.\n  operators.push({id:'deposit-'+sid,entity:sid,when:and(g(id+'.visible'),g('field.condensing'),eq(['mod',g('field.tick'),72],j*3)),set:{x:g(id+'.x'),z:g(id+'.z'),born:g('field.tick'),generation:g('field.generation')}});\n  sampleRefs.push(sid+'.visible');\n }\n}\nconst sum=refs=>refs.length===1?choose(g(refs[0]),1,0):add(sum(refs.slice(0,Math.floor(refs.length/2))),sum(refs.slice(Math.floor(refs.length/2))));\nd('field','droplets',sum(sampleRefs));d('field','moving',sum(pList.map(p=>p[0]+'.visible')));\nconst event=(id,set)=>events.push({id,entity:'field',rules:[{set}]});\nevent('field.increase',{B:['min',4,add(g('B'),.5)]});event('field.decrease',{B:['max',-4,sub(g('B'),.5)]});event('field.reverse',{B:mul(-1,g('B'))});event('field.off',{B:0});event('field.emit',{generation:add(g('generation'),1)});event('field.vapor',{S:choose(g('condensing'),.95,1.15),vaporSince:g('tick')});\nsystem.define({version:'spatialseed.system/1',id:'wilson-lab-r2',timeUnit:'step',entities,relations,derived,operators,events});\n"
+}

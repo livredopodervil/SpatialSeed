@@ -1,0 +1,56 @@
+[
+  {
+    "event": "patient.history"
+  },
+  {
+    "steps": 2
+  },
+  {
+    "event": "patient.exam"
+  },
+  {
+    "steps": 2
+  },
+  {
+    "event": "patient.measure"
+  },
+  {
+    "steps": 1
+  },
+  {
+    "event": "patient.dx-hypo"
+  },
+  {
+    "steps": 1
+  },
+  {
+    "event": "patient.carbs"
+  },
+  {
+    "steps": 1
+  },
+  {
+    "event": "patient.wait"
+  },
+  {
+    "steps": 15
+  },
+  {
+    "event": "patient.measure"
+  },
+  {
+    "steps": 1
+  },
+  {
+    "event": "patient.meal"
+  },
+  {
+    "steps": 2
+  },
+  {
+    "event": "patient.plan"
+  },
+  {
+    "steps": 1
+  }
+]

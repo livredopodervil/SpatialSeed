@@ -1,0 +1,141 @@
+{
+  "version": "spatialseed.stage/1",
+  "title": "EF9-01 · Matemática: funções quadráticas e trajetórias",
+  "entry": [
+    0,
+    0.85,
+    3.4
+  ],
+  "context": {
+    "tema": "Função quadrática e lançamento oblíquo",
+    "bloom": [
+      "Compreender",
+      "Analisar",
+      "Avaliar"
+    ],
+    "maguerez": {
+      "1_observacao": "Observe a bancada de lançamento, a barreira central a 4 metros e o alvo a 8 metros. A barreira tem 2,4 metros de altura.",
+      "2_pontos_chave": "Identifique o vértice, as raízes da função e a concavidade da parábola.",
+      "3_teorizacao": "Sem resistência do ar, a gravidade produz aceleração vertical constante. A trajetória pode ser descrita por y(x) = y₀ + (vᵧ/vₓ)x − gx²/(2vₓ²).",
+      "4_hipoteses": "Ajuste o ângulo e a velocidade inicial para superar a barreira sem ultrapassar o alvo.",
+      "5_aplicacao": "Dispare o projétil, observe o resultado e compare o alcance e a altura com a sua previsão."
+    },
+    "presentation": {
+      "title": "Função quadrática e lançamento oblíquo",
+      "text": "Observe o fenômeno. Use os controles da experiência e abra os gráficos ou a ilustração sobre a cena 3D.",
+      "guide": {
+        "version": "spatialseed.guidance/1",
+        "hud": {
+          "title": "Ensaio de lançamento",
+          "expanded": false,
+          "mode": "overlay"
+        },
+        "pages": [
+          {
+            "id": "observe",
+            "title": "O desafio: acertar o alvo",
+            "text": "Observe a bancada de lançamento, a barreira central a 4 metros e o alvo a 8 metros. A barreira tem 2,4 metros de altura.\n\nIdentifique o vértice, as raízes da função e a concavidade da parábola.",
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 180\" width=\"360\" height=\"180\"><title>Altura e alcance</title><line x1=\"24\" y1=\"145\" x2=\"340\" y2=\"145\" stroke=\"#8cabb9\" stroke-width=\"2\"/><line x1=\"24\" y1=\"145\" x2=\"24\" y2=\"20\" stroke=\"#8cabb9\" stroke-width=\"2\"/><path d=\"M40 135 Q180 -55 320 135\" stroke=\"#f1ca77\" stroke-width=\"3\" stroke-dasharray=\"6 4\" fill=\"none\"/><rect x=\"176\" y=\"92\" width=\"12\" height=\"53\" rx=\"3\" fill=\"#b77c6b\"/><rect x=\"304\" y=\"140\" width=\"32\" height=\"5\" rx=\"3\" fill=\"#79c6a4\"/><circle cx=\"40\" cy=\"135\" r=\"6\" fill=\"#f1ca77\"><animate attributeName=\"cx\" values=\"40;110;180;250;320\" dur=\"4s\" repeatCount=\"indefinite\"/><animate attributeName=\"cy\" values=\"135;64;40;64;135\" dur=\"4s\" repeatCount=\"indefinite\"/></circle><text x=\"12\" y=\"16\" fill=\"#e8f2f5\" font-size=\"12\">y (m)</text><text x=\"275\" y=\"163\" fill=\"#e8f2f5\" font-size=\"12\">x (m)</text><text x=\"192\" y=\"108\" fill=\"#e8f2f5\" font-size=\"12\">Barreira</text><text x=\"130\" y=\"28\" fill=\"#e8f2f5\" font-size=\"12\">Vértice</text></svg>",
+              "alt": "Trajetória ilustrativa: a altura máxima não garante acerto. Esquema animado, não dados medidos."
+            },
+            "actions": [
+              "fire"
+            ],
+            "narration": "Você controla a inclinação e a velocidade do lançador. A barreira fica a quatro metros e tem dois vírgula quatro metros de altura. O alvo está a oito metros. Observe o cenário e os medidores antes de iniciar.",
+            "overlay": {
+              "opacity": 0.86,
+              "media": true,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "predict",
+            "title": "Preveja antes de testar",
+            "text": "Sem resistência do ar, a gravidade produz aceleração vertical constante. A trajetória pode ser descrita por y(x) = y₀ + (vᵧ/vₓ)x − gx²/(2vₓ²).\n\nAntes de mudar os parâmetros, responda à questão.",
+            "question": {
+              "text": "Qual grandeza indica a altura máxima prevista da trajetória?",
+              "choices": [
+                {
+                  "id": "range",
+                  "label": "O alcance horizontal",
+                  "points": 0,
+                  "feedback": "O alcance mede o deslocamento horizontal. A altura máxima é a coordenada vertical do vértice."
+                },
+                {
+                  "id": "vertex",
+                  "label": "A coordenada vertical do vértice",
+                  "points": 10,
+                  "feedback": "Correto. Compare o medidor Vértice Máximo Yv com a altura da barreira."
+                }
+              ]
+            },
+            "narration": "A gravidade produz aceleração vertical constante. Sem resistência do ar, a trajetória do projétil é uma parábola. Mantendo a velocidade inicial fixa, o ângulo modifica as componentes horizontal e vertical da velocidade.",
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "test",
+            "title": "Realize e compare",
+            "text": "Ajuste o ângulo e a velocidade inicial para superar a barreira sem ultrapassar o alvo.\n\nUse os controles da cena. Abra os gráficos para comparar as amostras. Cada série tem escala vertical própria.",
+            "actions": [
+              "angDown",
+              "angUp",
+              "velDown",
+              "velUp",
+              "reset"
+            ],
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 180\" width=\"360\" height=\"180\"><title>Altura e alcance</title><line x1=\"24\" y1=\"145\" x2=\"340\" y2=\"145\" stroke=\"#8cabb9\" stroke-width=\"2\"/><line x1=\"24\" y1=\"145\" x2=\"24\" y2=\"20\" stroke=\"#8cabb9\" stroke-width=\"2\"/><path d=\"M40 135 Q180 -55 320 135\" stroke=\"#f1ca77\" stroke-width=\"3\" stroke-dasharray=\"6 4\" fill=\"none\"/><rect x=\"176\" y=\"92\" width=\"12\" height=\"53\" rx=\"3\" fill=\"#b77c6b\"/><rect x=\"304\" y=\"140\" width=\"32\" height=\"5\" rx=\"3\" fill=\"#79c6a4\"/><circle cx=\"40\" cy=\"135\" r=\"6\" fill=\"#f1ca77\"><animate attributeName=\"cx\" values=\"40;110;180;250;320\" dur=\"4s\" repeatCount=\"indefinite\"/><animate attributeName=\"cy\" values=\"135;64;40;64;135\" dur=\"4s\" repeatCount=\"indefinite\"/></circle><text x=\"12\" y=\"16\" fill=\"#e8f2f5\" font-size=\"12\">y (m)</text><text x=\"275\" y=\"163\" fill=\"#e8f2f5\" font-size=\"12\">x (m)</text><text x=\"192\" y=\"108\" fill=\"#e8f2f5\" font-size=\"12\">Barreira</text><text x=\"130\" y=\"28\" fill=\"#e8f2f5\" font-size=\"12\">Vértice</text></svg>",
+              "alt": "Trajetória ilustrativa: a altura máxima não garante acerto. Esquema animado, não dados medidos."
+            },
+            "narration": "Ajuste os botões de ângulo e velocidade. Compare a altura no obstáculo e a posição de chegada. Abra os gráficos para acompanhar a altura do projétil.",
+            "overlay": {
+              "opacity": 0.86,
+              "media": true,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "reflect",
+            "title": "Avalie o resultado",
+            "text": "Dispare o projétil, observe o resultado e compare o alcance e a altura com a sua previsão.\n\nCompare o resultado observado com sua hipótese.",
+            "question": {
+              "text": "É suficiente aumentar a altura máxima para garantir o acerto?",
+              "choices": [
+                {
+                  "id": "yes",
+                  "label": "Sim, basta superar a barreira",
+                  "points": 0,
+                  "feedback": "Não. O alcance e a altura no ponto da barreira também importam."
+                },
+                {
+                  "id": "no",
+                  "label": "Não, é necessário também acertar a região do alvo",
+                  "points": 10,
+                  "feedback": "Correto. Compare o alcance e a passagem pela barreira e teste outra combinação."
+                }
+              ]
+            },
+            "narration": "Uma trajetória que supera a barreira ainda pode cair antes ou depois do alvo. Compare a sua previsão com o resultado da simulação.",
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true
+            }
+          }
+        ]
+      },
+      "controlFeedback": true,
+      "launchControl": "fire",
+      "classicalTrack": "bach"
+    }
+  },
+  "geometry": "program\nconst box = (name, pos, size, color, collisionMode = 'solid') =>\n  spatial.create('box', { name, position: pos, size, color, collisionMode });\n\n// Piso e bancada de lançamento\nbox('Laboratório · Piso', [4, -0.1, 0], [14, 0.2, 8], '#3b4a59');\nbox('Base Lançador', [0, 0.35, 0], [1.1, 0.7, 1.1], '#52667a');\n\n// Barreira intermediária (x = 4m, altura = 2.4m) e Alvo (x = 8m)\nbox('Barreira Central (x=4m, h=2.4m)', [4.0, 1.2, 0], [0.25, 2.4, 1.8], '#d9534f');\nbox('Plataforma Alvo (x=8m)', [8.0, 0.15, 0], [1.6, 0.3, 1.8], '#2b9348');\nconst targetRing = spatial.create('cylinder', {\n  name: 'Alvo Circular (x=8m)',\n  position: [8.0, 0.32, 0],\n  radius: 0.72,\n  height: 0.06,\n  radialSegments: 28,\n  color: '#ffd166',\n  collisionMode: 'none'\n});\n\n// Canhão inclinável e Projétil\nconst barrel = spatial.create('cylinder', {\n  name: 'Tubo Lançador',\n  position: [0, 0.85, 0],\n  radius: 0.11,\n  height: 0.9,\n  radialSegments: 16,\n  color: '#00bbf9',\n  collisionMode: 'none'\n});\n\nconst projectile = spatial.create('sphere', {\n  name: 'Projétil Parabólico',\n  position: [0, 0.85, 0],\n  radius: 0.16,\n  widthSegments: 16,\n  heightSegments: 12,\n  color: '#ffbe0b',\n  collisionMode: 'none'\n});\n\n// Painel físico de controles na bancada (Arco de Maguerez: Hipóteses de Solução)\nconst controls = [];\nconst ctl = (id, label, x, z, color, action, event) => {\n  const target = box(label, [x, 0.92, z], [0.42, 0.16, 0.34], color, 'none');\n  controls.push({ id, label, target, action, ...(event ? { event } : {}), range: 20 });\n  return target;\n};\n\nconst btnFire = ctl('fire', 'Lançar projétil', -1.2, 2.2, '#2a9d8f', 'event', 'launcher.fire');\nctl('angDown', 'Ângulo -5°', -0.6, 2.2, '#457b9d', 'event', 'launcher.ang-down');\nconst dialAng = ctl('angUp', 'Ângulo +5°', 0.0, 2.2, '#1d3557', 'event', 'launcher.ang-up');\nctl('velDown', 'Velocidade -1', 0.6, 2.2, '#e76f51', 'event', 'launcher.vel-down');\nctl('velUp', 'Velocidade +1', 1.2, 2.2, '#f4a261', 'event', 'launcher.vel-up');\nctl('reset', 'Reiniciar Ensaio', 1.8, 2.2, '#6c757d', 'reset');\n\nfor(let i=1;i<=10;i++) box('Marco de distância '+i,[i,0.012,-1.25],[0.035,0.024,0.35],'#9bb5c5','none');\nbox('Linha de lançamento',[4,0.018,-0.95],[9,0.025,0.035],'#89b7cf','none');\n\nconst observer = box('Referencial de observação', [4,0,0], [0.05,0.05,0.05], '#93b5d0', 'none');\n\nreturn {\n  version: 'spatialseed.stage-presentation/1',\n  direct: true, player: observer, camera: {eye:[0,12,19],look:[0,1,0],follow:[false,false,false],fov:48},\n  intervalMs: 30,\n  svgPreview: true,\n  controls,\n  bindings: [{target:observer,visible:false},\n    { target: barrel, rotate: [0, 0, 'launcher.barrelTiltDeg'] },\n    { target: projectile, translate: ['ball.dx', 'ball.dy', 0] }\n  ],\n  tracks: [\n    { anchor: projectile, xyz: [0, 0, 0], color: '#ffbe0b', maxPoints: 260 }\n  ],\n  indicators: [\n    { anchor: btnFire, kind: 'lamp', ref: '$playing', offset: [0, 0.16, 0], size: 0.09, color: '#06d6a0' },\n    { anchor: targetRing, kind: 'lamp', ref: 'ball.hitTarget', offset: [0, 0.18, 0], size: 0.16, color: '#06d6a0' }\n  ],\n  meters: [\n    { label: 'Ângulo (°)', ref: 'launcher.angleDeg' },\n    { label: 'Velocidade v0 (m/s)', ref: 'launcher.v0' },\n    { label: 'Altura y(t) (m)', ref: 'ball.y', graph: true },\n    { label: 'Vértice Máximo Yv (m)', ref: 'launcher.vertexY' },\n    { label: 'Status', ref: 'ball.status' }\n  ]\n};",
+  "system": "program\nconst g = k => ['get', k];\nconst add = (...v) => ['add', ...v];\nconst sub = (a, b) => ['sub', a, b];\nconst mul = (...v) => ['mul', ...v];\nconst div = (a, b) => ['div', a, b];\nconst min = (...v) => ['min', ...v];\nconst max = (...v) => ['max', ...v];\nconst sinOp = a => ['sin', a];\nconst cosOp = a => ['cos', a];\nconst absOp = a => ['abs', a];\nconst clampOp = (x, lo, hi) => ['clamp', x, lo, hi];\nconst and = (...v) => ['and', ...v];\nconst or = (...v) => ['or', ...v];\nconst lt = (a, b) => ['lt', a, b];\nconst lte = (a, b) => ['lte', a, b];\nconst gt = (a, b) => ['gt', a, b];\nconst gte = (a, b) => ['gte', a, b];\nconst not = a => ['not', a];\nconst choose = (c, a, b) => ['if', c, a, b];\n\nconst DEG2RAD = pi / 180;\nconst grav = 9.8;\nconst dt = 0.03;\n\nconst entities = [\n  { id: 'launcher', state: { angleDeg: 45, v0: 9.5 } },\n  { id: 'ball', state: { x: 0, y: 0.85, t: 0, active: false, hitTarget: false, hitWall: false } }\n];\n\nconst derived = [];\nconst d = (entity, field, expr) => derived.push({ entity, field, expr });\n\n// Teorização analítica da parábola (vértice Yv e alcance estimado)\nd('launcher', 'rad', mul(g('angleDeg'), DEG2RAD));\nd('launcher', 'vx', mul(g('v0'), cosOp(g('rad'))));\nd('launcher', 'vy', mul(g('v0'), sinOp(g('rad'))));\nd('launcher', 'vertexY', add(0.85, div(mul(g('vy'), g('vy')), mul(2, grav))));\nd('launcher', 'barrelTiltDeg', sub(g('angleDeg'), 90));\n\n// Evolução cinemática da trajetória quadrática\nd('ball', 'nextT', add(g('t'), dt));\nd('ball', 'nextX', mul(g('launcher.vx'), g('nextT')));\nd('ball', 'nextY', sub(add(0.85, mul(g('launcher.vy'), g('nextT'))), mul(0.5, grav, g('nextT'), g('nextT'))));\n\n// Verificação de colisão com a barreira (x ≈ 4.0, y <= 2.4) e alvo (x em [7.3, 8.7], y <= 0.42)\nd('ball', 'nearBarrier', and(gte(g('nextX'), 3.82), lte(g('nextX'), 4.18), lte(g('nextY'), 2.45)));\nd('ball', 'landed', lte(g('nextY'), 0.36));\nd('ball', 'onTarget', and(g('landed'), gte(g('nextX'), 7.3), lte(g('nextX'), 8.7)));\nd('ball', 'outBounds', or(gt(g('nextX'), 11.5), lt(g('nextY'), 0.15)));\n\nd('ball', 'dx', g('x'));\nd('ball', 'dy', sub(g('y'), 0.85));\nd('ball', 'status', choose(\n  g('hitTarget'), 'ALVO ATINGIDO! (Parábola Validada)',\n  choose(g('hitWall'), 'COLIDIU NA BARREIRA (Aumente Yv)',\n  choose(not(g('active')), 'FORA DO ALVO (Ajuste Ângulo/v0)', 'EM TRAJETÓRIA'))\n));\n\nconst operators = [\n  {\n    id: 'step-ball',\n    entity: 'ball',\n    when: g('active'),\n    set: {\n      t: g('nextT'),\n      x: g('nextX'),\n      y: max(0.32, g('nextY')),\n      hitTarget: or(g('hitTarget'), g('onTarget')),\n      hitWall: or(g('hitWall'), g('nearBarrier')),\n      active: and(not(g('nearBarrier')), not(g('landed')), not(g('outBounds')))\n    }\n  }\n];\n\nconst relaunch = { x: 0, y: 0.85, t: 0, active: true, hitTarget: false, hitWall: false };\nconst events = [\n  { id: 'launcher.fire', entity: 'ball', rules: [{ set: relaunch }] },\n  { id: 'launcher.ang-up', entity: 'launcher', rules: [{ set: { angleDeg: clampOp(add(g('angleDeg'), 5), 15, 80) } }] },\n  { id: 'launcher.ang-down', entity: 'launcher', rules: [{ set: { angleDeg: clampOp(sub(g('angleDeg'), 5), 15, 80) } }] },\n  { id: 'launcher.vel-up', entity: 'launcher', rules: [{ set: { v0: clampOp(add(g('v0'), 0.5), 4, 15) } }] },\n  { id: 'launcher.vel-down', entity: 'launcher', rules: [{ set: { v0: clampOp(sub(g('v0'), 0.5), 4, 15) } }] }\n];\n\nsystem.define({\n  version: 'spatialseed.system/1',\n  id: 'ef9-01-funcoes-quadraticas',\n  timeUnit: 'step',\n  entities,\n  derived,\n  operators,\n  events,\n  relations: []\n});"
+}

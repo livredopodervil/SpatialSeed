@@ -1,0 +1,121 @@
+{
+  "version": "spatialseed.stage/1",
+  "title": "EF9-08 · Educação física: biomecânica da alavanca e torque",
+  "entry": [
+    0,
+    0.85,
+    3.3
+  ],
+  "context": {
+    "tema": "Alavancas anatômicas, braço de resistência e torque muscular",
+    "bloom": [
+      "Compreender",
+      "Analisar",
+      "Avaliar"
+    ],
+    "maguerez": {
+      "1_observacao": "Observe o braço mecânico que sustenta uma carga na extremidade.",
+      "2_pontos_chave": "Identifique o fulcro, que representa a articulação, e o braço de resistência, que relaciona a carga ao eixo.",
+      "3_teorizacao": "O módulo do torque é igual ao produto da força, da distância ao eixo e do seno do ângulo entre a força e o vetor posição. Afastar a carga pode aumentar o torque.",
+      "4_hipoteses": "Aproxime a carga do eixo articular para reduzir o torque no modelo. Mantenha a massa constante durante a comparação.",
+      "5_aplicacao": "Observe se o torque permanece na faixa indicada pelo modelo durante 60 passos. O limite didático não define segurança clínica individual."
+    },
+    "presentation": {
+      "title": "Alavancas anatômicas, braço de resistência e torque muscular",
+      "text": "Observe o fenômeno. Use os controles da experiência e abra os gráficos ou a ilustração sobre a cena 3D.",
+      "guide": {
+        "version": "spatialseed.guidance/1",
+        "hud": {
+          "title": "Alavancas e torque",
+          "expanded": false,
+          "mode": "overlay"
+        },
+        "pages": [
+          {
+            "id": "observe",
+            "title": "Observe · Alavancas e torque",
+            "text": "Observe o braço mecânico que sustenta uma carga na extremidade.\n\nIdentifique o fulcro, que representa a articulação, e o braço de resistência, que relaciona a carga ao eixo.",
+            "actions": [
+              "power"
+            ],
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 180\" width=\"360\" height=\"180\"><title>Torque e distância</title><line x1=\"60\" y1=\"90\" x2=\"320\" y2=\"90\" stroke=\"#d9ecf2\" stroke-width=\"7\"/><circle cx=\"60\" cy=\"90\" r=\"10\" fill=\"#e69a7d\"></circle><line x1=\"60\" y1=\"90\" x2=\"60\" y2=\"140\" stroke=\"#8babbc\" stroke-width=\"5\"/><line x1=\"60\" y1=\"140\" x2=\"320\" y2=\"140\" stroke=\"#8babbc\" stroke-width=\"2\"/><g><rect x=\"245\" y=\"80\" width=\"30\" height=\"25\" fill=\"#f3bd69\"/><line x1=\"260\" y1=\"105\" x2=\"260\" y2=\"133\" stroke=\"#f3bd69\" stroke-width=\"3\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-120 0;0 0\" dur=\"4s\" repeatCount=\"indefinite\"/></g><text x=\"24\" y=\"35\" fill=\"#e8f2f5\" font-size=\"12\">Fulcro</text><text x=\"190\" y=\"35\" fill=\"#e8f2f5\" font-size=\"12\">Carga: força peso</text><text x=\"140\" y=\"160\" fill=\"#e8f2f5\" font-size=\"12\">Distância ao eixo</text><text x=\"115\" y=\"67\" fill=\"#e8f2f5\" font-size=\"12\">τ = F × d (perpendicular)</text></svg>",
+              "alt": "Carga deslocável sobre uma alavanca. Esquema animado, não dados medidos."
+            },
+            "narration": "Observe o braço mecânico sustentando uma carga na extremidade. Identifique o fulcro, que representa a articulação, e o braço de resistência.",
+            "overlay": {
+              "opacity": 0.86,
+              "media": true,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "predict",
+            "title": "Formule uma hipótese",
+            "text": "O módulo do torque é igual ao produto da força, da distância ao eixo e do seno do ângulo entre a força e o vetor posição. Afastar a carga pode aumentar o torque.\n\nAntes de mudar os parâmetros, responda à questão.",
+            "question": {
+              "text": "Mantendo a força e o ângulo, como reduzir o módulo do torque?",
+              "choices": [
+                {
+                  "id": "a",
+                  "label": "Diminuir a distância ao fulcro",
+                  "points": 10,
+                  "feedback": "O torque é proporcional à distância, mantendo as demais grandezas. Compare as medições."
+                },
+                {
+                  "id": "b",
+                  "label": "Aumentar a distância ao fulcro",
+                  "points": 0,
+                  "feedback": "Aumentar a distância aumenta o torque sob as mesmas condições. Teste aproximar a carga."
+                }
+              ]
+            },
+            "narration": "O módulo do torque é igual à força multiplicada pela distância ao eixo e pelo seno do ângulo entre a força e o vetor posição. Afastar a carga, mantendo as demais grandezas, pode aumentar o torque.",
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "experiment",
+            "title": "Experimente e compare",
+            "text": "Aproxime a carga do eixo articular para reduzir o torque no modelo. Mantenha a massa constante durante a comparação.\n\nUse os controles da cena. Abra os gráficos para comparar as amostras. Cada série tem escala vertical própria.",
+            "actions": [
+              "closer",
+              "farther",
+              "heavier",
+              "reset"
+            ],
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 180\" width=\"360\" height=\"180\"><title>Torque e distância</title><line x1=\"60\" y1=\"90\" x2=\"320\" y2=\"90\" stroke=\"#d9ecf2\" stroke-width=\"7\"/><circle cx=\"60\" cy=\"90\" r=\"10\" fill=\"#e69a7d\"></circle><line x1=\"60\" y1=\"90\" x2=\"60\" y2=\"140\" stroke=\"#8babbc\" stroke-width=\"5\"/><line x1=\"60\" y1=\"140\" x2=\"320\" y2=\"140\" stroke=\"#8babbc\" stroke-width=\"2\"/><g><rect x=\"245\" y=\"80\" width=\"30\" height=\"25\" fill=\"#f3bd69\"/><line x1=\"260\" y1=\"105\" x2=\"260\" y2=\"133\" stroke=\"#f3bd69\" stroke-width=\"3\"/><animateTransform attributeName=\"transform\" type=\"translate\" values=\"0 0;-120 0;0 0\" dur=\"4s\" repeatCount=\"indefinite\"/></g><text x=\"24\" y=\"35\" fill=\"#e8f2f5\" font-size=\"12\">Fulcro</text><text x=\"190\" y=\"35\" fill=\"#e8f2f5\" font-size=\"12\">Carga: força peso</text><text x=\"140\" y=\"160\" fill=\"#e8f2f5\" font-size=\"12\">Distância ao eixo</text><text x=\"115\" y=\"67\" fill=\"#e8f2f5\" font-size=\"12\">τ = F × d (perpendicular)</text></svg>",
+              "alt": "Carga deslocável sobre uma alavanca. Esquema animado, não dados medidos."
+            },
+            "narration": "Aproxime e afaste a carga. Compare o torque em newton-metros, mantendo a massa constante.",
+            "overlay": {
+              "opacity": 0.86,
+              "media": true,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "conclude",
+            "title": "Avalie a experiência",
+            "text": "Observe se o torque permanece na faixa indicada pelo modelo durante 60 passos. O limite didático não define segurança clínica individual.\n\nCompare o resultado observado com sua hipótese.",
+            "narration": "Observe se o torque permanece na faixa indicada durante sessenta passos. Esse limite é didático e não define a segurança clínica de uma pessoa.",
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true
+            }
+          }
+        ]
+      },
+      "classicalTrack": "mozart"
+    }
+  },
+  "geometry": "program\nconst box = (name, pos, size, color, collisionMode = 'solid') =>\n  spatial.create('box', { name, position: pos, size, color, collisionMode });\n\nbox('Ginásio · Tatame', [0, -0.1, 0], [9, 0.2, 8], '#3d5a80');\n// Suporte articular (Fulcro)\nbox('Coluna Articular (Fulcro)', [-1.5, 1.0, 0], [0.35, 2.0, 0.35], '#293241');\nconst joint = spatial.create('sphere', {\n  name: 'Articulação (Eixo)',\n  position: [-1.5, 2.0, 0],\n  radius: 0.22,\n  color: '#ee6c4d',\n  collisionMode: 'none'\n});\n\n// Segmento ósseo (Alavanca) e Carga deslocável\nconst lever = box('Segmento Ósseo (Alavanca)', [0.0, 2.0, 0], [3.0, 0.16, 0.22], '#e0fbfc', 'none');\nconst load = box('Carga Externa (Massa)', [0.8, 1.72, 0], [0.45, 0.45, 0.45], '#f4a261', 'none');\n\nconst controls = [];\nconst ctl = (id, label, x, color, action, event) => {\n  const target = box(label, [x, 0.95, 2.8], [0.45, 0.16, 0.35], color, 'none');\n  controls.push({ id, label, target, action, ...(event ? { event } : {}), range: 20 });\n  return target;\n};\n\nconst power = ctl('power', 'Avaliar Postura / Pausar', -1.5, '#2a9d8f', 'toggle');\nctl('closer', 'Aproximar Carga (-Braço)', -0.75, '#4ea8de', 'event', 'bio.arm-in');\nctl('farther', 'Afastar Carga (+Braço)', 0.0, '#e76f51', 'event', 'bio.arm-out');\nctl('heavier', 'Aumentar Massa (+5 kg)', 0.75, '#f4a261', 'event', 'bio.mass-up');\nctl('reset', 'Reiniciar Teste', 1.5, '#6c757d', 'reset');\n\nfor(let i=0;i<=6;i++)box('Divisão da régua '+i,[-1.5+i*.5,2.10,0],[0.025,0.035,0.24],'#35586b','none');\n\nconst observer = box('Referencial de observação', [0,0,0], [0.05,0.05,0.05], '#93b5d0', 'none');\n\nreturn {\n  version: 'spatialseed.stage-presentation/1',\n  direct: true, player: observer, camera: {eye:[4,7,10],look:[0,1,0],follow:[false,false,false],fov:48},\n  intervalMs: 40,\n  svgPreview: true,\n  controls,\n  bindings: [{target:observer,visible:false},\n    { target: load, translate: ['bio.loadDX', 0, 0] }\n  ],\n  indicators: [\n    { anchor: joint, kind: 'lamp', ref: 'bio.overload', offset: [0, 0.32, 0], size: 0.14, color: '#ef233c' }\n  ],\n  meters: [\n    { label: 'Braço de Resistência d (m)', ref: 'bio.armM' },\n    { label: 'Massa da Carga (kg)', ref: 'bio.massKg' },\n    { label: 'Torque Articular (N.m)', ref: 'bio.torqueNm', graph: true },\n    { label: 'Diagnóstico Ergonômico', ref: 'bio.status' }\n  ]\n};",
+  "system": "program\nconst g = k => ['get', k];\nconst add = (...v) => ['add', ...v];\nconst sub = (a, b) => ['sub', a, b];\nconst mul = (...v) => ['mul', ...v];\nconst round = a => ['round', a];\nconst clampOp = (x, lo, hi) => ['clamp', x, lo, hi];\nconst gt = (a, b) => ['gt', a, b];\nconst lte = (a, b) => ['lte', a, b];\nconst choose = (c, a, b) => ['if', c, a, b];\n\nconst entities = [\n  { id: 'bio', state: { armM: 1.8, massKg: 15, safeTicks: 0 } }\n];\n\nconst derived = [];\nconst d = (entity, field, expr) => derived.push({ entity, field, expr });\n\n// Torque = m * g * d (limite seguro <= 180 N.m)\nd('bio', 'torqueNm', round(mul(g('massKg'), 9.8, g('armM'))));\nd('bio', 'overload', gt(g('torqueNm'), 180));\nd('bio', 'loadDX', sub(g('armM'), 2.3));\nd('bio', 'status', choose(\n  g('overload'), 'SOBRECARGA ARTICULAR (>180 N.m)',\n  choose(lte(g('torqueNm'), 120), 'POSTURA SEGURA E EFICIENTE', 'ZONA DE ATENÇÃO')\n));\n\nsystem.define({\n  version: 'spatialseed.system/1',\n  id: 'ef9-08-biomecanica-alavanca',\n  timeUnit: 'step',\n  entities,\n  derived,\n  operators: [\n    {\n      id: 'bio-eval',\n      entity: 'bio',\n      set: {\n        safeTicks: choose(g('overload'), 0, add(g('safeTicks'), 1))\n      }\n    }\n  ],\n  events: [\n    { id: 'bio.arm-in', entity: 'bio', rules: [{ set: { armM: clampOp(sub(g('armM'), 0.3), 0.5, 2.8) } }] },\n    { id: 'bio.arm-out', entity: 'bio', rules: [{ set: { armM: clampOp(add(g('armM'), 0.3), 0.5, 2.8) } }] },\n    { id: 'bio.mass-up', entity: 'bio', rules: [{ set: { massKg: clampOp(add(g('massKg'), 5), 5, 40) } }] }\n  ],\n  relations: []\n});"
+}

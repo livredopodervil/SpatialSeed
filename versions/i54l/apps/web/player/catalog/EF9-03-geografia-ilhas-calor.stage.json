@@ -1,0 +1,121 @@
+{
+  "version": "spatialseed.stage/1",
+  "title": "EF9-03 · Geografia: ilhas de calor urbanas e albedo",
+  "entry": [
+    0,
+    0.85,
+    4.2
+  ],
+  "context": {
+    "tema": "Ilhas de calor urbanas, albedo e cobertura vegetal",
+    "bloom": [
+      "Analisar",
+      "Avaliar",
+      "Criar"
+    ],
+    "maguerez": {
+      "1_observacao": "Observe o centro urbano com asfalto escuro e a temperatura média inicial indicada no modelo.",
+      "2_pontos_chave": "Relacione a impermeabilização do solo, a absorção da radiação solar, o baixo albedo e a perda de umidade.",
+      "3_teorizacao": "A arborização contribui para o resfriamento por evapotranspiração e sombreamento. Telhados claros podem refletir mais radiação solar.",
+      "4_hipoteses": "Implante corredores verdes e telhados claros. Investigue se a temperatura simulada se aproxima de 27 °C.",
+      "5_aplicacao": "Compare a temperatura e o índice de sustentabilidade do modelo antes e depois das intervenções."
+    },
+    "presentation": {
+      "title": "Ilhas de calor urbanas, albedo e cobertura vegetal",
+      "text": "Observe o fenômeno. Use os controles da experiência e abra os gráficos ou a ilustração sobre a cena 3D.",
+      "guide": {
+        "version": "spatialseed.guidance/1",
+        "hud": {
+          "title": "Ilhas de calor",
+          "expanded": false,
+          "mode": "overlay"
+        },
+        "pages": [
+          {
+            "id": "observe",
+            "title": "Observe · Ilhas de calor",
+            "text": "Observe o centro urbano com asfalto escuro e a temperatura média inicial indicada no modelo.\n\nRelacione a impermeabilização do solo, a absorção da radiação solar, o baixo albedo e a perda de umidade.",
+            "actions": [
+              "power"
+            ],
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 180\" width=\"360\" height=\"180\"><title>Absorção e reflexão</title><rect x=\"20\" y=\"122\" width=\"320\" height=\"26\" rx=\"3\" fill=\"#53606b\"/><rect x=\"40\" y=\"83\" width=\"110\" height=\"39\" rx=\"3\" fill=\"#995f4d\"/><rect x=\"210\" y=\"83\" width=\"110\" height=\"39\" rx=\"3\" fill=\"#b9dae0\"/><rect x=\"40\" y=\"76\" width=\"110\" height=\"8\" rx=\"3\" fill=\"#453333\"/><rect x=\"210\" y=\"76\" width=\"110\" height=\"8\" rx=\"3\" fill=\"#e8f2f5\"/><circle cx=\"180\" cy=\"22\" r=\"12\" fill=\"#f3c66e\"></circle><line x1=\"95\" y1=\"34\" x2=\"95\" y2=\"74\" stroke=\"#e9b46d\" stroke-width=\"3\"/><line x1=\"265\" y1=\"34\" x2=\"265\" y2=\"74\" stroke=\"#e9b46d\" stroke-width=\"3\"/><line x1=\"265\" y1=\"74\" x2=\"300\" y2=\"36\" stroke=\"#ecf1e9\" stroke-width=\"3\"/><circle cx=\"95\" cy=\"43\" r=\"5\" fill=\"#f3c66e\"><animate attributeName=\"cy\" values=\"34;73\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><circle cx=\"265\" cy=\"43\" r=\"5\" fill=\"#f3c66e\"><animate attributeName=\"cy\" values=\"34;73;34\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><text x=\"34\" y=\"165\" fill=\"#e8f2f5\" font-size=\"12\">Baixo albedo</text><text x=\"210\" y=\"165\" fill=\"#e8f2f5\" font-size=\"12\">Alto albedo</text><text x=\"20\" y=\"18\" fill=\"#e8f2f5\" font-size=\"12\">Radiação solar</text></svg>",
+              "alt": "Comparação ilustrativa entre absorção e reflexão. Esquema animado, não dados medidos."
+            },
+            "narration": "Observe o centro urbano com asfalto escuro. Acompanhe a temperatura média inicial do modelo. Relacione a impermeabilização do solo à absorção de radiação solar e à perda de umidade.",
+            "overlay": {
+              "opacity": 0.86,
+              "media": true,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "predict",
+            "title": "Formule uma hipótese",
+            "text": "A arborização contribui para o resfriamento por evapotranspiração e sombreamento. Telhados claros podem refletir mais radiação solar.\n\nAntes de mudar os parâmetros, responda à questão.",
+            "question": {
+              "text": "Qual intervenção tende a reduzir a absorção de radiação solar pelo telhado?",
+              "choices": [
+                {
+                  "id": "a",
+                  "label": "Aumentar a refletividade do telhado",
+                  "points": 10,
+                  "feedback": "Maior albedo aumenta a fração refletida. Compare temperatura e cobertura vegetal."
+                },
+                {
+                  "id": "b",
+                  "label": "Tornar o telhado mais escuro",
+                  "points": 0,
+                  "feedback": "Superfícies escuras tendem a absorver mais radiação. Teste o telhado reflexivo."
+                }
+              ]
+            },
+            "narration": "A arborização ajuda a reduzir o aquecimento por evapotranspiração e sombreamento. Telhados claros refletem uma parcela maior da radiação solar.",
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "experiment",
+            "title": "Experimente e compare",
+            "text": "Implante corredores verdes e telhados claros. Investigue se a temperatura simulada se aproxima de 27 °C.\n\nUse os controles da cena. Abra os gráficos para comparar as amostras. Cada série tem escala vertical própria.",
+            "actions": [
+              "plantTree",
+              "coolRoof",
+              "paveMore",
+              "reset"
+            ],
+            "image": {
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 180\" width=\"360\" height=\"180\"><title>Absorção e reflexão</title><rect x=\"20\" y=\"122\" width=\"320\" height=\"26\" rx=\"3\" fill=\"#53606b\"/><rect x=\"40\" y=\"83\" width=\"110\" height=\"39\" rx=\"3\" fill=\"#995f4d\"/><rect x=\"210\" y=\"83\" width=\"110\" height=\"39\" rx=\"3\" fill=\"#b9dae0\"/><rect x=\"40\" y=\"76\" width=\"110\" height=\"8\" rx=\"3\" fill=\"#453333\"/><rect x=\"210\" y=\"76\" width=\"110\" height=\"8\" rx=\"3\" fill=\"#e8f2f5\"/><circle cx=\"180\" cy=\"22\" r=\"12\" fill=\"#f3c66e\"></circle><line x1=\"95\" y1=\"34\" x2=\"95\" y2=\"74\" stroke=\"#e9b46d\" stroke-width=\"3\"/><line x1=\"265\" y1=\"34\" x2=\"265\" y2=\"74\" stroke=\"#e9b46d\" stroke-width=\"3\"/><line x1=\"265\" y1=\"74\" x2=\"300\" y2=\"36\" stroke=\"#ecf1e9\" stroke-width=\"3\"/><circle cx=\"95\" cy=\"43\" r=\"5\" fill=\"#f3c66e\"><animate attributeName=\"cy\" values=\"34;73\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><circle cx=\"265\" cy=\"43\" r=\"5\" fill=\"#f3c66e\"><animate attributeName=\"cy\" values=\"34;73;34\" dur=\"3s\" repeatCount=\"indefinite\"/></circle><text x=\"34\" y=\"165\" fill=\"#e8f2f5\" font-size=\"12\">Baixo albedo</text><text x=\"210\" y=\"165\" fill=\"#e8f2f5\" font-size=\"12\">Alto albedo</text><text x=\"20\" y=\"18\" fill=\"#e8f2f5\" font-size=\"12\">Radiação solar</text></svg>",
+              "alt": "Comparação ilustrativa entre absorção e reflexão. Esquema animado, não dados medidos."
+            },
+            "narration": "Ative telhados reflexivos e plante árvores. Compare a temperatura e a cobertura vegetal nos gráficos.",
+            "overlay": {
+              "opacity": 0.86,
+              "media": true,
+              "graph": true,
+              "controls": true
+            }
+          },
+          {
+            "id": "conclude",
+            "title": "Avalie a experiência",
+            "text": "Compare a temperatura e o índice de sustentabilidade do modelo antes e depois das intervenções.\n\nCompare o resultado observado com sua hipótese.",
+            "narration": "Compare os indicadores antes e depois das intervenções. O valor observado pertence ao modelo didático e não é uma previsão meteorológica.",
+            "overlay": {
+              "media": false,
+              "graph": true,
+              "controls": true
+            }
+          }
+        ]
+      },
+      "classicalTrack": "beethoven"
+    }
+  },
+  "geometry": "program\nconst box = (name, pos, size, color, collisionMode = 'solid') =>\n  spatial.create('box', { name, position: pos, size, color, collisionMode });\n\n// Malha urbana base (asfalto e quarteirões)\nbox('Solo Urbano · Asfalto', [0, -0.1, 0], [10, 0.2, 10], '#2b2d42');\nbox('Edifício Central A', [-2.2, 1.2, -1.8], [1.6, 2.4, 1.6], '#6c757d');\nbox('Edifício Central B', [2.2, 1.5, -1.8], [1.8, 3.0, 1.6], '#5c677d');\nbox('Galpão Comercial', [0, 0.8, -3.2], [2.8, 1.6, 1.4], '#7d8597');\n\n// Telhados reflexivos (albedo alto - visibilidade controlada por estado)\nconst roofA = box('Telhado Frio A', [-2.2, 2.43, -1.8], [1.62, 0.06, 1.62], '#f8f9fa', 'none');\nconst roofB = box('Telhado Frio B', [2.2, 3.03, -1.8], [1.82, 0.06, 1.62], '#f8f9fa', 'none');\nconst roofC = box('Telhado Frio C', [0, 1.63, -3.2], [2.82, 0.06, 1.42], '#f8f9fa', 'none');\n\n// Parques lineares / Arborização ativável\nconst park1 = spatial.create('cylinder', {\n  name: 'Bosque Urbano Oeste',\n  position: [-2.4, 0.65, 1.2],\n  radius: 1.05,\n  height: 1.3,\n  radialSegments: 16,\n  color: '#2b9348',\n  collisionMode: 'none'\n});\nconst park2 = spatial.create('cylinder', {\n  name: 'Bosque Urbano Leste',\n  position: [2.4, 0.65, 1.2],\n  radius: 1.05,\n  height: 1.3,\n  radialSegments: 16,\n  color: '#55a630',\n  collisionMode: 'none'\n});\n\n// Bancada de Planejamento Urbano\nconst controls = [];\nconst ctl = (id, label, x, color, action, event) => {\n  const target = box(label, [x, 0.95, 3.6], [0.45, 0.16, 0.35], color, 'none');\n  controls.push({ id, label, target, action, ...(event ? { event } : {}), range: 20 });\n  return target;\n};\n\nconst power = ctl('power', 'Simular Ciclo / Pausar', -1.5, '#2a9d8f', 'toggle');\nctl('plantTree', 'Plantar Área Verde (+15%)', -0.75, '#40916c', 'event', 'city.add-green');\nctl('coolRoof', 'Telhado Reflexivo (+Albedo)', 0.0, '#4ea8de', 'event', 'city.toggle-roof');\nctl('paveMore', 'Adensar Asfalto (-Verde)', 0.75, '#e76f51', 'event', 'city.add-asphalt');\nctl('reset', 'Reiniciar Bairro', 1.5, '#6c757d', 'reset');\n\nfor(const x of [-4,4]) for(let i=-3;i<=3;i++) box('Faixa urbana '+x+' '+i,[x,0.014,i*1.1],[0.09,0.024,0.6],'#a5a6a3','none');\n\nconst observer = box('Referencial de observação', [0,0,0], [0.05,0.05,0.05], '#93b5d0', 'none');\n\nreturn {\n  version: 'spatialseed.stage-presentation/1',\n  direct: true, player: observer, camera: {eye:[7,10,13],look:[0,1,0],follow:[false,false,false],fov:48},\n  intervalMs: 40,\n  svgPreview: true,\n  controls,\n  bindings: [{target:observer,visible:false},\n    { target: roofA, visible: 'city.coolRoof' },\n    { target: roofB, visible: 'city.coolRoof' },\n    { target: roofC, visible: 'city.coolRoof' },\n    { target: park1, visible: 'city.hasPark1' },\n    { target: park2, visible: 'city.hasPark2' }\n  ],\n  indicators: [\n    { anchor: power, kind: 'lamp', ref: 'city.heatAlert', offset: [0, 0.18, 0], size: 0.11, color: '#ef233c' }\n  ],\n  meters: [\n    { label: 'Temperatura Média (°C)', ref: 'city.tempC', graph: true },\n    { label: 'Cobertura Vegetal (%)', ref: 'city.greenPct', graph: true },\n    { label: 'Albedo Médio (0-1)', ref: 'city.albedo' },\n    { label: 'Diagnóstico Térmico', ref: 'city.status' }\n  ]\n};",
+  "system": "program\nconst g = k => ['get', k];\nconst add = (...v) => ['add', ...v];\nconst sub = (a, b) => ['sub', a, b];\nconst mul = (...v) => ['mul', ...v];\nconst clampOp = (x, lo, hi) => ['clamp', x, lo, hi];\nconst gt = (a, b) => ['gt', a, b];\nconst gte = (a, b) => ['gte', a, b];\nconst lte = (a, b) => ['lte', a, b];\nconst not = a => ['not', a];\nconst choose = (c, a, b) => ['if', c, a, b];\n\nconst entities = [\n  { id: 'city', state: { tempC: 34.8, greenPct: 10, coolRoof: false, solarFlux: 1.0 } }\n];\n\nconst derived = [];\nconst d = (entity, field, expr) => derived.push({ entity, field, expr });\n\nd('city', 'albedo', add(0.14, mul(g('greenPct'), 0.0022), choose(g('coolRoof'), 0.24, 0)));\nd('city', 'cooling', add(mul(g('greenPct'), 0.11), choose(g('coolRoof'), 2.8, 0)));\nd('city', 'eqTemp', sub(36.5, g('cooling')));\nd('city', 'nextTemp', add(mul(g('tempC'), 0.92), mul(g('eqTemp'), 0.08)));\nd('city', 'hasPark1', gte(g('greenPct'), 25));\nd('city', 'hasPark2', gte(g('greenPct'), 45));\nd('city', 'heatAlert', gt(g('tempC'), 30.0));\nd('city', 'status', choose(\n  gt(g('tempC'), 31.0), 'ILHA DE CALOR SEVERA',\n  choose(lte(g('tempC'), 27.0), 'CONFORTO TÉRMICO ATINGIDO', 'TRANSIÇÃO MICROCLIMÁTICA')\n));\n\nsystem.define({\n  version: 'spatialseed.system/1',\n  id: 'ef9-03-ilhas-de-calor',\n  timeUnit: 'step',\n  entities,\n  derived,\n  operators: [\n    { id: 'thermal-balance', entity: 'city', set: { tempC: g('nextTemp') } }\n  ],\n  events: [\n    { id: 'city.add-green', entity: 'city', rules: [{ set: { greenPct: clampOp(add(g('greenPct'), 15), 0, 75) } }] },\n    { id: 'city.add-asphalt', entity: 'city', rules: [{ set: { greenPct: clampOp(sub(g('greenPct'), 15), 0, 75) } }] },\n    { id: 'city.toggle-roof', entity: 'city', rules: [{ set: { coolRoof: not(g('coolRoof')) } }] }\n  ],\n  relations: []\n});"
+}

@@ -1,0 +1,9 @@
+# Gamebras S1.56 — laboratório de salto parabólico acelerado
+Requer S1.55; instala separadamente `apps/gamebras-s147/jump-s156`, sem substituir o Gamebras ou o laboratório anterior. `python instalar.py` (preflight), `python instalar.py --apply` (instalação). Utilize o servidor local existente, URL `/apps/gamebras-s147/jump-s156/`.
+
+## Modelo
+Clipes originais KinemIQ/Quaternius (CC0, ver assets/README.txt): impulso, voo, aterrissagem. A fase de voo ocupa 22–78% do tempo total. Para tempo normalizado de voo u, progresso longitudinal q=(1-a)u+a*u², com a entre 0 e 1; padrão 0,65. A posição é interpolada entre os pés inicial e final por q, com elevação adicional 4Hq(1-q). H é a altura selecionada multiplicada pela maior escala dos dois espaços. A trajetória espacial é parabólica; a aceleração longitudinal é constante durante o voo, mas não é uma simulação de gravidade constante (a aceleração vertical varia). A escala é s0*exp(log(s1/s0)*q). A câmera mantém deslocamento relativo aos pés e à escala. Clipes continuam avançando no tempo de cada fase, sem acelerar os ossos por q. O impulso e a aterrissagem têm pose esquelética, enquanto a raiz fica nos respectivos pontos. O salto termina no ponto definido, não por colisão física.
+
+Controles: duração total, aceleração, altura, exibição opcional do traçado, salto nos dois sentidos. A curva visual é calculada uma vez por salto. Não há geração de geometria por quadro; o lote de salas e o GLB são mantidos. Um reenquadramento local no final do salto evita acúmulo de escala. Três níveis menores e um ancestral continuam disponíveis. Não é implementação nativa da física ou do streaming de Gamebras.
+
+Validação: Node verifica a sintaxe e testa a trajetória em ambos os sentidos, três identidades de escala e três acelerações. A validação visual WebGL e a latência no aparelho permanecem pendentes. Retirada: renomeie o diretório jump-s156, sem tocar os outros arquivos. Sem commit/push.

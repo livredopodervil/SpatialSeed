@@ -1,0 +1,1 @@
+procedure define natureza.prado ({ids,seed=42,density=8,limit=600}) => spatial.scatter({targetIds:ids,rule:{mode:"cards",seed,density,limit,topOnly:true,cell:4,near:12,far:40,expressions:{length:"0.12+0.18*r",width:"0.035+0.02*r",bend:"0.12*sin(2*t+x+z)",rotateY:"360*r",red:"0.12+0.1*r",green:"0.35+0.3*r",blue:"0.08"}}})

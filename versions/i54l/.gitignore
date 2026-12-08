@@ -1,0 +1,20 @@
+
+.backups/
+
+# Runtime local
+.seed-server.log
+.seed-server.pid
+tmp/
+.backups/
+
+# Pacotes e artefatos
+__pycache__/
+*.pyc
+*.bundle
+*.zip
+*.tar
+*.tar.gz
+
+# Sistema/editor
+.DS_Store
+*.swp

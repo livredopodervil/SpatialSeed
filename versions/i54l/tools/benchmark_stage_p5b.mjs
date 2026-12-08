@@ -1,0 +1,22 @@
+import {readFileSync} from 'node:fs';
+import {performance} from 'node:perf_hooks';
+import assert from 'node:assert/strict';
+import {executeProgramRequest} from '../packages/script-runtime/src/index.js';
+import {createDynamicSystemFromPlan} from '../packages/temporal-runtime/src/index.js';
+import {createDefaultGeometryRegistry} from '../packages/geometry-registry/src/index.js';
+import {SpatialPlanCommitService} from '../packages/script-runtime/src/SpatialPlanCommitService.js';
+import {validateStagePresentation} from '../apps/web/systems/stage-contract.js';
+import {readStagePoses} from '../apps/web/systems/stage-presentation.js';
+import {renderStageSvg} from '../packages/renderer-three/src/StageSvgProjection.js';
+import {composeTransform,multiplyMatrices} from '../packages/math-affine/src/index.js';
+await import('../vendor/ses/ses.umd.min.js');globalThis.lockdown({errorTaming:'safe',consoleTaming:'safe',overrideTaming:'severe'});
+const evaluate=(s,e)=>new globalThis.Compartment(globalThis.harden(e)).evaluate(s);
+const pkg=JSON.parse(readFileSync(new URL('../apps/web/systems/orbital.stage.json',import.meta.url),'utf8')),registry=createDefaultGeometryRegistry();
+const plan=(source,allowedCommands,snapshot=null)=>{const r=executeProgramRequest({runId:'stage-bench',baseVersion:0,source,mode:'program',snapshot,geometryTypes:registry.list(),allowedCommands,maxCommands:1000},{evaluate});assert.equal(r.type,'program.completed',JSON.stringify(r.error));return r.plan;};
+const gp=plan(`const entry=${JSON.stringify(pkg.entry)};\n${pkg.geometry.replace(/^program\s*/,'')}`,['object.create.geometry']),model=plan(pkg.system.replace(/^program\s*/,''),['system.define'],pkg.context);let serial=0;
+const s=new SpatialPlanCommitService({sandbox:{revision:0,getSnapshot:()=>({objects:[]}),dispatch(){}},editor:{selection:{replaceMany(){}}},regionId:'bench',geometryRegistry:registry,appearanceRuntime:{internLegacyMaterial(){}},createId:()=>`object-${++serial}`}).validate(gp);
+const objects=new Map(s.objects.map(o=>[o.id,o])),origins=new Map(Object.entries(s.handles).map(([h,id])=>[h,objects.get(id).position]));
+const items=Object.entries(s.handles).map(([handle,id])=>{const o=objects.get(id);return {handle,geometry:registry.create(o.geometry),base:composeTransform(o),color:o.material.color};});
+const steps=[],svgTimes=[];let triangles=0;for(let i=0;i<16;i++){const sys=createDynamicSystemFromPlan(model),p=validateStagePresentation(gp.result.value,gp,sys),read=r=>sys.get(r);let poses;const cache=new Map();const t=performance.now();for(let j=0;j<120;j++){sys.sampleInputs({'input.x':0,'input.y':0,'input.fire':j%13<4,'input.pulse':j%13===0});await sys.advance(1);poses=readStagePoses(p.bindings,origins,read,cache);}if(i)steps.push(performance.now()-t);
+  const byId=new Map(poses.map(v=>[v.target,v])),meshes=items.filter(o=>byId.get(o.handle)?.visible!==false).map(o=>({geometry:o.geometry,matrix:byId.has(o.handle)?multiplyMatrices(byId.get(o.handle).matrix,o.base):o.base,color:o.color}));const q=performance.now(),out=renderStageSvg({meshes,camera:{eye:[8,9.8,-2.4],look:[0,1.2,-20.4]},meters:[],title:'Orbital'});if(i)svgTimes.push(performance.now()-q);triangles=out.triangles;assert.ok(out.svg.length>100);sys.dispose();}
+for(const o of items)o.geometry.dispose();const stats=a=>{a.sort((x,y)=>x-y);return {median_ms:a[7],p95_ms:a[14],samples:a.length};};console.log(JSON.stringify({schema:1,platform:process.platform,arch:process.arch,node:process.version,evaluator:'real SES + native geometry providers CPU',workload:{steps:120,bindings:9,triangles},state_input_pose:stats(steps),svg:stats(svgTimes),note:'No WebGL, browser, DOM or FPS. New workload, not a comparison against P5A.'},null,2));

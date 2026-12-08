@@ -1,0 +1,183 @@
+{
+  "version": "spatialseed.stage/1",
+  "title": "Gamebras · Estação — interação R8b.2",
+  "entry": [
+    0,
+    0.9,
+    3.8
+  ],
+  "context": {
+    "presentation": {
+      "title": "Estação · interação física",
+      "text": "Explore a Estação. Suba os degraus caminhando. Empurre móveis leves com o corpo; aproxime-se e use Arrastar / soltar para deslocá-los. Em pé, experimente Diminuir e Aumentar. O adversário patrulha quando seu rig está disponível; use Soco para testar a reação. Sem o rig, o proxy permanece e a auditoria registra a falha. Sentar, agachar e o perfil local de sombras continuam disponíveis. O livro ainda não acompanha a mesa de trabalho; pegar objetos e os domínios recursivos ficam para outra etapa. Um golpe confirmado pelo colisor aciona o efeito GIL no acetato e o som de impacto.",
+      "hudMode": "overlay",
+      "shadowProfile": "solid-floor-local",
+      "hitFeedback": "gil-impact-r9a",
+      "musicScope": false,
+      "ambientMusic": true,
+      "classicalTrack": "beethoven"
+    },
+    "canonicalAssets": {
+      "version": "spatialseed.canonical-assets/1",
+      "instances": [
+        {
+          "asset": "gamebras.furniture.desk",
+          "object": "demo-desk-a"
+        },
+        {
+          "asset": "gamebras.furniture.chairDesk",
+          "object": "demo-chair-a"
+        },
+        {
+          "asset": "gamebras.furniture.bookcaseClosed",
+          "object": "demo-cabinet-a"
+        },
+        {
+          "asset": "gamebras.furniture.loungeSofa",
+          "object": "demo-sofa"
+        },
+        {
+          "asset": "gamebras.furniture.tableCoffee",
+          "object": "demo-coffee"
+        },
+        {
+          "asset": "gamebras.furniture.pottedPlant",
+          "object": "demo-plant"
+        },
+        {
+          "asset": "gamebras.furniture.bench",
+          "object": "demo-bench"
+        },
+        {
+          "asset": "gamebras.furniture.table",
+          "object": "demo-table"
+        },
+        {
+          "asset": "gamebras.furniture.chair",
+          "object": "demo-chair-b"
+        },
+        {
+          "asset": "gamebras.furniture.chair",
+          "object": "demo-chair-c"
+        },
+        {
+          "asset": "gamebras.furniture.books",
+          "object": "demo-book"
+        }
+      ]
+    },
+    "behaviors": {
+      "version": "spatialseed.stage-behaviors/2",
+      "actions": [
+        "attack",
+        "crouch",
+        "seat",
+        "drag",
+        "shrink",
+        "grow"
+      ],
+      "seats": [
+        {
+          "object": "demo-chair-a",
+          "height": 0.48,
+          "front": -1
+        },
+        {
+          "object": "demo-sofa",
+          "height": 0.45,
+          "front": 1
+        },
+        {
+          "object": "demo-bench",
+          "height": 0.48,
+          "front": 1
+        },
+        {
+          "object": "demo-chair-b",
+          "height": 0.46,
+          "front": 1
+        },
+        {
+          "object": "demo-chair-c",
+          "height": 0.46,
+          "front": -1
+        }
+      ],
+      "world": {
+        "floor": "Piso",
+        "stairs": [
+          "Degrau 1",
+          "Degrau 2",
+          "Plataforma"
+        ],
+        "furniture": [
+          {
+            "object": "demo-chair-a",
+            "profile": "demo-chair-a"
+          },
+          {
+            "object": "demo-chair-b",
+            "profile": "demo-chair-b"
+          },
+          {
+            "object": "demo-chair-c",
+            "profile": "demo-chair-c"
+          },
+          {
+            "object": "demo-bench",
+            "profile": "demo-bench"
+          },
+          {
+            "object": "demo-table",
+            "profile": "demo-table"
+          },
+          {
+            "object": "demo-coffee",
+            "profile": "demo-coffee"
+          },
+          {
+            "object": "demo-sofa",
+            "profile": "demo-sofa"
+          }
+        ],
+        "enemy": {
+          "object": "Adversário · proxy estático",
+          "asset": "gamebras.character.ual2",
+          "route": [
+            [
+              2,
+              1.8
+            ],
+            [
+              2,
+              3.7
+            ],
+            [
+              5.3,
+              3.7
+            ],
+            [
+              2,
+              3.7
+            ],
+            [
+              2,
+              -1
+            ],
+            [
+              5.8,
+              -1
+            ],
+            [
+              2,
+              -1
+            ]
+          ],
+          "seat": "demo-bench"
+        }
+      }
+    }
+  },
+  "geometry": "program\nconst box=(name,position,size,color,collisionMode=\"solid\",rotation=[0,0,0,1])=>spatial.create(\"box\",{name,position,size,color,collisionMode,rotation});\nbox(\"Piso\",[0,-0.12,0],[18,0.24,12],\"#b9c2c6\",\"solid\",[0,0.0,0,1.0]);\nbox(\"Parede norte\",[0,1.5,-5.9],[18,3,0.2],\"#8da6b0\",\"solid\",[0,0.0,0,1.0]);\nbox(\"Parede oeste\",[-8.9,1.5,0],[0.2,3,12],\"#afbcc1\",\"solid\",[0,0.0,0,1.0]);\nbox(\"Parede leste\",[8.9,1.5,0],[0.2,3,12],\"#afbcc1\",\"solid\",[0,0.0,0,1.0]);\nbox(\"Limite sul\",[0,1.4,5.9],[18,2.8,0.2],\"#8398a1\",\"solid\",[0,0.0,0,1.0]);\nbox(\"Degrau 1\",[0,0.15,-0.2],[1.5,0.3,1.2],\"#557d89\",\"solid\",[0,0.0,0,1.0]);\nbox(\"Degrau 2\",[0,0.3,-1.5],[1.5,0.6,1.2],\"#557d89\",\"solid\",[0,0.0,0,1.0]);\nbox(\"Plataforma\",[0,0.45,-3.1],[2.6,0.9,1.8],\"#42636e\",\"solid\",[0,0.0,0,1.0]);\nbox(\"demo-desk-a\",[-5,0.425,-3.2],[1.7,0.85,0.8],\"#b9ad94\",\"solid\",[0,0.0,0,1.0]);\nbox(\"demo-chair-a\",[-5,0.525,-1.8],[0.65,1.05,0.7],\"#b9ad94\",\"solid\",[0,0.0,0,1.0]);\nbox(\"demo-cabinet-a\",[-7,0.95,-4.5],[1.4,1.9,0.45],\"#b9ad94\",\"solid\",[0,0.0,0,1.0]);\nbox(\"demo-sofa\",[4.7,0.5,-4.2],[2.4,1,0.85],\"#b9ad94\",\"solid\",[0,0.0,0,1.0]);\nbox(\"demo-coffee\",[4.7,0.24,-2.7],[1.3,0.48,0.7],\"#b9ad94\",\"solid\",[0,0.0,0,1.0]);\nbox(\"demo-plant\",[7,0.6,-4],[0.6,1.2,0.6],\"#b9ad94\",\"solid\",[0,0.0,0,1.0]);\nbox(\"demo-bench\",[5.3,0.275,2.7],[1.8,0.55,0.5],\"#b9ad94\",\"solid\",[0,0.0,0,1.0]);\nbox(\"demo-table\",[-5,0.425,3],[1.8,0.85,1],\"#b9ad94\",\"solid\",[0,0.0,0,1.0]);\nbox(\"demo-chair-b\",[-5,0.475,1.8],[0.55,0.95,0.55],\"#b9ad94\",\"solid\",[0,0.0,0,1.0]);\nbox(\"demo-chair-c\",[-5,0.475,4.2],[0.55,0.95,0.55],\"#b9ad94\",\"solid\",[0,0.0,0,1.0]);\nbox(\"demo-book\",[-5,0.9099999999999999,-2.88],[0.26,0.12,0.18],\"#b96248\",\"none\",[0,0.0,0,1.0]);\nbox(\"Adversário · proxy estático\",[2,0.9,1.8],[0.52,1.8,0.48],\"#9b5550\",\"none\",[0,1.0,0,6.123233995736766e-17]);\nconst player=box(\"Personagem · proxy\",entry,[.52,1.8,.48],\"#93b5d0\");\nreturn {audio:{\"sampleRate\":24000,\"compositions\":[{\"id\":\"ready\",\"composition\":{\"version\":\"spatialseed.signal-composition/1\",\"duration\":0.15,\"signals\":[{\"id\":\"tone\",\"frequency\":440,\"partials\":[{\"ratio\":1,\"amplitude\":0.55},{\"ratio\":2,\"amplitude\":0.15}]}],\"instances\":[{\"id\":\"voice\",\"signal\":\"tone\",\"start\":0,\"duration\":0.15,\"pitch\":1,\"gain\":0.55,\"pan\":0,\"attack\":0.008,\"release\":0.08}]}}],\"cues\":[{\"id\":\"ready\",\"composition\":\"ready\",\"trigger\":\"$playing\",\"gain\":0.09}],\"version\":\"spatialseed.stage-audio/3\",\"geometric\":{\"music\":\"tri-120\",\"effects\":{\"ready\":\"land\"}},\"mix\":{\"master\":0.82,\"effects\":0.92,\"music\":0.29},\"music\":{\"version\":\"spatialseed.music-score/1\",\"bpm\":92,\"beats\":16,\"tracks\":[{\"id\":\"bass\",\"gain\":0.35,\"pan\":0,\"instrument\":{\"harmonics\":[0.79,0.14,0.045],\"attack\":0.007,\"decay\":0.16,\"sustain\":0.7,\"release\":0.09,\"vibratoHz\":0,\"vibratoCents\":0,\"cutoff\":900},\"notes\":[{\"beat\":0,\"length\":1.45,\"note\":36,\"velocity\":0.96},{\"beat\":2,\"length\":0.75,\"note\":36,\"velocity\":0.77},{\"beat\":3,\"length\":0.65,\"note\":43,\"velocity\":0.87},{\"beat\":4,\"length\":1.45,\"note\":45,\"velocity\":0.96},{\"beat\":6,\"length\":0.75,\"note\":45,\"velocity\":0.77},{\"beat\":7,\"length\":0.65,\"note\":52,\"velocity\":0.87},{\"beat\":8,\"length\":1.45,\"note\":41,\"velocity\":0.96},{\"beat\":10,\"length\":0.75,\"note\":41,\"velocity\":0.77},{\"beat\":11,\"length\":0.65,\"note\":48,\"velocity\":0.87},{\"beat\":12,\"length\":1.45,\"note\":43,\"velocity\":0.96},{\"beat\":14,\"length\":0.75,\"note\":43,\"velocity\":0.77},{\"beat\":15,\"length\":0.65,\"note\":50,\"velocity\":0.87}]},{\"id\":\"pad\",\"gain\":0.15,\"pan\":-0.26,\"instrument\":{\"harmonics\":[0.65,0.19,0.08],\"attack\":0.025,\"decay\":0.22,\"sustain\":0.47,\"release\":0.19,\"vibratoHz\":0,\"vibratoCents\":0,\"cutoff\":1700},\"notes\":[{\"beat\":0,\"length\":3.75,\"note\":60,\"velocity\":0.39},{\"beat\":0,\"length\":3.75,\"note\":64,\"velocity\":0.39},{\"beat\":0,\"length\":3.75,\"note\":67,\"velocity\":0.39},{\"beat\":4,\"length\":3.75,\"note\":57,\"velocity\":0.39},{\"beat\":4,\"length\":3.75,\"note\":60,\"velocity\":0.39},{\"beat\":4,\"length\":3.75,\"note\":64,\"velocity\":0.39},{\"beat\":8,\"length\":3.75,\"note\":57,\"velocity\":0.39},{\"beat\":8,\"length\":3.75,\"note\":60,\"velocity\":0.39},{\"beat\":8,\"length\":3.75,\"note\":65,\"velocity\":0.39},{\"beat\":12,\"length\":3.75,\"note\":59,\"velocity\":0.39},{\"beat\":12,\"length\":3.75,\"note\":62,\"velocity\":0.39},{\"beat\":12,\"length\":3.75,\"note\":67,\"velocity\":0.39}]},{\"id\":\"lead\",\"gain\":0.19,\"pan\":0.26,\"instrument\":{\"harmonics\":[0.65,0.19,0.08,0.04],\"attack\":0.009,\"decay\":0.22,\"sustain\":0.34,\"release\":0.2,\"vibratoHz\":0,\"vibratoCents\":0,\"cutoff\":2500},\"notes\":[{\"beat\":0.5,\"length\":0.8,\"note\":67,\"velocity\":0.82},{\"beat\":1.75,\"length\":0.75,\"note\":72,\"velocity\":0.65},{\"beat\":3,\"length\":0.75,\"note\":76,\"velocity\":0.74},{\"beat\":4.5,\"length\":0.8,\"note\":69,\"velocity\":0.82},{\"beat\":5.75,\"length\":0.75,\"note\":72,\"velocity\":0.65},{\"beat\":7,\"length\":0.75,\"note\":76,\"velocity\":0.74},{\"beat\":8.5,\"length\":0.8,\"note\":65,\"velocity\":0.82},{\"beat\":9.75,\"length\":0.75,\"note\":69,\"velocity\":0.65},{\"beat\":11,\"length\":0.75,\"note\":72,\"velocity\":0.74},{\"beat\":12.5,\"length\":0.8,\"note\":67,\"velocity\":0.82},{\"beat\":13.75,\"length\":0.75,\"note\":71,\"velocity\":0.65},{\"beat\":15,\"length\":0.75,\"note\":74,\"velocity\":0.74}]}]}},version:\"spatialseed.stage-presentation/1\",player,intervalMs:40,svgPreview:true,controls:[],meters:[]};\n",
+  "system": "program\nsystem.define({version:\"spatialseed.system/1\",id:\"estacao-port-r1\",timeUnit:\"step\",entities:[{id:\"demo\",state:{ready:true}}],derived:[],operators:[],events:[],relations:[]});"
+}

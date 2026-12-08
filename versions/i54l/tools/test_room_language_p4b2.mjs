@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {executeProgramRequest} from '../packages/script-runtime/src/ProgramWorkerKernel.js';
+import {SpatialPlanCommitService} from '../packages/script-runtime/src/SpatialPlanCommitService.js';
+import {TransformHierarchyKernel} from '../packages/transform-hierarchy/src/index.js';
+import {compactSceneToInstanceGraph,projectInstanceGraphScene} from '../packages/instance-graph/src/index.js';
+import {SceneContextQuery} from '../packages/runtime-api/src/SceneContextQuery.mjs';
+// Trusted fixed source, not a security sandbox test.
+const evaluate=(src,endowments)=>Function(...Object.keys(endowments),'return ('+src+')')(...Object.values(endowments));
+const sandbox={revision:0,getSnapshot:()=>({objects:[]}),dispatch:()=>{throw Error('Unexpected mutation')}};
+let serial=0;
+const service=new SpatialPlanCommitService({sandbox,editor:{selection:{replaceMany(){}}},regionId:'test',geometryRegistry:{normalize:g=>({...g}),label:()=> 'box'},appearanceRuntime:{internLegacyMaterial(){throw Error('Unexpected asset mutation')}},createId:()=>`room-${++serial}`});
+const run=(source,maxCommands=30,geometryTypes=['box'])=>executeProgramRequest({runId:'p4b2',baseVersion:0,source,mode:'program',seed:0,geometryTypes,allowedCommands:['object.create.geometry'],maxCommands,maxOutput:10},{evaluate});
+const result=run('const room=spatial.room({name:"Consultório",size:[6,3,5],position:[10,0,2],door:{width:1,height:2}}); spatial.create("box",{parent:room,name:"Mesa",size:[1,.75,.6],position:[1,.375,0],semantic:{role:"table",tags:["clinical","clinical","furniture"]}});');
+assert.equal(result.type,'program.completed',JSON.stringify(result.error));
+const {objects}=service.validate(result.plan);assert.equal(objects.length,9);assert.equal(objects[0].kind,'group');
+assert.ok(objects.slice(1).every(o=>o.parentId===objects[0].id));
+const floor=objects.find(o=>o.semantic?.role==='floor');assert.equal(floor.game.collisionMode,'solid');assert.equal(floor.position[1]+floor.geometry.size[1]/2,0);
+const walls=objects.filter(o=>o.semantic?.role==='wall');assert.equal(walls.length,6);
+const front=walls.filter(o=>o.position[2]>2.5);assert.equal(front.length,3);
+// At the center of the opening, no front wall overlaps the interior test point.
+assert.ok(front.every(o=>[0,1,2.575].some((v,i)=>Math.abs(v-o.position[i])>o.geometry.size[i]/2)));
+const table=objects.at(-1);assert.deepEqual(table.semantic,{role:'table',tags:['clinical','furniture']});assert.deepEqual(new TransformHierarchyKernel(objects).worldPointOf(table.id),[11,.375,2]);
+const raw=JSON.parse(JSON.stringify(compactSceneToInstanceGraph({objects})));
+const projected=projectInstanceGraphScene(raw).objects;
+const savedTable=projected.find(o=>o.semantic?.role==='table');assert.deepEqual(savedTable.semantic,table.semantic);assert.deepEqual(new TransformHierarchyKernel(projected).worldPointOf(savedTable.id),[11,.375,2]);
+const byId=new Map(projected.map(o=>[o.id,o]));const query=new SceneContextQuery({sandbox:{revision:1,getObject:id=>byId.get(id)},selection:()=>({members:[]})});
+assert.deepEqual(query.inspect({scope:'ids',ids:[savedTable.id],fields:['semantic']}).items[0].semantic,table.semantic);
+for(const src of ['spatial.room({size:[0,2,3]})','spatial.room({door:{width:8,height:2}})','spatial.room({door:{width:1,height:3}})','spatial.create("box",{semantic:{role:"table",authority:"remote"}})','spatial.create("box",{semantic:{role:"INVALID"}})','spatial.group({semantic:{role:"room"}})'])assert.equal(run(src).type,'program.failed',src);
+assert.equal(run('spatial.room({door:{width:1,height:2}})',7).type,'program.failed');
+assert.equal(run('spatial.room()',30,['sphere']).type,'program.failed');
+const caught=run('try{spatial.room({door:{width:1,height:2}})}catch(e){}',7);assert.equal(caught.plan.commands.length,0);
+const forged=structuredClone(result.plan);forged.commands.at(-1).args.semantic={role:'table',authority:'remote'};assert.throws(()=>service.validate(forged),/Semântica/);
+console.log('PASS P4B2 room: composition, doorway, transform, semantic validation, compact/project roundtrip, bounded query, budget (fixture registry; no SES).');
