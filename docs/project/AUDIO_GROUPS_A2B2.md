@@ -1,0 +1,11 @@
+# A2b.2 — controle acústico independente de grupos
+Concepção: Rogério Duarte. Base I5.4l + D1.4.2a + A2a + A2b.1; HEAD 0872f8c4d03295d77d7e2b10b2b73336f6b3ff62, branch experiment/distribution-d1. Implementação em cópia parcial; checkout integral e Android pendentes.
+
+## Contrato
+`MusicalGroupGate` mantém somente flags de execução e identificação das vozes: a associação a grupos é consultada na geometria existente. Um contato pertence aos grupos da corda e da trajetória, quando presentes; mute de qualquer um bloqueia o contato. Solo exige que o contato pertença ao grupo solo e não a outro grupo; um membro sem grupo pode colaborar. Mute tem precedência. Toque manual consulta o grupo da corda. Não alterar `enabled`, posições, período ou relógio das trajetórias. O cursor continua avançando; reentrada ocorre no próximo cruzamento ainda não agendado (janela A2a de 250 ms), sem recuperar notas anteriores. Se o transporte global estiver parado, iniciar trajetórias explicitamente. Cancelar vozes já agendadas ou em cauda por identidade, sem chamar stop global. A interrupção usa stopGroup existente (corte imediato; suavização seletiva é pendência A4). As flags são de sessão e não mudam o schema `.harpa.json` /1. Abrir novo projeto reinicia flags. Solo e mute não abrangem ainda clipes do compositor. Nenhuma alteração de SF2, gravador, relógio ou compositor.
+
+## Interface
+Botão Grupos na barra de espaços, lista derivada de cordas/percursos; ativar/silenciar, solo alternável, ativar todos. Estado sonoro independente da seleção. Grupos vazios removem flags obsoletas. A seleção e os controles de A2b.1 permanecem.
+
+## Validação e próximos passos
+Testes Node exercitam política, cancelamento por identidade e agendador real com relógio simulado, incluindo dois grupos e objetos sem grupo; transporte MIDI real com nós Web Audio simulados verifica cancelamento de voz futura e em curso sem desconectar voz independente. Testes de UI, áudio e cancelamento real em Android pendentes. A2b.3 exige composição base/prévia e invalidação explícita de eventos antecipados; não remover simplesmente finishAffineAnimation. Depois: sequências discretas, objetos hierárquicos, editor tempo/frequência/amplitude e integração com compositor. A2–A8 acústicos permanecem no roadmap. Sem commit/push. Verificar PWA e manual antes de publicação.

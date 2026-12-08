@@ -1,3 +1,4 @@
+import {HARP_LIMITS,harpLengthValid} from './HarpaLimits.mjs';
 // Planar acoustic adapter; native SpatialSeed matrix, bounds and expression kernels.
 import {composeAffineOperations,validateAffineMatrix} from '../../math-affine/src/index.js';
 import {createLocalBoundsScaleHandleSet,proportionalScaleFactor2D,scaleFactorsForAxes} from '../../math-affine/src/BoundsScale.js';
@@ -15,4 +16,7 @@ export function planarScaleHandles(points,viewScale){const b=planarBounds(points
 export function scaleHandleMatrix(h,q){const f=proportionalScaleFactor2D({fixed:h.fixed.slice(0,2),initial:h.point.slice(0,2),current:[q.x,q.y],minimum:.0001});const factors=scaleFactorsForAxes(f,h.axes);return planarMatrix([{type:'pivot',value:h.fixed},{type:'scale',value:factors}]);}
 export function compilePlanarScript(operations){if(!Array.isArray(operations)||operations.length>64)throw Error('Use uma lista de até 64 operações afins nativas.');return compileAffineProgram(operations);}
 export function evaluatePlanarScript(program,{time=0,center={x:0,y:0}}={}){const ctx=createAffineEvaluationContext({time,transform:{position:[center.x,center.y,0]}});return planarMatrix([{type:'pivot',value:[center.x,center.y,0]},...evaluateAffineProgram(program,ctx)]);}
-export function transformStringMatrix(items,m){return items.map(s=>{const a=planarPoint(m,s.a),b=planarPoint(m,s.b);if(Math.hypot(b.x-a.x,b.y-a.y)<20)throw Error('Comprimento mínimo: 20 u.');return {...s,a,b};});}
+export function transformStringMatrix(items,m){return items.map(s=>{const a=planarPoint(m,s.a),b=planarPoint(m,s.b);if(!harpLengthValid(Math.hypot(b.x-a.x,b.y-a.y)))throw Error(`Comprimento mínimo: ${HARP_LIMITS.minLength.toFixed(3)} u.`);return {...s,a,b};});}
+
+// Compatibility export: the tonal law belongs to StringPitch.
+export {semitoneScale} from './StringPitch.mjs';

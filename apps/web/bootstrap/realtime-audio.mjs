@@ -1,5 +1,7 @@
 import {readSoundFont} from '../../../packages/acoustic-runtime/src/SoundFontBank.mjs';
 import {createMidiTransport} from '../../../packages/acoustic-runtime/src/MidiTransport.mjs';
+import {createAudioScheduler} from '../../../packages/acoustic-runtime/src/AudioScheduler.mjs';
+import {createOutputRecorder} from '../../../packages/acoustic-runtime/src/OutputRecorder.mjs';
 // I2: host-only low-latency voices. No simulation, worker, fetch or await on the playback path.
 const defaultEffects={jump:'assets/audio/j27-jump.wav',land:'assets/audio/j27-land.wav',punch:'assets/audio/r9a-swing.wav',hit:'assets/audio/r9a-impact.wav',scale:'assets/audio/j27-scale.wav'};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -20,15 +22,15 @@ function synth(ctx,key){
  return buffer;
 }
 export function createRealtimeAudio({host=globalThis,makeContext=()=>new (host.AudioContext??host.webkitAudioContext)({latencyHint:'interactive'}),loadRecordings=()=>import('./recorded-defaults-i2.mjs').then(m=>m.recordedDefaultsJ32),clock=host.performance}={}){
- let ctx=null, master=null, enabled=false, disposed=false, preparation=null, resumePending=null, records={}, error=null, decodeErrors={}, voices=new Set(), buffers=new Map();
+ let ctx=null, master=null, scheduler=null, outputRecorder=null, enabled=false, disposed=false, preparation=null, resumePending=null, records={}, error=null, decodeErrors={}, voices=new Set(), buffers=new Map();
  const midiSessions=new Set();let soundFont=null;
  let plays=0, misses=0, fallback=0, costSum=0,costMax=0,ageSum=0,ageCount=0,ageMax=0;
  const now=()=>clock.now();
  function prepare(){
   if(disposed)return Promise.resolve(false);enabled=true;
-  if(preparation)return preparation;
+  if(preparation){if(ctx&&master){scheduler??=createAudioScheduler({context:ctx});outputRecorder??=createOutputRecorder({context:ctx,output:master,host});}return preparation;}
   preparation=(async()=>{try{
-   ctx=makeContext();master=ctx.createGain();master.gain.value=.7;master.connect(ctx.destination);
+   ctx=makeContext();master=ctx.createGain();master.gain.value=.7;master.connect(ctx.destination);scheduler=createAudioScheduler({context:ctx});outputRecorder=createOutputRecorder({context:ctx,output:master,host});
    for(const key of [...instrumentNotes,...percussionKeys,'tap'])buffers.set(key,synth(ctx,key));
    records=await loadRecordings();if(disposed)return false;
    await Promise.all(Object.entries(records).map(async([key,r])=>{try{const data=Uint8Array.from(atob(r.src.split(',')[1]),c=>c.charCodeAt(0));const b=await ctx.decodeAudioData(data.buffer);if(!disposed)buffers.set(key,b);}catch(e){decodeErrors[key]=String(e?.message??e);}}));
@@ -58,13 +60,13 @@ export function createRealtimeAudio({host=globalThis,makeContext=()=>new (host.A
  function gameEffect(name,clip){const r=original(name,clip);if(!r)return {handled:false,clip:null};const from=r.startSeconds+Math.max(0,-r.offsetSeconds);if(r.offsetSeconds<=0&&play(name,{group:'game',volume:r.volume,offset:from,duration:r.endSeconds==null?null:r.endSeconds-from}))return {handled:true,clip:null};fallback++;return {handled:false,clip:r};}
  function createMidiSession({getSoundFont=()=>soundFont,performanceMode=false}={}){
   if(disposed||!enabled||!ctx||!master)throw Error('Áudio direto indisponível');
-  const engine=createMidiTransport({context:ctx,output:master,getSoundFont,performanceMode,maxVoices:performanceMode?64:32});
+  const engine=createMidiTransport({context:ctx,output:master,getSoundFont,performanceMode,maxVoices:performanceMode?64:32,scheduler});
   const session=Object.freeze({...engine,dispose(){midiSessions.delete(session);engine.dispose();}});midiSessions.add(session);return session;
  }
- function deactivate(){for(const session of [...midiSessions])session.dispose();enabled=false;stop();}
- function dispose(){if(disposed)return;disposed=true;deactivate();buffers.clear();records={};soundFont=null;try{Promise.resolve(ctx?.close()).catch(()=>{});}catch{}}
- function status(){return {version:'spatialseed.realtime-audio/1',enabled,context:ctx?.state??'uninitialized',sampleRate:ctx?.sampleRate??null,baseLatencyMs:Number.isFinite(ctx?.baseLatency)?ctx.baseLatency*1000:null,outputLatencyMs:Number.isFinite(ctx?.outputLatency)?ctx.outputLatency*1000:null,preparedKeys:buffers.size,recordings:Object.keys(records).filter(k=>buffers.has(k)),decodeErrors:{...decodeErrors},activeVoices:voices.size,plays,misses,fallback,dispatchMeanMs:plays?costSum/plays:null,dispatchMaxMs:costMax,eventAgeMeanMs:ageCount?ageSum/ageCount:null,eventAgeMaxMs:ageCount?ageMax:null,error};}
- return Object.freeze({prepare,unlock,play,gameEffect,stop,deactivate,dispose,status,createMidiSession,loadSoundFont:buffer=>{const bank=readSoundFont(buffer);soundFont=bank;return bank.programCount;},clearSoundFont:()=>{soundFont=null;},soundFontPrograms:()=>soundFont?.programCount??0,currentSoundFont:()=>soundFont,sharedMusicBus:()=>enabled&&!disposed&&ctx&&master?{context:ctx,output:master}:null});
+ function deactivate(){outputRecorder?.dispose();outputRecorder=null;for(const session of [...midiSessions])session.dispose();scheduler?.dispose();scheduler=null;enabled=false;stop();}
+ function dispose(){if(disposed)return;disposed=true;deactivate();scheduler?.dispose();buffers.clear();records={};soundFont=null;try{Promise.resolve(ctx?.close()).catch(()=>{});}catch{}}
+ function status(){return {version:'spatialseed.realtime-audio/1',enabled,context:ctx?.state??'uninitialized',sampleRate:ctx?.sampleRate??null,baseLatencyMs:Number.isFinite(ctx?.baseLatency)?ctx.baseLatency*1000:null,outputLatencyMs:Number.isFinite(ctx?.outputLatency)?ctx.outputLatency*1000:null,preparedKeys:buffers.size,recordings:Object.keys(records).filter(k=>buffers.has(k)),decodeErrors:{...decodeErrors},activeVoices:voices.size,plays,misses,fallback,dispatchMeanMs:plays?costSum/plays:null,dispatchMaxMs:costMax,eventAgeMeanMs:ageCount?ageSum/ageCount:null,eventAgeMaxMs:ageMax,scheduler:scheduler?.status()??null,recording:outputRecorder?.status()??null,error};}
+ return Object.freeze({prepare,unlock,play,gameEffect,stop,deactivate,dispose,status,createMidiSession,loadSoundFont:buffer=>{const bank=readSoundFont(buffer);soundFont=bank;return bank.programCount;},clearSoundFont:()=>{soundFont=null;},soundFontPrograms:()=>soundFont?.programCount??0,currentSoundFont:()=>soundFont,outputRecorder:()=>enabled&&!disposed?outputRecorder:null,sharedMusicBus:()=>enabled&&!disposed&&ctx&&master?{context:ctx,output:master,scheduler}:null});
 }
 // Retain native music, arbitrary clips, event bindings and stop semantics. Only known defaults use I2.
 export function bridgeGameAudio(legacy,engine){let effects={};return Object.freeze({

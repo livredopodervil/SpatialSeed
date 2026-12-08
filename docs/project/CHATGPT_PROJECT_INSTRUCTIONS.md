@@ -218,3 +218,11 @@ Uma entrega é boa quando Rogério consegue:
 ## Continuidade operacional — 2026-12-03 · LAB-R1
 
 A cada operação relevante, registrar base (branch, HEAD, build), escopo, decisões, arquivos, testes realmente executados, limitações e próximo passo em `docs/project/DISTRIBUTED_WORLDS_HANDOFF.md` e na documentação viva pertinente. Preservar histórico e atualizar o handout gerado quando suas fontes mudarem. Três cópias: checkout local do usuário (autoridade operacional), snapshot/patch de trabalho da IA (parcial quando for diagnóstico), remoto GitHub (última publicação autorizada). Registrar divergências; não declarar sincronização, commit remoto ou teste humano sem evidência. Não fazer push, merge ou reset automaticamente. Entregáveis usam identificador de versão único, sem sufixo `(1)`.
+
+<!-- D1.4-ARCHITECTURE:BEGIN -->
+
+## D1.4 — Arquitetura por capacidades
+
+Referência de arquitetura: [ADR D1.4 — Modularidade e distribuição seletiva](ADR_D14_CAPABILITY_ARCHITECTURE.md). Proposta registrada; migração ainda pendente. Reutilizar contratos e registros existentes, resolver capacidades e recursos do projeto atual, sem planos específicos de build nem exceções por título/hash. Aplicar os gates e etapas do ADR antes de homologar.
+
+<!-- D1.4-ARCHITECTURE:END -->

@@ -21,6 +21,9 @@ $('new').onclick=()=>{++selectionGeneration;selected=null;draw();setSource('prog
 $('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{const files=[...$('file').files];if(files.length>MAX_ENTRIES)throw Error('Selecione até 32 arquivos.');const added=[];for(const f of files){if(f.size>MAX_FILE)throw Error(f.name+': arquivo acima de 2 MB.');if(/\.zip$/i.test(f.name)||f.type==='application/zip'){const {importZip}=await import('./zip-import.mjs');added.push(...await importZip(await f.arrayBuffer()));}else added.push(...importEntries(await f.text(),f.name));}if(added.length>MAX_ENTRIES)throw Error('Até 32 entradas por importação.');if(added.length){const i=entries.length;entries.push(...added);await select(i);}}catch(e){say(e.message);}finally{$('file').value='';}};
 function download(text,name,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 $('save').onclick=()=>{try{const text=sync(),p=parseSource(text);download(text,p.kind==='stage'?'experiencia.stage.json':'experiencia.ss',p.kind==='stage'?'application/json':'text/plain');}catch(e){say(e.message);}};
+// D1.2:BEGIN
+$('exportProject').onclick=async()=>{try{if($('start').disabled)throw Error('Aguarde a seleção do projeto.');const text=sync();parseSource(text);const entry=entries[selected];const {openDistribution}=await import('./distribution-export.mjs?build=d1.3');await openDistribution({title:entry?.title??'Projeto SpatialSeed',path:entry?.path??null,source:text});}catch(e){say(e.message);}};
+// D1.2:END
 // A resident frame owns one ephemeral runtime. Each launch has its own run ID.
 const navigationGuard=createPageExitGuard({host:window,doc:document});
 const closeGuard=createCloseGuard({host:window,onExit:()=>{

@@ -254,3 +254,15 @@ Node, Go, Python ou APIs proprietárias.
 ## LAB-R1 — conteúdo opcional
 
 A distribuição PWA inicial carrega infraestrutura e Wilson. O catálogo histórico é navegação; protótipos não são precache. Os pacotes opcionais paramétrico, sistemas e palco orbital estão em `examples/catalogs/`, fora do precache. GitHub Pages pode servir esses arquivos como downloads, sem instalá-los por padrão. O plugin starter fica como fonte/fixture de teste; não é ativado no boot do editor. O handbook pode documentar exemplos sem executá-los.
+
+<!-- D1.4-ARCHITECTURE:BEGIN -->
+
+## D1.4 — Arquitetura por capacidades
+
+Referência de arquitetura: [ADR D1.4 — Modularidade e distribuição seletiva](ADR_D14_CAPABILITY_ARCHITECTURE.md). Proposta registrada; migração ainda pendente. Reutilizar contratos e registros existentes, resolver capacidades e recursos do projeto atual, sem planos específicos de build nem exceções por título/hash. Aplicar os gates e etapas do ADR antes de homologar.
+
+<!-- D1.4-ARCHITECTURE:END -->
+
+
+<!-- D1.4.1 -->
+D1.4.1: consultar `docs/project/DISTRIBUTION_D141.md` (em relação a `ADR_D14_CAPABILITY_ARCHITECTURE.md`): contrato público de recursos de personagem, seleção condicional experimental e auditoria. Runtime ainda conservador; D1.6 Atlas Arquitetural planejado (grafo real, subgrafos colapsáveis, navegação SpatialSeed). Não considerar candidato homologado sem testes reais.

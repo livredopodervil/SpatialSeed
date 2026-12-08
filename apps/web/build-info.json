@@ -1,7 +1,7 @@
 {
   "version": "0.2.4",
-  "build": "20261206-player-i54l-mixed-music",
-  "channel": "experiment/distributed-worlds-p4b3",
-  "revision": "20261206-player-i54l-mixed-music",
-  "base_commit": "e7aebac1a9ef35bc76bc2343770473387f23d856"
+  "build": "20261208-audio-a2b3a-d142a-candidate",
+  "channel": "candidate/a2b3a",
+  "revision": "20261208-audio-a2b3a-d142a-candidate",
+  "base_commit": "0872f8c4d03295d77d7e2b10b2b73336f6b3ff62"
 }

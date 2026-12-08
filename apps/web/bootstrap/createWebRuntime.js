@@ -1,3 +1,4 @@
+import { defaultCharacterVisualURL } from "../../../packages/character-animation-three/src/CharacterResources.mjs";
 import {registerGeometricMusicCommands} from '../../../packages/acoustic-runtime/src/GeometricMusicCommands.mjs';
 import {preferGeometricAudio} from '../systems/stage-audio-contract.mjs';
 import {createGeometricStageAudio} from '../systems/stage-geometric-audio.mjs';
@@ -1037,8 +1038,7 @@ export async function createWebRuntime({
     "custom",
     "original"
   ]);
-  const defaultAvatarUrl = new URL("../assets/characters/kinemiq-locomotion.glb", import.meta.url);
-  defaultAvatarUrl.searchParams.set("characterComposition", new URL("../../gamebras-s147/personagem-j2.json", import.meta.url).href);
+  const defaultAvatarUrl = defaultCharacterVisualURL();
   const DEFAULT_CHARACTER_VISUAL_ASSET = Object.freeze({
     src: defaultAvatarUrl.href,
     filename: "Gamebras · Universal Character + UAL2"

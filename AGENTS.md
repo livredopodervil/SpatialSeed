@@ -201,3 +201,46 @@ A cada operação relevante, registrar base (branch, HEAD, build), escopo, decis
 ## Diretriz acústica — I5.1
 
 Princípio de Rogério Duarte: descrever, instanciar e transformar o som com a mesma generalidade da geometria, separando representação e realização. Priorizar repertório clássico de domínio público e edições MIDI com licença compatível comprovada (inclusive atribuições); preferências Bach, Mozart, Wagner e Vivaldi. Bancos instrumentais externos só com proveniência e licença auditáveis; manter opcional e independente quando apropriado. Não inferir licença pela idade da obra. Explicar o escopo da próxima entrega no handoff.
+
+<!-- D1.4-ARCHITECTURE:BEGIN -->
+
+## D1.4 — Arquitetura por capacidades
+
+Referência de arquitetura: [ADR D1.4 — Modularidade e distribuição seletiva](docs/project/ADR_D14_CAPABILITY_ARCHITECTURE.md). Proposta registrada; migração ainda pendente. Reutilizar contratos e registros existentes, resolver capacidades e recursos do projeto atual, sem planos específicos de build nem exceções por título/hash. Aplicar os gates e etapas do ADR antes de homologar.
+
+<!-- D1.4-ARCHITECTURE:END -->
+
+
+<!-- D1.4.1 -->
+D1.4.1: consultar `docs/project/DISTRIBUTION_D141.md` (em relação a `ADR_D14_CAPABILITY_ARCHITECTURE.md`): contrato público de recursos de personagem, seleção condicional experimental e auditoria. Runtime ainda conservador; D1.6 Atlas Arquitetural planejado (grafo real, subgrafos colapsáveis, navegação SpatialSeed). Não considerar candidato homologado sem testes reais.
+
+
+<!-- D1.4.2a -->
+D1.4.2a: consultar `docs/project/DISTRIBUTION_D142A.md`. Fronteira nativa `authoring.navigation`; navegação histórica e manual não são raízes da distribuição Player. O HUD de estágios e os módulos executáveis compartilhados foram preservados. Verificar regressões no Android, atualidade do handbook e manifesto PWA antes de publicar. D1.4.2b: composição dos serviços de autoria e execução; D1.6: Atlas Arquitetural.
+
+
+<!-- AUDIO-A2a -->
+A2a: consultar `docs/project/AUDIO_CORE_A2A.md`. Relógio acústico único por AudioContext; agendamento antecipado de trajetórias e SMF/MIDI; gravação do barramento WAV Float32 ou codec nativo comprimido. A2b–A8 permanecem pendentes; preservar regressões e validar Android, SF2, PWA e distribuição antes de integração. Sem commit/push.
+
+
+<!-- AUDIO-A2b1 -->
+Consultar `docs/project/AUDIO_OBJECTS_A2B.md`: objetos musicais hierárquicos, semântica por domínio e primeira correção de escala mista. Animação persistente, mute de grupos, timeline, calibração SF2 e unificação acústica permanecem pendentes. Sem commit/push.
+
+
+<!-- AUDIO-A2b2 -->
+Consultar `docs/project/AUDIO_GROUPS_A2B2.md`: mute/solo por grupo, identidade das vozes e fase comum. A2b.3 (base e animação), sequenciador, objetos, compositor e calibração SF2 pendentes. Sem commit/push.
+
+
+<!-- AUDIO-A2b2d -->
+Consultar `docs/project/AUDIO_LIMITS_A2B2A.md`: consolidação dos limites e otimização A2b.2p; incidente intermitente não reproduzido; simuladores DOM compatibilizados; consultar `docs/project/AUDIO_ARCHITECTURE_A2B2D.md`; A2b.3 pendente.
+
+
+<!-- AUDIO-A2b2e -->
+Consultar `docs/project/AUDIO_TRANSPOSITION_A2B2E.md`: transposição local logarítmica, escala espacial separada, projeções acústicas L1/L2 no roadmap. Validação Android pendente.
+
+
+<!-- AUDIO-A2b3a -->
+Consultar `docs/project/AUDIO_PROJECTIONS_A2B3A.md`: projeções acústicas L1/L2, cache seletivo e reconhecimento de retas suporte axiais. Benchmark comparativo; validar Android; próximas etapas: revisão semântica, transformações comuns explícitas, índice espacial, objetos hierárquicos e congelamento.
+
+## Publicação candidata A2b.3a
+Base 0872f8c4d03295d77d7e2b10b2b73336f6b3ff62. D1.4.2a e A2b.3a; testes em outros ambientes pendentes. Versão I5.4l preservada em `versions/i54l/` e branch de backup. Congelamento acústico, animação não destrutiva e HTML único ainda pendentes. Normalização dos mocks DOM legados de testes conforme contrato do navegador, sem alteração do motor.

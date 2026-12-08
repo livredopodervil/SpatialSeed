@@ -1948,9 +1948,7 @@ export function bindWebInterface({
   );
 
   // Laboratory shortcuts reuse existing panels and the native script loader.
-  $("historical-experiments").addEventListener("click", () => {
-    browserWindow.open(new URL("./experiments/", browserWindow.location.href), "_blank", "noopener");
-  });
+  // D1.4.2a: historical-experiments belongs to the authoring navigation surface.
   $("laboratory-script").addEventListener("click", () => {
     $("console").click();
     $("console-load-script").click();

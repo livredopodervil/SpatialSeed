@@ -1,14 +1,17 @@
+import {HARP_LIMITS,harpLengthValid,harpDurationValid} from './HarpaLimits.mjs';
 // I5.4d: experimental geometric editing, independent of rendering and MIDI serialization.
 // Conception: Rogério Duarte. All times are seconds; geometric dimensions are world units.
 import {planarTransform,planarPoint} from './GeometricAffine.mjs';
 import {expandArrangement} from './PerformanceArrangement.mjs';
 const clone=structuredClone;
-export const durationWidth=seconds=>12*seconds;
+// Preserve the original linear visual scale through 4 s; compress longer notes.
+export const durationWidth=seconds=>seconds<=4?12*seconds:48+12*Math.log2(seconds/4);
+export const durationFromWidth=width=>width<=48?width/12:4*2**((width-48)/12);
 export function transformStrings(items,{dx=0,dy=0,scale=1,scaleX=scale,scaleY=scale,angle=0,durationScale=1}={}){
  if(!items.length)return [];if(![dx,dy,scale,scaleX,scaleY,angle,durationScale].every(Number.isFinite)||scale<=0||scaleX<=0||scaleY<=0||durationScale<=0)throw Error('Transformação inválida.');
  const pts=items.flatMap(s=>[s.a,s.b]),xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
  const m=planarTransform({center:{x:cx,y:cy},dx,dy,scaleX,scaleY,angle}),point=p=>planarPoint(m,p);
- return items.map(s=>{const a=point(s.a),b=point(s.b),duration=s.duration*durationScale;if(Math.hypot(b.x-a.x,b.y-a.y)<20-1e-8||duration<.05||duration>4)throw Error('Limite: comprimento ≥ 20 u; duração 0,05–4 s.');return {...s,a,b,duration};});
+ return items.map(s=>{const a=point(s.a),b=point(s.b),duration=s.duration*durationScale;if(!harpLengthValid(Math.hypot(b.x-a.x,b.y-a.y))||!harpDurationValid(duration))throw Error(`Limite: comprimento ≥ ${HARP_LIMITS.minLength.toFixed(3)} u; duração ${HARP_LIMITS.minDuration}–${HARP_LIMITS.maxDuration} s.`);return {...s,a,b,duration};});
 }
 // Shared world-axis scaling for strings and paths; near-pivot drags use a stable exponential mapping.
 export function dragScaleFactors(mode,start,q,center,viewScale){

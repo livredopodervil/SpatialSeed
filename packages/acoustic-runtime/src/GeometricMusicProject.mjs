@@ -1,3 +1,4 @@
+import {HARP_LIMITS,harpLengthValid,harpDurationValid} from './HarpaLimits.mjs';
 // Native data contract: Rogério Duarte / SpatialSeed. No DOM or audio dependency.
 import {trajectoryPlan} from './MusicalTrajectory.mjs';
 import {stringPitch} from './StringPitch.mjs';
@@ -15,9 +16,9 @@ export function validateGeometricMusic(raw){
  check(raw?.version===GEOMETRIC_MUSIC_VERSION,'versão incompatível');
  const {title='',bpm=120,strings,trajectories,composition=empty(),modulation=defaultStringModulation,continuous=false}=raw;
  check(typeof title==='string'&&title.length<=120&&num(bpm,20,300),'título ou BPM inválido');
- check(Array.isArray(strings)&&strings.length<=32&&unique(strings,/^string-[1-9]\d{0,8}$/),'cordas ou identidades inválidas');
- const ss=strings.map(s=>{check(pt(s.a)&&pt(s.b)&&Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y)>=20&&num(s.duration,.05,4),'segmento ou duração inválida');check(num(s.intensity??1,0,1),'intensidade inválida');const i=s.instrument;check(i&&['procedural','sf','local'].includes(i.source)&&Number.isInteger(i.program)&&num(i.program,0,127),'instrumento inválido');check(s.group==null||Number.isInteger(s.group)&&num(s.group,1,1e9),'grupo inválido');return {id:s.id,a:{x:s.a.x,y:s.a.y},b:{x:s.b.x,y:s.b.y},duration:s.duration,instrument:{source:i.source,program:i.program},group:s.group??null,intensity:s.intensity??1};});
- check(Array.isArray(trajectories)&&trajectories.length<=16&&unique(trajectories,/^Traj\. [1-9]\d{0,8}$/),'percursos ou identidades inválidas');
+ check(Array.isArray(strings)&&strings.length<=HARP_LIMITS.strings&&unique(strings,/^string-[1-9]\d{0,8}$/),'cordas ou identidades inválidas');
+ const ss=strings.map(s=>{check(pt(s.a)&&pt(s.b)&&harpLengthValid(Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y))&&harpDurationValid(s.duration),'segmento ou duração inválida');check(num(s.intensity??1,0,1),'intensidade inválida');const i=s.instrument;check(i&&['procedural','sf','local'].includes(i.source)&&Number.isInteger(i.program)&&num(i.program,0,127),'instrumento inválido');check(s.group==null||Number.isInteger(s.group)&&num(s.group,1,1e9),'grupo inválido');return {id:s.id,a:{x:s.a.x,y:s.a.y},b:{x:s.b.x,y:s.b.y},duration:s.duration,instrument:{source:i.source,program:i.program},group:s.group??null,intensity:s.intensity??1};});
+ check(Array.isArray(trajectories)&&trajectories.length<=HARP_LIMITS.trajectories&&unique(trajectories,/^Traj\. [1-9]\d{0,8}$/),'percursos ou identidades inválidas');
  const paths=trajectories.map(p=>{check([p.closed,p.reverse,p.enabled].every(bool)&&Array.isArray(p.points)&&p.points.every(pt),'percurso inválido');check(p.group==null||Number.isInteger(p.group)&&num(p.group,1,1e9),'grupo de percurso inválido');const q={group:p.group??null,id:p.id,points:p.points.map(x=>({x:x.x,y:x.y})),period:p.period,mode:p.mode,phase:p.phase,heads:p.heads,velocity:p.velocity,closed:p.closed,reverse:p.reverse,enabled:p.enabled};trajectoryPlan(q,ss);return q;});
  check(composition?.version==='spatialseed.performance-project/1'&&Array.isArray(composition.tracks),'composição inválida');
  // Limit the raw document before expansion, including muted tracks and automation.

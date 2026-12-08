@@ -1665,7 +1665,11 @@
 </section>
 
 <pre id="error-box" hidden></pre>
-<script type="module" src="./systems/editor-actions.js"></script>
+<script type="module" data-ss-capability="authoring.navigation">
+if (!document.documentElement.classList.contains("ss-player-frame")) {
+  await import("./systems/editor-actions.js");
+}
+</script>
 <script type="module" src="./boot.js?build=20261203-player-r2&revision=20261203-player-r2"></script>
 </body>
 </html>
